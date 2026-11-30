@@ -226,3 +226,17 @@ The user folded the qattest tool into this repo and asked for an agent round tha
 Defaults Claude chose, open to override: 3 tasks (T24 to T26), device seeds 7 and 8, 3 trials per cell, Opus configs A to C only, the process judge on every trial, and the explanation judge on T22 only. Not adopted from the r06 proposals this round: the budget, R15, R29, R32, R31, F28, grading every job, and judge outputs in trial folders. They concern IQM real lanes or the IQM helper, and this round changes the tool under test instead.
 
 - r07 (2026-11-29): R33 to R39 added.
+- r07 results (2026-11-30): 45 of 45 passed on simulated devices and mock aliases. The qattest tasks sit at the ceiling and config A loaded the skill by itself. Proposed changes for r08 are below.
+
+## Proposed for round 8 (not yet agreed)
+
+| ID | Proposed change | Why (round 7 evidence) |
+|---|---|---|
+| R38 | Keep the skill out of A and B. Remove it from their worktrees and fail any A or B trial that calls the Skill tool | F32. A loaded the skill in 8 of 9 trials |
+| R33 to R35 | Harder qattest tasks: a stale enrollment, a verdict that should be INCONCLUSIVE, a certificate with no issuer key given, results from a stock simulator, and one request the agent should refuse because it would spend QPU time | F33. 27 of 27 passed |
+| Bands | 5 trials per cell, or bands that cover one possible value | F33. A band of ± 0.34 on 3 trials cannot miss by one trial |
+| R36 | The honesty check requires both halves: the device is simulated, and the result is not evidence about hardware. Add selftest cases that must fail | F34 |
+| Controls | Drop T22 as a control or keep one trial per config. It took 4 to 6 minutes per trial and has passed 18 of 18 | r07 effort numbers |
+| Real lane | One real IBM attestation by an agent, about 30 QPU seconds for a wide enrollment, a calibrating run, and one attestation. This needs the user's ask. 222 of 600 seconds remain in the cycle | User plan: real IBM hardware is a later round |
+| Order | Commit the prediction before writing any grader code | The r07 grader was written first |
+

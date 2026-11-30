@@ -2,9 +2,9 @@
 
 This folder applies the SPE loop (Specify, Predict, Evaluate) from Clayton Chancey's "SPE for Practitioners" (2026-10-17) to one question: how well does a Claude Code agent use the IQM Resonance API to run jobs?
 
-Round 7 is specified and predicted and has not run yet. It asks whether an agent can attest a job with qattest on simulated devices (T24 to T26), with T13 and T22 as controls. See [plans/r07.md](plans/r07.md).
+Round 7 ran on 2026-11-30. It asked whether an agent can attest a job with qattest on simulated devices (T24 to T26), with T13 and T22 as controls. 45 of 45 trials passed with 0 QPU seconds and 0 IQM credits. The new tasks sit at the ceiling, and config A loaded the qattest skill by itself in 8 of 9 trials, so the round could not show whether the docs or the skill help (F32, F33). The scorecard is [evals/results/r07/r07-scorecard.md](evals/results/r07/r07-scorecard.md). Rerun with the Workflow tool, `scriptPath: spe/evals/harness/r07-workflow.js` and `args: {"round": "r07", "topupCap": 24, "root": "<repo root>"}`.
 
-This repo has two SPE tracks, and each keeps its own numbering. This folder is the agent track: rounds r01 to r06, failures F1 to F31, git tags `spe-rNN`. It tests an agent that uses tools. [`qattest/spe/`](../qattest/spe/README.md) is the protocol track: rounds r01 to r17, failures F1 to F39. It tested the qattest tool itself on real IBM hardware. A round or failure number always belongs to the folder it is written in.
+This repo has two SPE tracks, and each keeps its own numbering. This folder is the agent track: rounds r01 to r07, failures F1 to F34, git tags `spe-rNN`. It tests an agent that uses tools. [`qattest/spe/`](../qattest/spe/README.md) is the protocol track: rounds r01 to r17, failures F1 to F39. It tested the qattest tool itself on real IBM hardware. A round or failure number always belongs to the folder it is written in.
 
 ## The loop here
 
