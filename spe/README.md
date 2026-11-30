@@ -2,6 +2,8 @@
 
 This folder applies the SPE loop (Specify, Predict, Evaluate) from Clayton Chancey's "SPE for Practitioners" (2026-10-17) to one question: how well does a Claude Code agent use the IQM Resonance API to run jobs?
 
+This repo has two SPE tracks, and each keeps its own numbering. This folder is the agent track: rounds r01 to r06, failures F1 to F31, git tags `spe-rNN`. It tests an agent that uses tools. [`qattest/spe/`](../qattest/spe/README.md) is the protocol track: rounds r01 to r17, failures F1 to F39. It tested the qattest tool itself on real IBM hardware. A round or failure number always belongs to the folder it is written in.
+
 ## The loop here
 
 | Step | File | Status |

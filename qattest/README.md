@@ -63,9 +63,11 @@ and binding to the user's payload does not hold. It is not a cryptographic proof
 
 ## Install and try (simulated, free)
 
+Run these from the `qattest/` folder. The environment lives at the repository root as `.venv-qattest`.
+
 ```bash
-uv venv && uv pip install -e ".[dev]"
-source .venv/bin/activate                     # or prefix each command with .venv/bin/
+uv venv --python 3.12 ../.venv-qattest && uv pip install --python ../.venv-qattest -e ".[dev]"
+source ../.venv-qattest/bin/activate                     # or prefix each command with ../.venv-qattest/bin/
 qattest enroll 'sim:fake_torino#1'            # prints enrollment_id
 qattest challenge <enrollment_id>             # prints challenge_id
 qattest submit <challenge_id>
@@ -85,11 +87,11 @@ Commands that would spend QPU time print a plan with estimated seconds and submi
 
 ## For AI agents
 
-`.mcp.json` starts the MCP server (`uv run qattest-mcp`) with tools `list_devices`,
+`.mcp.json` at the repository root starts the MCP server (`.venv-qattest/bin/qattest-mcp`) with tools `list_devices`,
 `estimate_cost`, `enroll_device`, `list_enrollments`, `create_challenge`, `submit_challenge`,
 `job_status`, `verify_result`, `verify_certificate`, `run_adversary_suite`. Skills in
-`.claude/skills/`: `attest-quantum-job`, `redteam-attestation`, `design-attestation-probes`.
-The first `uv run` writes `uv.lock` (ignored by git).
+`.claude/skills/` at the repository root: `attest-quantum-job`, `redteam-attestation`,
+`design-attestation-probes`.
 
 ## Documents
 
@@ -107,8 +109,8 @@ The first `uv run` writes `uv.lock` (ignored by git).
 ## Development
 
 ```bash
-.venv/bin/python -m pytest -q        # full suite, about 17 minutes on 4 CPUs
-.venv/bin/ruff check src tests && .venv/bin/mypy src/qattest
+../.venv-qattest/bin/python -m pytest -q        # full suite, about 17 minutes on 4 CPUs
+../.venv-qattest/bin/ruff check src tests && ../.venv-qattest/bin/mypy src/qattest
 ```
 
 ## License

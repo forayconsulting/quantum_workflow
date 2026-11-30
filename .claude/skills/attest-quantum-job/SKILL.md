@@ -25,4 +25,4 @@ Rules:
   nothing about physical hardware. INCONCLUSIVE and STALE are not failures of the device.
 - A challenge is single-use.
 
-Background: `docs/PROTOCOL.md`, `docs/THREAT_MODEL.md`, `docs/HARDWARE_RUNBOOK.md`.
+Background: `qattest/docs/PROTOCOL.md`, `qattest/docs/THREAT_MODEL.md`, `qattest/docs/HARDWARE_RUNBOOK.md`.

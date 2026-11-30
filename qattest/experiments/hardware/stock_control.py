@@ -1,7 +1,7 @@
 """Published-noise control: run a challenge's circuits on AerSimulator.from_backend and write the
 counts file that `qattest verify CHALLENGE_ID --counts FILE` accepts (HARDWARE_RUNBOOK.md step 5a).
 
-    .venv/bin/python experiments/hardware/stock_control.py QPY_PATH --backend NAME --out FILE
+    ../.venv-qattest/bin/python experiments/hardware/stock_control.py QPY_PATH --backend NAME --out FILE
         [--shots N] [--challenge-json FILE] [--seed S] [--allow-stamp-change]
 
 QPY_PATH is the `circuits_qpy_path` printed by `qattest challenge`. If it lies at

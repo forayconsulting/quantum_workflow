@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "qattest": {
+      "command": ".venv-qattest/bin/qattest-mcp",
+      "args": []
+    }
+  }
+}

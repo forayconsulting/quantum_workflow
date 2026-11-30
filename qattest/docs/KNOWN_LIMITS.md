@@ -220,8 +220,8 @@ Figures are measurements on the simulated device (`fake_torino` unless stated) a
 
 ## MCP server and CLI
 
-* The first `uv run qattest-mcp` (the command in `.mcp.json`) writes `uv.lock` (about 950 kB) into
-  the repository root and reinstalls the editable package. `uv.lock` is in `.gitignore`.
+* `.mcp.json` at the repository root starts `.venv-qattest/bin/qattest-mcp`. The server does not
+  start until that environment is built.
 * `Registry.home_pubkey`, `load_fingerprint`, `save_fingerprint` and `list_fingerprints(backend)`
   raise `RegistryError` when the home key file exists but cannot be used; `Registry.read_log`
   raises `IntegrityError` on a corrupt line. The tools report both as tool errors.

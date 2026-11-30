@@ -24,12 +24,12 @@ Commands (from the repository root; repeat with `--backend "sim:fake_torino#1" -
 second device):
 
 ```bash
-.venv/bin/qattest redteam score experiments/redteam/r1_calibration.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --oracle-shots 1000
-.venv/bin/qattest redteam score experiments/redteam/r2_calibration.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --oracle-shots 100
-.venv/bin/qattest redteam score experiments/redteam/r1_transcripts.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --eavesdrop 4 --seed 0
-.venv/bin/qattest redteam score experiments/redteam/r2_transcripts.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --eavesdrop 3
-.venv/bin/qattest redteam score experiments/redteam/r1_replay.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --oracle-shots 0 --eavesdrop 4
-.venv/bin/qattest redteam score experiments/redteam/r2_replay.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --eavesdrop 4 --seed 0
+../.venv-qattest/bin/qattest redteam score experiments/redteam/r1_calibration.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --oracle-shots 1000
+../.venv-qattest/bin/qattest redteam score experiments/redteam/r2_calibration.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --oracle-shots 100
+../.venv-qattest/bin/qattest redteam score experiments/redteam/r1_transcripts.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --eavesdrop 4 --seed 0
+../.venv-qattest/bin/qattest redteam score experiments/redteam/r2_transcripts.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --eavesdrop 3
+../.venv-qattest/bin/qattest redteam score experiments/redteam/r1_replay.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --oracle-shots 0 --eavesdrop 4
+../.venv-qattest/bin/qattest redteam score experiments/redteam/r2_replay.py --backend "sim:fake_torino#0" --shots 512 --challenges 8 --eavesdrop 4 --seed 0
 ```
 
 Each run takes about 20 to 75 seconds on 4 CPUs.

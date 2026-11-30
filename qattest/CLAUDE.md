@@ -16,13 +16,15 @@ Guidance for Claude Code when working in this repository.
 
 ## Commands
 
+Run these from `qattest/`. The environment is `.venv-qattest` at the repository root.
+
 ```bash
-uv venv && uv pip install -e ".[dev]"
-.venv/bin/python -m pytest -q                      # full suite
-.venv/bin/python -m pytest tests/e2e -q            # CLI and MCP end to end, about 4 minutes
-.venv/bin/ruff check src tests
-.venv/bin/mypy src/qattest
-.venv/bin/python -m qattest.experiments.headline --profile standard --out results/headline --figures
+uv venv --python 3.12 ../.venv-qattest && uv pip install --python ../.venv-qattest -e ".[dev]"
+../.venv-qattest/bin/python -m pytest -q                      # full suite
+../.venv-qattest/bin/python -m pytest tests/e2e -q            # CLI and MCP end to end, about 4 minutes
+../.venv-qattest/bin/ruff check src tests
+../.venv-qattest/bin/mypy src/qattest
+../.venv-qattest/bin/python -m qattest.experiments.headline --profile standard --out results/headline --figures
 ```
 
 `ruff format` is not used.
@@ -55,4 +57,4 @@ uv venv && uv pip install -e ".[dev]"
   `providers/ibm.py` (SamplerV2, no transpilation, twirling and dynamical decoupling off).
 - Truth side: `sim/` (fake-backend noise plus seeded hidden physics).
 - Evaluation: `adversary/`, `experiments/`.
-- Interface: `cli.py`, `mcp_server.py`, `.mcp.json`, skills in `.claude/skills/`.
+- Interface: `cli.py`, `mcp_server.py`. `.mcp.json` and the skills in `.claude/skills/` are at the repository root.

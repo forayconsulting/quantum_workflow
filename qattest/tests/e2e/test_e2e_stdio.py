@@ -8,9 +8,9 @@ import asyncio
 import json
 import os
 import re
-import sys
 from pathlib import Path
 
+import pytest
 from e2e_helpers import FORBIDDEN_ARGUMENT_WORDS, HONEST, PLANTED_BACKEND, ROOT
 from mcp import Client, StdioServerParameters
 
@@ -322,18 +322,21 @@ def test_ibm_paths_fail_cleanly_without_credentials(flow):
 # --- .mcp.json ------------------------------------------------------------------------------------
 
 
-def test_mcp_json_starts_the_server(uv_path, tmp_path):
-    """The command in .mcp.json, run from the repository root, serves the tools.
+def test_mcp_json_starts_the_server(tmp_path):
+    """The command in the repository's .mcp.json, run from the repository root, serves the tools.
 
-    `UV_NO_SYNC=1` keeps uv from resolving and writing `uv.lock` during the test; apart from that
-    the command and arguments are exactly those of the file.
+    qattest lives in the `qattest/` folder of its repository. `.mcp.json` is one level up and starts
+    the server from the environment `.venv-qattest` there.
     """
-    config = json.loads((ROOT / ".mcp.json").read_text())
+    repo = ROOT.parent
+    config = json.loads((repo / ".mcp.json").read_text())
     entry = config["mcpServers"]["qattest"]
-    assert entry == {"command": "uv", "args": ["run", "qattest-mcp"]}
+    assert entry == {"command": ".venv-qattest/bin/qattest-mcp", "args": []}
+    if not (repo / entry["command"]).exists():
+        pytest.skip("the environment .venv-qattest is not built at the repository root")
     env = {k: v for k, v in os.environ.items() if not k.startswith("QATTEST_")}
-    env.update(UV_NO_SYNC="1", QATTEST_HOME=str(tmp_path / "home"), VIRTUAL_ENV=str(Path(sys.prefix)))
-    params = StdioServerParameters(command=entry["command"], args=entry["args"], env=env, cwd=ROOT)
+    env.update(QATTEST_HOME=str(tmp_path / "home"))
+    params = StdioServerParameters(command=entry["command"], args=entry["args"], env=env, cwd=repo)
 
     async def names() -> set[str]:
         async with Client(params) as client:

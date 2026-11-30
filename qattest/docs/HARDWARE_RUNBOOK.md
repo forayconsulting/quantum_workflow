@@ -8,8 +8,8 @@ are unverified on the service.
 ## 0. Setup (no QPU time)
 
 ```bash
-uv venv && uv pip install -e ".[dev,experiments]"
-.venv/bin/python -m pytest tests/e2e -q          # about 4 minutes; simulated devices only
+uv venv --python 3.12 ../.venv-qattest && uv pip install --python ../.venv-qattest -e ".[dev,experiments]"
+../.venv-qattest/bin/python -m pytest tests/e2e -q          # about 4 minutes; simulated devices only
 ```
 
 Credentials, once, in your own shell (qattest takes no token):
@@ -26,7 +26,7 @@ Use a separate home for hardware work: `export QATTEST_HOME=~/.qattest-hw`.
 ## 1. Simulated walkthrough (no QPU time)
 
 ```bash
-source .venv/bin/activate                          # or write .venv/bin/qattest
+source ../.venv-qattest/bin/activate                          # or write ../.venv-qattest/bin/qattest
 qattest enroll 'sim:fake_torino#1'                 # prints enrollment_id
 qattest challenge <enrollment_id>                  # prints challenge_id
 qattest submit <challenge_id>
@@ -112,7 +112,7 @@ a. Published-noise control. Run the circuits of a new challenge on
 
    ```bash
    qattest challenge <enrollment_id>                 # prints challenge_id and circuits_qpy_path
-   .venv/bin/python experiments/hardware/stock_control.py <circuits_qpy_path> --backend <backend> --out control.json
+   ../.venv-qattest/bin/python experiments/hardware/stock_control.py <circuits_qpy_path> --backend <backend> --out control.json
    qattest verify <challenge_id> --counts control.json
    ```
 

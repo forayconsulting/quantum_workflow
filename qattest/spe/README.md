@@ -3,6 +3,8 @@
 SPE stands for Specify, Predict, Evaluate. The build session had only simulators. These rounds run the
 qattest probe circuits on real IBM Quantum backends and compare the results with what the protocol assumes.
 
+This repo has two SPE tracks, and each keeps its own numbering. This folder is the protocol track: rounds r01 to r17 and failures F1 to F39, about qattest itself. [`spe/`](../../spe/README.md) at the repository root is the agent track: rounds r01 to r06 and failures F1 to F31, about an agent that uses tools such as qattest. These rounds ran in a separate repository before qattest moved here, so commit hashes in this folder refer to that history. Run the rerun commands below from `qattest/` with `../.venv-qattest/bin/python`.
+
 - `spec/spec.md` holds one requirement table per round.
 - `predictions/rNN.yaml` is written and committed before a round's first real job.
 - `evals/harness/` holds the runner and the analysis. They are eval code. They are not part of the feature.

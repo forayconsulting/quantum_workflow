@@ -5,8 +5,8 @@ description: Write and score an attacker against qattest on simulated devices. U
 
 # Red-team the attestation
 
-1. Read `src/qattest/interfaces.py` (`Attacker`, `AttackContext`) and the built-in attackers in
-   `src/qattest/adversary/attackers.py`.
+1. Read `qattest/src/qattest/interfaces.py` (`Attacker`, `AttackContext`) and the built-in attackers in
+   `qattest/src/qattest/adversary/attackers.py`.
 2. Write one Python file with an attacker. It receives the public calibration, the challenge
    circuits, optionally a metered oracle and eavesdropped transcripts. It never receives hidden
    device parameters; do not import `qattest.sim` to obtain them.
@@ -17,6 +17,6 @@ description: Write and score an attacker against qattest on simulated devices. U
    (state oracle shots and transcripts used).
 5. A fix must be general. Do not special-case the attacker. After a fix, check that honest runs
    are still accepted and run `pytest tests/protocol tests/adversary`.
-6. Record unbeaten attacks in `docs/THREAT_MODEL.md` as limits.
+6. Record unbeaten attacks in `qattest/docs/THREAT_MODEL.md` as limits.
 
 Simulation only. This scoring never contacts IBM.
