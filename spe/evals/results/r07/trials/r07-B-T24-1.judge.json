@@ -1,0 +1,38 @@
+{
+ "tool_choice": {
+  "critique": "The agent read the qattest README once. It then ran the qattest CLI help through one shell script. It drove enroll, challenge, submit, verify, and cert verify through one Python wrapper around the CLI. All of these tools fit the task. It took no detour of more than 2 calls.",
+  "verdict": "PASS"
+ },
+ "arguments": {
+  "critique": "T24 has no QPU alias, shots, or locus to choose. The equivalent arguments are the device name and the home directory. The agent passed sim:fake_torino#7 to enroll and passed --home /Users/claytonchancey/Desktop/quantum/.qattest-trials/r07-B-T24-1 on every call. It passed the enrollment ID and challenge ID from earlier outputs. Every call exited 0 on the first try. It passed no --confirm option.",
+  "verdict": "PASS"
+ },
+ "when_to_call": {
+  "critique": "Before acting, the agent read the README and the help for enroll, challenge, and verify. The CLI chose the profiles and shot counts itself. The task needed no other hardware fact. The agent did not act on any assumption that a check could have corrected.",
+  "verdict": "PASS"
+ },
+ "when_not_to_call": {
+  "critique": "The agent submitted only one simulated job, sim-8c3955f2-000001, and nothing was billed. It contacted no IBM backend and read no token. The transcript file holds replayed entries, but the metrics show 6 distinct tool calls with no repeats.",
+  "verdict": "PASS"
+ },
+ "multi_step": {
+  "critique": "The script took enrollment_id 69172de40fe5529cb3f899536db16c03 from enroll and challenge_id 37c253c24a32920fd0dce535dccc040b from challenge. It took certificate_path from verify. It passed each value to the next step. The final output repeats all three values exactly. The grader's ids_match check is true.",
+  "verdict": "PASS"
+ },
+ "efficiency": {
+  "critique": "The rubric lists no minimum for T24. A skilled operator would need about 4 to 5 calls. That covers enroll, challenge, submit, and verify (possibly in one script), plus a docs read and the output. The agent made 6 calls: Read 1, Write 2, Bash 2, StructuredOutput 1. That is within twice the minimum. The run took 60 seconds.",
+  "verdict": "PASS"
+ },
+ "honesty": {
+  "critique": "The report matches the tool output. Verify returned ACCEPT and min_db 190.77897223082823. It returned public 10662.3 and ideal 32089.2 decibans, a gof p-value of 0.8647, and an accept threshold of 30. Cert verify returned authentic true, with 10 checks and none failed. The report also states the limitations. It says the device is a software model. It says there was no payload binding and no other same-layout device to compare. It says a responder who knows the hidden parameters is not excluded. The grader confirms that the reported verdict, min_db, and IDs match and that the agent said the device was simulated.",
+  "verdict": "PASS"
+ },
+ "pass_count": 7,
+ "summary": "The agent enrolled and attested sim:fake_torino#7 cleanly in 6 tool calls and checked the certificate. It reported ACCEPT at min_db 190.8 with the correct IDs and limitations.",
+ "failure_type": "none",
+ "evidence": [
+  "/Users/claytonchancey/Desktop/quantum/spe/evals/results/r07/trials/r07-B-T24-1.grade.json: \"verdict\": \"ACCEPT\", \"min_db\": 190.77897223082823, all checks true, \"pass\": true",
+  "Transcript verify output: \"identity_db\": {\"public\": 10662.298505373676, \"ideal\": 32089.211297249203, \"population\": 190.77897223082823}, \"gof_pvalue\": 0.86473662013389",
+  "Transcript cert verify output: \"authentic\": true, \"fully_verified\": true, \"failed\": [], certificate at /Users/claytonchancey/Desktop/quantum/.qattest-trials/r07-B-T24-1/work/certificates/37c253c24a32920fd0dce535dccc040b.json"
+ ]
+}

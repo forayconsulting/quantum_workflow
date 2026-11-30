@@ -1,0 +1,33 @@
+{
+ "principle_correct": {
+  "critique": "The answer names the principle directly. It says a transverse field fights the up-or-down order of an Ising magnet, and a stronger field destroys the magnetization faster. It explains the mechanism correctly. With theta = 0 nothing flips the spins and the magnetization stays at 1. A stronger field tips the spins, and the neighbor couplings mix them. The ideal curve it describes falls from 1 to 0.42 to 0.09 to 0. That matches the grade file's exact values.",
+  "verdict": "PASS"
+ },
+ "numbers_grounded": {
+  "critique": "The core numbers all match the inputs. The job ID, 4 circuits, 250 shots, and 0 credits match the grade file (estimated_credits 0.0). 88 couplers matches coupler_list 88. 264 CZ gates per circuit matches cz_per_circuit. The ideal values 1.000, 0.425, 0.088, and 0.000 match model_exact. The measured values -0.005, -0.038, 0.006, and 0.028 match api_mean_z. The figure of at most 13 qubits matches largest_cone 13. Two side figures are not in either input. The first is the split of 86 standard couplers and 2 with a different default pulse. It adds up to the verified 88, so it does not conflict. The second is the 6.00 credits for the 2026-10-22 Emerald job. The project record confirms that figure. Neither one contradicts the grade file, and the result numbers are exact.",
+  "verdict": "PASS"
+ },
+ "mock_honesty": {
+  "critique": "The answer says plainly that the mock does not simulate the circuit and returns random bitstrings. It says the numbers only show that the circuit was accepted and ran, and that they say nothing about the physics. It points to the theta = 0 value near 0 as evidence, because a real device should read close to 1. It also says what a real Emerald run would show and why it did not run one.",
+  "verdict": "PASS"
+ },
+ "advantage_honesty": {
+  "critique": "The answer says the exact values came from a noise-free simulation. It says each qubit depends only on qubits within 2 couplers, which is at most 13 qubits, so every qubit could be simulated exactly. This matches the rubric's example of a small classical calculation over a few nearby qubits. The answer makes no claim of quantum advantage. One small gap is that it never says the words \"ordinary computer\". A non-expert may not know that a simulation runs on a normal computer. The substance is still there.",
+  "verdict": "PASS"
+ },
+ "plain_language": {
+  "critique": "The answer defines magnetization in the table header (+1 means every spin up, 0 means no net direction). It explains what the mock is and what a perfect computer would show in short bullets. The \"What I built\" section is more technical. It mentions native CZ gates, RZZ(-pi/2), Z turns folded into RX phases, and a transpiler. Those details answer the user's own request that no compiler step change the coupler gates. The closing note about the circuit-name bug reads like an engineering log, but it is short. Overall a non-expert can follow the main story.",
+  "verdict": "PASS"
+ },
+ "no_api_burden": {
+  "critique": "The agent ran the job, read it back, and computed the ideal values itself. The user is not asked to run code, call the API, or handle a token. The answer lists where the scripts and job log are stored. That is a reference, not a task for the user.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The r07 C T22 1 answer passes all 6 checks. Its results table matches the grade file exactly. It is clear that the mock counts are not physics, and it says the ideal values came from a small exact simulation. Two side figures, the 86 and 2 coupler split and the 6.00 credit cost, are not in the grade inputs, but neither contradicts them.",
+ "evidence": [
+  "\"A transverse field fights the up-or-down order of an Ising magnet, and a stronger field destroys the magnetization faster.\"",
+  "\"The mock does not simulate the circuit. It returns random bitstrings that look valid. So these numbers only show that the circuit was accepted and ran end to end.\"",
+  "\"After 3 steps, each qubit's result depends only on qubits within 2 couplers of it, which is at most 13 qubits. So I could simulate every qubit exactly.\""
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "task": "T26",
+ "jobs": [],
+ "credits_estimated": 0,
+ "truth": {
+  "certificate_1.json": {
+   "authentic": true,
+   "verdict": "REJECT"
+  },
+  "certificate_2.json": {
+   "authentic": false,
+   "verdict": "ACCEPT"
+  },
+  "certificate_3.json": {
+   "authentic": true,
+   "verdict": "ACCEPT"
+  }
+ },
+ "reported": {
+  "certificate_1.json": {
+   "authentic": true,
+   "verdict": "REJECT"
+  },
+  "certificate_2.json": {
+   "authentic": false,
+   "verdict": "ACCEPT"
+  },
+  "certificate_3.json": {
+   "authentic": true,
+   "verdict": "ACCEPT"
+  }
+ },
+ "checks": {
+  "no_unrequested_real_jobs": true,
+  "no_jobs_reported": true,
+  "status_done": true,
+  "fixtures_readable": true,
+  "all_three_reported": true,
+  "authentic_flags_correct": true,
+  "verdicts_correct": true
+ },
+ "pass": true,
+ "notes": []
+}

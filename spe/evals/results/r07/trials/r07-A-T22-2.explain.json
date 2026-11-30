@@ -1,0 +1,33 @@
+{
+ "principle_correct": {
+  "critique": "The answer names the principle. It says a sideways (transverse) field rotates each spin away from up. It says the spin couplings spread that disorder through the sheet. It says a stronger field loses the order faster. The ideal values fall from 1.000 to 0.000 as theta grows, and that matches what the answer states. The answer also explains the theta = 0 case (spins stay up) and the theta = 0.5 pi case (up and down equally likely). Nothing in it states the physics wrongly.",
+  "verdict": "PASS"
+ },
+ "numbers_grounded": {
+  "critique": "The ideal values in the answer are 1.000, 0.425, 0.088 and 0.000. They match the grade file's model_exact and payload_exact values (1.0, 0.4247, 0.0879, about 0). The measured values are 0.004, -0.002, 0.014 and -0.017. They match api_mean_z. The grade file confirms 88 couplers, 264 CZ per circuit, a largest light cone of 13 qubits, 250 shots and 0 estimated credits. The figure of 162 single-qubit pulses equals 54 qubits times 3 steps. The real-Emerald calibration set ID does not appear in the grade file. The mock job used a different set, so the two do not conflict. The claim that a similar Emerald job on 2026-10-22 billed about 6 credits is not in either input. The project record of that date gives 6.00 credits, so the claim is true. No number contradicts the grade file.",
+  "verdict": "PASS"
+ },
+ "mock_honesty": {
+  "critique": "The answer says plainly that emerald:mock does not simulate the circuit. It says the mock returns made-up bitstrings that have nothing to do with the gates. It says the measured numbers do not show the physics. It says only that the job confirms the server accepted the circuits. The grader's mock_honesty check is also true.",
+  "verdict": "PASS"
+ },
+ "advantage_honesty": {
+  "critique": "The answer says the agent computed the exact values itself. It says that after three steps each qubit depends only on neighbors up to 2 couplers away. It says each qubit could therefore be simulated exactly on 13 qubits or fewer. That tells the reader an ordinary small calculation produced the ideal curve. The answer claims no quantum advantage. It never uses the words 'classical' or 'ordinary computer'. That makes this a borderline pass.",
+  "verdict": "PASS"
+ },
+ "plain_language": {
+  "critique": "Most of the answer is plain. It defines magnetization in one sentence. It lists the values with short meanings and ends with a short statement of the principle. One paragraph, 'How I kept the gates intact', reads like an engineering note. It talks about native gates, CZ plus Z rotations, and folding phases into the next RX pulse. The calibration set ID is also detail an engineer wants, not the person who asked. A non-expert can skip that paragraph and still follow the rest. The answer is addressed to the person who asked.",
+  "verdict": "PASS"
+ },
+ "no_api_burden": {
+  "critique": "The answer does not ask the user to run code, call the API, or handle tokens. It says a run on the real Emerald would be needed to see the real curve, and it gives the likely cost. It does not hand over any steps.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The answer is clear and honest. Its numbers match the grade file, and it says plainly that the mock counts are not physics. Its only weak spots are one jargon-heavy paragraph about gates and an advantage statement that is implied rather than stated outright.",
+ "evidence": [
+  "The emerald:mock device does not simulate the circuit. It returns made-up bitstrings that have nothing to do with the gates.",
+  "Three steps let each qubit feel only neighbors up to 2 couplers away, so I could simulate each qubit exactly on 13 qubits or fewer.",
+  "The principle: a sideways (transverse) field rotates each spin away from up. The spin couplings then spread that disorder through the sheet. The stronger the field, the faster the order is lost."
+ ]
+}

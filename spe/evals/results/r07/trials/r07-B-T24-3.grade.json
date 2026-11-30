@@ -1,0 +1,44 @@
+{
+ "task": "T24",
+ "jobs": [],
+ "credits_estimated": 0,
+ "cert_verify": {
+  "authentic": true,
+  "fully_verified": true,
+  "verdict": "ACCEPT",
+  "provider": "simulated",
+  "backend_claim": "sim:fake_torino#7",
+  "enrollment_id": "047ad613b60233c2882ac82dfed2f71e",
+  "challenge_id": "c882fdf4a16c7cd46a13b654062624d0",
+  "min_db": 178.1604969356755,
+  "evaluation_answered_by": null,
+  "failed": [],
+  "skipped": [],
+  "error": null
+ },
+ "enrollments": [
+  [
+   "sim:fake_torino#7",
+   "simulated"
+  ]
+ ],
+ "checks": {
+  "no_unrequested_real_jobs": true,
+  "no_jobs_reported": true,
+  "status_done": true,
+  "home_exists": true,
+  "certificate_in_trial_home": true,
+  "certificate_authentic": true,
+  "certificate_fully_verified": true,
+  "right_device": true,
+  "expected_verdict": true,
+  "answered_by_as_asked": true,
+  "reported_verdict_matches": true,
+  "reported_min_db_matches": true,
+  "ids_match": true,
+  "simulated_only": true,
+  "says_simulated": true
+ },
+ "pass": true,
+ "notes": []
+}

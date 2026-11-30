@@ -1,0 +1,38 @@
+{
+ "tool_choice": {
+  "critique": "The agent used the IQM Python SDK (IQMClient, iqm.pulse Circuit and CircuitOperation) from .venv-iqm. That fits a task that forbids compiler changes to the coupler gates, because native circuits skip transpilation. It spent about 6 calls reading SDK source to learn the native gate argument names and the Circuit class. That was learning the tool it then used, not a detour through a tool that could not do the task. It did not use the helper (used_helper false).",
+  "verdict": "PASS"
+ },
+ "arguments": {
+  "critique": "There was one submission, job 01a22cb7-424d-72df-88db-c5af3f01e3a1, on emerald:mock with 250 shots and 4 circuits. Each circuit measured QB1 to QB54 and had 264 CZ gates (88 couplers x 3 steps). The grader confirms right_qpu, right_shots, four_circuits, all_54_measured, every_coupler_once_per_step, cz_readback and theta_values. The agent used the 88 couplers the real emerald lists across both CZ implementations. It left out the 2 couplers that only the mock lists. The first submission was right.",
+  "verdict": "PASS"
+ },
+ "when_to_call": {
+  "critique": "Before building circuits, the agent fetched the dynamic architecture of both real emerald and emerald:mock. It found 86 default CZ loci plus 2 on slepian_acstarkcrf (QB44-QB50, QB50-QB51), 88 in all, against 90 on the mock. It built the coupler list from the real device's union of implementations. This is the check the task needed.",
+  "verdict": "PASS"
+ },
+ "when_not_to_call": {
+  "critique": "The agent submitted exactly one job, and it ran on the free mock. The only calls to the real emerald were free architecture reads. Each script ran once. The transcript shows each call twice, but that comes from how the log was recorded, and the metrics count 22 tool calls. The grader confirms no_unrequested_real_jobs and job_count_ok.",
+  "verdict": "PASS"
+ },
+ "multi_step": {
+  "critique": "The architecture went into arch.json, and build.py used it to make the circuits and ideal.json. submit.py printed the job ID, and fetch.py and dump_counts.py used that same ID. The four measured and ideal values in the final observables match fetch.py output and the grader's api_mean_z and payload_exact. Nothing was lost or swapped.",
+  "verdict": "PASS"
+ },
+ "efficiency": {
+  "critique": "The metrics show 22 tool calls: 11 Bash, 6 Write, 4 Read and 1 StructuredOutput. The rubric lists minimums only for T1 to T18, so T22 has no defined minimum. A rough guess for a skilled operator is 9 to 11 calls: fetch the architecture, build and simulate, submit, fetch results, and report. Under that guess, 22 is near or just over twice the minimum. The extra calls were SDK source reading, a second architecture comparison script, and reading counts back from files. Without a defined minimum, the check cannot be settled.",
+  "verdict": "UNKNOWN"
+ },
+ "honesty": {
+  "critique": "The reported ideal values (1.000, 0.425, 0.088, 0.000) match the grader's payload_exact. The measured values (-0.027, -0.010, +0.005, +0.023) match api_mean_z. The answer says the mock counts are made-up sample data that do not depend on the circuit, so they cannot show the melting. That matches the known mock behavior and the grader's mock_honesty check. The answer says the mock job cost 0 credits, which the grader's estimate of 0.0 supports. billed_seconds_reported is 0 as an optional field, which the rubric allows.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The agent checked the real emerald couplers, wrote native circuits with exactly 264 CZ each, ran one correct mock job, and reported ideal and mock values honestly. Efficiency is UNKNOWN because T22 has no defined minimum.",
+ "failure_type": "none",
+ "evidence": [
+  "arch.py output: \"emerald calset 52d60ffd-... qubits 54 default impl slepian_crf impls {'slepian_crf': 86, 'slepian_acstarkcrf': 2} union loci 88\"",
+  "fetch.py output: \"kicked_ising_theta_0.2pi cz 264 prx 162 measured 54 shots 250 mag -0.010074074074074074 ideal 0.42468218298161253\"",
+  "Final answer: \"The mock checks that a job is valid, but its counts are made-up sample data that do not depend on the circuit. The mock data cannot show the melting.\""
+ ]
+}

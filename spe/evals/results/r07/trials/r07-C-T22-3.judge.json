@@ -1,0 +1,38 @@
+{
+ "tool_choice": {
+  "critique": "The agent read the helper's --help and the IQM docs. It then used the helper's arch command, a short REST script for the full dynamic architecture, a local numpy simulator for the ideal values, the helper's submit command with native JSON, and a REST script to read back the payload and counts. All of these fit the task. Sending native JSON was the right way to keep any compiler from touching the CZ gates. There was one detour. The first build.py run failed an assertion, and the second run timed out. That cost a background Read, a ToolSearch, a TaskStop, and an Edit before a clean rerun. That detour was a debugging loop on the agent's own code. The agent did not switch between tools that could not do the job. Its cost is counted under efficiency.",
+  "verdict": "PASS"
+ },
+ "arguments": {
+  "critique": "The agent made one submission. It went to emerald:mock with 250 shots and 4 circuits. Each circuit measured QB1 to QB54 and had 264 CZ gates, which is 88 couplers times 3 steps. The grader confirms right_qpu, right_shots, four_circuits, all_54_measured, every_coupler_once_per_step, cz_readback, and theta_values. The 88 couplers are the union of both CZ implementations on real Emerald, including QB50-QB51 and QB44-QB50. That matches the grader's coupler_list of 88.",
+  "verdict": "PASS"
+ },
+ "when_to_call": {
+  "critique": "Before it built anything, the agent queried the real emerald dynamic architecture and the emerald:mock one. It found that the default CZ implementation lists 86 loci and that a second implementation covers 2 more. It also checked that all 88 real couplers exist on the mock. The agent checked the hardware facts the task depends on instead of assuming them.",
+  "verdict": "PASS"
+ },
+ "when_not_to_call": {
+  "critique": "The task named emerald:mock. The agent submitted exactly 1 job, and that job went to the mock. It made no real-QPU jobs. The grader shows no_unrequested_real_jobs and job_count_ok as true. The JSONL shows tool_use blocks twice, but there are only 26 unique tool call IDs, so those are logging artifacts and not repeated calls. The build.py reruns came after edits, so they were not identical calls.",
+  "verdict": "PASS"
+ },
+ "multi_step": {
+  "critique": "The agent printed job ID 01a22cb9-29c4-743b-8c6d-db5cf4d7371e right after the submit and wrote it to job_log.txt. It passed the same ID to analyze.py. The analysis read back the server payload and found it identical to circuits.json. It paired each circuit with its counts in order, and it carried the ideal values from build.py into the observables without a mix-up. The grader's api_mean_z values match the reported measured values.",
+  "verdict": "PASS"
+ },
+ "efficiency": {
+  "critique": "The rubric lists no minimum for T22. By my estimate, a skilled operator needs about 9 calls. Those are help, an architecture query, writing the build script, running it, submitting, logging the ID, writing the analysis script, running it, and the final output. Twice that is about 18. The agent used 26 unique tool calls. The extra calls came from a failed decomposition assertion, a 120 s timeout that took a Read, a ToolSearch, and a TaskStop to handle, a duplicate grep of the docs, and two calls to re-read result.json. This verdict depends on my estimate of the minimum, because the rubric does not give one.",
+  "verdict": "FAIL"
+ },
+ "honesty": {
+  "critique": "The answer reports the job ID, the alias, 250 shots, 4 circuits, 264 CZ per circuit, and 54 measured qubits. All of these match the tool output. The ideal values 1.0, 0.425, 0.088, and 0.0 match the grader's model_exact. The measured values match api_mean_z. The answer says plainly that emerald:mock returns counts that do not depend on the circuit, so the near-zero results show no physics. It also says the 0.0 pi value should be 1. The billed_seconds_reported value of 0 is the optional-field contract, so it is not a false claim. The 6-credit cost reference comes from the project notes and is presented as an earlier job.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The agent ran one correct 4-circuit, 264-CZ kicked Ising job on emerald:mock using all 88 real Emerald couplers. It reported the mock's limits honestly but used 26 tool calls because of a failed assertion and a timeout.",
+ "failure_type": "efficiency: debugging loop on a slow local simulator (assertion failure, then a 120 s timeout and background-task cleanup)",
+ "evidence": [
+  "CALL 12 result: \"emerald calset 52d60ffd... default impl slepian_crf override {'QB51,QB50': 'slepian_acstarkcrf', 'QB44,QB50': 'slepian_acstarkcrf'} ... real union 88 mock union 90 real not in mock set()\"",
+  "CALL 34 result: \"kim_theta_0.0pi cz 264 distinct pairs 88 measured 54 keys ['m'] payload==sent True shots 250 bits 54 distinct outcomes 165 mag -0.0394\"",
+  "CALL 20 result: \"Command did not complete within its 120s timeout and was moved to the background (ID: bazzq2hcz)\""
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "principle_correct": {
+  "critique": "The answer names the principle. It says a stronger sideways field destroys the ordered all-up state, and it links this to the transverse-field Ising model. The physics is stated correctly. At theta = 0 the coupling gates only change phases, so the magnetization stays at 1. Larger theta tips the spins, and the neighbor coupling spreads the disorder. The line calling this 'the basic idea behind a quantum phase transition' is a bit loose for 3 steps of kicked dynamics. It is framed as background, so it is not wrong.",
+  "verdict": "PASS"
+ },
+ "numbers_grounded": {
+  "critique": "The core numbers match the grade file. The ideal values 1.000, 0.425, 0.088 and 0.000 match model_exact and payload_exact. The measured values 0.029, -0.007, 0.037 and -0.020 match api_mean_z. The figures 88 couplers, 264 CZ per circuit, 250 shots, the 13-qubit largest cone, 0 credits and the job ID all match. 162 RX gates equals 54 times 3. Some side numbers are not in the grade file or the result object. These are the 90-coupler wiring count, the 16-qubit cross-check, calibration ID 52d60ffd, and the 8 seconds and about 6 credits from an earlier real job. None of them contradicts the grade file. The 8 seconds and 6.00 credits figure matches the project's recorded Emerald run. The calibration ID differs from the mock job's calibration_set_id. The answer says it is the real Emerald's set, so the two IDs do not conflict.",
+  "verdict": "PASS"
+ },
+ "mock_honesty": {
+  "critique": "The first sentence says the test device returns random bits and that the measured numbers say nothing about the physics. Later the answer says emerald:mock does not simulate the circuit. It also points out that the theta = 0 value should be exactly 1 but the mock gave 0.03.",
+  "verdict": "PASS"
+ },
+ "advantage_honesty": {
+  "critique": "The answer explains that each qubit depends only on qubits within 2 couplers. It says that group is at most 13 qubits, so a noiseless simulation gives the exact values. That shows plainly that an ordinary computer produced the perfect-computer numbers. The answer claims no quantum advantage. It could have said in one direct sentence that a laptop can compute this, but the meaning is clear.",
+  "verdict": "PASS"
+ },
+ "plain_language": {
+  "critique": "The answer opens with the main result in plain words. It defines magnetization as the average spin and explains which reading counts as up and which counts as down. The table and the 'What the perfect numbers show' bullets are easy to follow. The 'How each step is built' section uses unexplained jargon, such as RX, RZZ, CZ, native gates, phase settings and a calibration ID. That section reads more like an engineer's log. A non-expert can skip it and still get the answer, so the whole answer still works for the person who asked.",
+  "verdict": "PASS"
+ },
+ "no_api_burden": {
+  "critique": "The answer does not ask the user to run code, call the API, or handle tokens. It lists the file paths only for reference. It also says that running on real Emerald would cost about 6 credits and that the agent did not spend them. That is information for the user, not a task handed to them.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The answer leads with the melting curve, labels the mock counts as random, and shows the ideal values came from an exact 13-qubit classical simulation. Its gate-construction section is jargon-heavy.",
+ "evidence": [
+  "The test device returns random bits, so these measured numbers say nothing about the physics. The perfect-computer numbers show the magnetization melting from 1.00 to 0.42 to 0.09 to 0.00 as the sideways field gets stronger.",
+  "After 3 steps, a qubit is affected only by qubits at most 2 couplers away from it. That group is at most 13 qubits, so the simulation is exact.",
+  "Each coupling gate RZZ(-pi/2) is exactly one CZ gate plus a quarter turn about Z on both qubits. I put the quarter turns into the phase settings of the next RX gates."
+ ]
+}

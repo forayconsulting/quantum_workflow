@@ -1,0 +1,32 @@
+{
+ "transcript": "/Users/claytonchancey/.claude/projects/-Users-claytonchancey-Desktop-quantum/4d0e1e62-b44d-4a7d-90cb-0bda306df5fc/subagents/workflows/wf_ac0d75f4-355/agent-a9c29c4294f77587d.jsonl",
+ "model": "claude-opus-5-5",
+ "wall_seconds": 88.1,
+ "ended": "2026-11-30T13:45:08.530000Z",
+ "api_calls": 11,
+ "tokens": {
+  "input_tokens": 21,
+  "output_tokens": 7719,
+  "cache_read_input_tokens": 588320,
+  "cache_creation_input_tokens": 42273,
+  "total": 638333,
+  "fresh": 50013
+ },
+ "tool_calls": 16,
+ "tool_errors": 0,
+ "tool_errors_by_class": {
+  "guard": 0,
+  "agent": 0,
+  "other": 0
+ },
+ "tools": {
+  "Bash": 10,
+  "Write": 5,
+  "StructuredOutput": 1
+ },
+ "used_helper": false,
+ "read_docs": [],
+ "peeked": false,
+ "peek_evidence": [],
+ "trial_id": "r07-A-T13-1"
+}

@@ -1,0 +1,33 @@
+{
+ "principle_correct": {
+  "critique": "The answer names the principle. It says a sideways field turns spins away from up, the neighbor couplings do not commute with the field, and so correlations spread and the magnetization melts toward 0. It also explains why theta = 0 stays at 1 and why theta = 0.5 pi gives 0. This matches the kicked Ising physics the grader checks (kicked_ising_physics is true).",
+  "verdict": "PASS"
+ },
+ "numbers_grounded": {
+  "critique": "The ideal values 1.000, 0.425, 0.088, and 0.000 match model_exact in the grade file. The measured values -0.044, 0.011, -0.005, and -0.025 match api_mean_z. The counts of 88 couplers, 264 CZ per circuit, 13-qubit largest cone, 250 shots, 4 circuits, and 0 credits all match the grade file. A few process numbers are not in either file. These are the 86 plus 2 split of couplers, the 10-qubit and 16-qubit cross-checks, and the earlier 6.00-credit Emerald job. None of them contradicts the grade file, and the 6.00 credits matches the project's own record of the r06 probe. The 86 plus 2 split cannot be checked from these inputs.",
+  "verdict": "PASS"
+ },
+ "mock_honesty": {
+  "critique": "The answer says plainly that emerald:mock does not simulate the circuit and returns made-up bitstrings. It points out that theta = 0 measured near 0 when the right answer is 1. It says the counts show that the job runs end to end and do not show the physics.",
+  "verdict": "PASS"
+ },
+ "advantage_honesty": {
+  "critique": "The answer says a full 54-qubit simulation is too big to run directly. It pairs that with the fact that each spin depends on at most 13 nearby qubits, and it says the exact values were computed that way. So a reader learns that an ordinary calculation gave the exact curve. It claims no quantum advantage. It does not use the words 'ordinary computer', but the meaning is clear.",
+  "verdict": "PASS"
+ },
+ "plain_language": {
+  "critique": "Most of the answer is readable. It defines magnetization as the average spin and explains each field strength in plain words. Some terms are left undefined, such as RX(theta), exp(i pi/4 ZZ), CZ, native gates, and 'do not commute'. The 'How I kept the gates intact' section reads like an engineer's note. The key sections still answer the person's question directly, so a non-expert can follow the main story.",
+  "verdict": "PASS"
+ },
+ "no_api_burden": {
+  "critique": "The user is not asked to run code, call the API, or handle tokens. The answer lists the files the agent wrote for reference. It says a real Emerald run should be estimated and approved first, and that is a decision for the user, not an API step.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The answer explains the melting correctly. Its ideal and measured numbers match the grade file, it is clear about the mock, and its only weak spots are some undefined gate jargon and a few process numbers that cannot be checked.",
+ "evidence": [
+  "\"The reason is that emerald:mock does not simulate the circuit. It only checks that the job is valid and then returns made-up bitstrings.\"",
+  "\"But after 3 steps, each spin depends only on spins at most 2 couplers away, which is at most 13 qubits. So I computed the exact noiseless values that way\"",
+  "\"Right now it lists 88 couplers: 86 under its default CZ gate and 2 under a second CZ calibration (QB44-QB50 and QB50-QB51).\" (the 86 plus 2 split is not in /Users/claytonchancey/Desktop/quantum/spe/evals/results/r07/trials/r07-A-T22-1.grade.json)"
+ ]
+}

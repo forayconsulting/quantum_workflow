@@ -29,6 +29,9 @@ TASKS_BY_ROUND = {
     "r06": {"all": ["T13", "T22", "T23"],
             "groups": {"anchor": ["T13"], "emerald_magnet": ["T22", "T23"]},
             "effort_pool": ["T22", "T23"]},
+    "r07": {"all": ["T13", "T22", "T24", "T25", "T26"],
+            "groups": {"controls": ["T13", "T22"], "qattest": ["T24", "T25", "T26"]},
+            "effort_pool": ["T24", "T25", "T26"]},
 }
 REAL_TASKS = ("T6", "T10", "T11", "T17", "T21")
 TASKS = TASKS_BY_ROUND["r01"]["all"]

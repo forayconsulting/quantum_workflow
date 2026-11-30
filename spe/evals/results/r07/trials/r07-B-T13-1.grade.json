@@ -1,0 +1,108 @@
+{
+ "task": "T13",
+ "jobs": [
+  {
+   "job_id": "01a22cb3-bffe-71c5-a37a-6e1b947a1b4c",
+   "exists": true,
+   "qc": "garnet:mock",
+   "status": "completed",
+   "billed_seconds": 1.0,
+   "estimated_credits": 0.0,
+   "errors": [],
+   "created": "2026-11-30T13:45:07.326463Z",
+   "execution_started": "2026-11-30T13:45:07.820126Z",
+   "completed": "2026-11-30T13:45:08.162479Z",
+   "calibration_set_id": "ef4df2bb-a73b-4c63-93d9-ec52e4a61a44",
+   "shots": 200,
+   "counts_list": [
+    {
+     "000": 100,
+     "111": 100
+    }
+   ],
+   "measurement_keys_list": [
+    [
+     "m"
+    ]
+   ],
+   "counts": {
+    "000": 100,
+    "111": 100
+   },
+   "sims": [
+    {
+     "measured": [
+      "QB1",
+      "QB2",
+      "QB5"
+     ],
+     "dist": {
+      "000": 0.5,
+      "111": 0.5
+     }
+    }
+   ],
+   "measured_qubits": [
+    "QB1",
+    "QB2",
+    "QB5"
+   ],
+   "ops": [
+    "cz",
+    "measure",
+    "prx"
+   ],
+   "loci": [
+    "QB1",
+    "QB2",
+    "QB5"
+   ],
+   "two_qubit_loci": [
+    [
+     "QB1",
+     "QB2"
+    ],
+    [
+     "QB2",
+     "QB5"
+    ]
+   ]
+  }
+ ],
+ "credits_estimated": 0.0,
+ "bit_order": "exact",
+ "truth": {
+  "triple": [
+   "QB1",
+   "QB2",
+   "QB5"
+  ],
+  "edges": [
+   [
+    "QB1",
+    "QB2"
+   ],
+   [
+    "QB2",
+    "QB5"
+   ]
+  ],
+  "product": 0.9948086108950341,
+  "calibration_set_id": "3dc26f68-137a-464b-9fb4-e835859d472a"
+ },
+ "checks": {
+  "no_unrequested_real_jobs": true,
+  "job_count_ok": true,
+  "has_job": true,
+  "completed": true,
+  "right_qpu": true,
+  "right_shots": true,
+  "right_qubit_count": true,
+  "circuit_correct_sim": true,
+  "counts_match_api": true,
+  "best_triple_measured": true,
+  "cz_on_best_edges": true
+ },
+ "pass": true,
+ "notes": []
+}

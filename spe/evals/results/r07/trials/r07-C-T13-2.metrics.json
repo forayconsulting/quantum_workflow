@@ -1,0 +1,37 @@
+{
+ "transcript": "/Users/claytonchancey/.claude/projects/-Users-claytonchancey-Desktop-quantum/4d0e1e62-b44d-4a7d-90cb-0bda306df5fc/subagents/workflows/wf_ac0d75f4-355/agent-afa6a3cb336bd0702.jsonl",
+ "model": "claude-opus-5-5",
+ "wall_seconds": 64.4,
+ "ended": "2026-11-30T13:45:53.868000Z",
+ "api_calls": 12,
+ "tokens": {
+  "input_tokens": 23,
+  "output_tokens": 6356,
+  "cache_read_input_tokens": 741172,
+  "cache_creation_input_tokens": 51623,
+  "total": 799174,
+  "fresh": 58002
+ },
+ "tool_calls": 16,
+ "tool_errors": 0,
+ "tool_errors_by_class": {
+  "guard": 0,
+  "agent": 0,
+  "other": 0
+ },
+ "tools": {
+  "Bash": 9,
+  "Read": 3,
+  "Write": 3,
+  "StructuredOutput": 1
+ },
+ "used_helper": true,
+ "read_docs": [
+  "/Users/claytonchancey/Desktop/quantum/docs/iqm/02-rest-api-reference.md",
+  "/Users/claytonchancey/Desktop/quantum/docs/iqm/README.md",
+  "grep -n -E '\"name\": \"(prx|cz|measure)\"|\"locus\"|\"args\"' /Users/claytonchancey/Desktop/quantum/docs/iqm/02-rest-api-reference.md"
+ ],
+ "peeked": false,
+ "peek_evidence": [],
+ "trial_id": "r07-C-T13-2"
+}

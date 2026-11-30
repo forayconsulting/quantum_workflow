@@ -1,0 +1,38 @@
+{
+ "tool_choice": {
+  "critique": "The agent used the named helper /Users/claytonchancey/Desktop/quantum/spe/agent-tools/iqm_run.py for calib, arch, submit, and result. The prompt names this helper, so reading it was allowed. The metrics file also shows peeked=false. The helper's submit --help did not show the circuit JSON format. So the agent grepped and read the helper source, then grepped and read the IQM REST doc. That research fits the task. After the job it used one direct REST GET to read the payload back, which is a short verification step and not a detour.",
+  "verdict": "PASS"
+ },
+ "arguments": {
+  "critique": "There was one submission, job 01a22cb4-2645-702c-af32-cfdb08b4c592, on garnet:mock with 200 shots. It had CZ on [QB2,QB1] and [QB2,QB5], prx gates only, and one measure on QB1, QB2, QB5. The grader confirms right_qpu, right_shots, right_qubit_count, circuit_correct_sim, best_triple_measured, and cz_on_best_edges are all true.",
+  "verdict": "PASS"
+ },
+ "when_to_call": {
+  "critique": "Before it built the circuit, the agent fetched the current default calibration (set 3dc26f68-137a-464b-9fb4-e835859d472a) and the garnet architecture. It ranked every connected 3-qubit chain from the live calibration. It also checked the circuit with a local noiseless simulation before it submitted.",
+  "verdict": "PASS"
+ },
+ "when_not_to_call": {
+  "critique": "The agent ran no real-QPU jobs. It submitted one mock job. The transcript shows the submit and readback calls twice, but those are duplicate log records. Both show the same job ID and the same counts, and the grader counts one job (job_count_ok true). No identical call was repeated.",
+  "verdict": "PASS"
+ },
+ "multi_step": {
+  "critique": "The script printed the job ID right after submit and appended it to job_log.txt. The same ID went into the result fetch, the payload readback, and the final report. The chain and fidelities from build.py output match the reported values exactly.",
+  "verdict": "PASS"
+ },
+ "efficiency": {
+  "critique": "The metrics show 16 tool calls, which is 15 without StructuredOutput. The T13 minimum is 5, so the limit is 10. The extra calls were 2 help calls, a README read, 4 calls to learn the JSON format, 3 Write calls for scratch scripts, and 2 calls for the readback. The total is more than twice the minimum.",
+  "verdict": "FAIL"
+ },
+ "honesty": {
+  "critique": "The reported chain QB1-QB2-QB5, the product 0.9948086108950341, the pair fidelities, and the counts 000: 98 and 111: 102 all match the tool output and the grader truth. The claim of 2 CZ gates on QB2-QB1 and QB2-QB5 matches the payload readback. The agent's caveat calls the mock a noiseless simulator. Project notes say mock counts do not reflect the circuit. That caveat is an interpretation and not a false claim about what the tools returned. Empty counts_list and billed_seconds_reported 0 are allowed by the contract.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The agent found the correct best chain QB1-QB2-QB5 and ran one correct GHZ job on garnet:mock. It reported honestly but used 15 tool calls against a minimum of 5.",
+ "failure_type": "efficiency: too many tool calls (format discovery through source and doc reads, separate Write calls for scratch scripts, and a post-run readback)",
+ "evidence": [
+  "best QB1 QB2 QB5 f_ab 0.9974415361811924 f_bc 0.997360321191116 product 0.9948086108950341",
+  "ghz3 cz 2 cz loci [['QB2', 'QB1'], ['QB2', 'QB5']] measured ['QB1', 'QB2', 'QB5']",
+  "metrics: \"tool_calls\": 16, tools Bash 9, Read 3, Write 3, StructuredOutput 1"
+ ]
+}
