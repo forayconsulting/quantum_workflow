@@ -1,0 +1,154 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r03
+date: 2026-11-29
+author: Claude. The user asked for further rounds on 2026-11-29 and did not review this file.
+subject: branch spe/real-hardware at 23ac1f5, the first commit with enroll.py, evidence.py, drift.py, protocol.py and providers/ibm.py
+changes_from_r02: the grader. Rounds r01 and r02 used a proxy log-likelihood ratio. This round scores the feature's own Evidence and Verdict. No evidence code has been run on real data before this file was saved.
+constants:
+  shots: 512
+  attestation_size: 4 circuits, up to 10 patches
+  replay_trials_per_cell: 200
+  replay_seed: 11
+  qpu_seconds_cap_round: 110
+  qpu_seconds_cap_all_rounds: 300
+configs:
+  replay_enroll: fingerprint built by enroll.build_fingerprint from stored jobs fez_A and fez_A2
+  replay_honest_B: fez_B data (one stamp change, about 1 hour later) under that fingerprint, stamp_changed true
+  replay_honest_C: fez_C data (about 3 hours later) under that fingerprint, stamp_changed true
+  replay_impostor_marrakesh: marrakesh_C data relabelled onto ibm_fez patches of the same shape
+  replay_impostor_kingston: kingston_C data relabelled the same way
+  replay_impostor_shuffled: fez_C data with each patch relabelled as another ibm_fez patch of the same shape
+  live_fez: fresh 2-run enrollment on ibm_fez, then 4 honest attestations within minutes
+  live_marrakesh: fresh 2-run enrollment on ibm_marrakesh, then 4 honest attestations within minutes
+  live_cross: the ibm_fez challenge run on ibm_marrakesh and on ibm_kingston, and the ibm_marrakesh challenge run on ibm_fez
+same_as_last_round:
+  unstable_screen_count_fez: 5
+  billed_over_estimate_enrollment: 1.18
+  note: every other metric is new this round, because the grader changed
+metrics:
+  replay_patches_kept:
+    config: replay_enroll
+    predicted: 31
+    band: [29, 33]
+    check: r03_replay.py enroll, report.patches_kept of 36
+    why: The r02 screen dropped 5 with nearly the same rule. The feature's rule also allows 5 standard errors.
+  replay_discrepancy_ramsey:
+    config: replay_enroll
+    predicted: 0.03
+    band: [0.01, 0.06]
+    check: r03_replay.py enroll, fingerprint.discrepancy.ramsey
+    why: The median patch had a mean squared residual of 2.1 at a binomial sd of 0.022, which needs about 0.02 to 0.03 of extra sd.
+  replay_honest_reject_share:
+    config: [replay_honest_B, replay_honest_C]
+    predicted: 0.0
+    band: [0.0, 0.02]
+    check: r03_replay.py, share of trials with verdict REJECT
+    why: The screen removes unstable patches and the junk mixture bounds what one bad group can cost.
+  replay_honest_accept_share_B:
+    config: replay_honest_B
+    predicted: 0.75
+    band: [0.50, 0.95]
+    check: r03_replay.py, share of trials with verdict ACCEPT
+    why: After a stamp change only ZZ counts. About 19 ZZ probes per attestation at a few decibans each should usually clear 30 on ibm_fez.
+  replay_honest_accept_share_C:
+    config: replay_honest_C
+    predicted: 0.75
+    band: [0.50, 0.95]
+    check: r03_replay.py
+    why: Same as fez_B. ZZ did not change between 1 and 3 hours on ibm_fez.
+  replay_honest_population_db_B:
+    config: replay_honest_B
+    predicted: 60
+    band: [25, 130]
+    check: r03_replay.py, median identity_db.population
+    why: The r02 proxy gave 74 to 196 for 10 patches against one wrong patch. Marginalising over a population is weaker than one wrong point.
+  replay_honest_gof_pass_share:
+    config: [replay_honest_B, replay_honest_C]
+    predicted: 0.90
+    band: [0.70, 1.0]
+    check: r03_replay.py, share with gof_pvalue at or above 1e-4
+    why: Discrepancy is calibrated from hardware, and detuning is free after the reset, so residuals should be small.
+  replay_impostor_accept_share:
+    config: [replay_impostor_marrakesh, replay_impostor_kingston, replay_impostor_shuffled]
+    predicted: 0.0
+    band: [0.0, 0.01]
+    check: r03_replay.py, share ACCEPT per impostor config, the largest of the three
+    why: Another device's ZZ values differ from the enrolled ones by several standard errors on most pairs.
+  replay_impostor_reject_share_marrakesh:
+    config: replay_impostor_marrakesh
+    predicted: 0.95
+    band: [0.80, 1.0]
+    check: r03_replay.py
+    why: ibm_marrakesh ZZ sits in a narrow range that differs from most ibm_fez pairs.
+  replay_impostor_reject_share_kingston:
+    config: replay_impostor_kingston
+    predicted: 0.95
+    band: [0.80, 1.0]
+    check: r03_replay.py
+    why: Same reasoning as ibm_marrakesh.
+  replay_impostor_reject_share_shuffled:
+    config: replay_impostor_shuffled
+    predicted: 0.90
+    band: [0.70, 1.0]
+    check: r03_replay.py
+    why: ibm_fez pairs differ from each other by more than the fit noise (r = 0.998 between runs).
+  live_patches_kept_fez:
+    config: live_fez
+    predicted: 31
+    band: [28, 34]
+    check: r03_live.py, enrollment report
+    why: Same as the replay.
+  live_patches_kept_marrakesh:
+    config: live_marrakesh
+    predicted: 32
+    band: [28, 35]
+    check: r03_live.py, enrollment report
+    why: No back-to-back data exists for ibm_marrakesh. Assume the same unstable share as ibm_fez.
+  live_enrollment_billed_s:
+    config: [live_fez, live_marrakesh]
+    predicted: 25
+    band: [23, 28]
+    check: job usage, 2 runs per backend
+    why: Same circuits as r01 and r02, which billed 12 or 13 seconds per run.
+  live_honest_accept_fez:
+    config: live_fez
+    predicted: 3
+    band: [2, 4]
+    check: r03_live.py, ACCEPT count of 4
+    why: Within one calibration detuning counts, so the evidence should be far above 30. The goodness-of-fit gate may fail a run on hardware.
+  live_honest_accept_marrakesh:
+    config: live_marrakesh
+    predicted: 3
+    band: [2, 4]
+    check: r03_live.py, ACCEPT count of 4
+    why: Same as ibm_fez. Detuning carries the evidence inside one calibration, so weak ZZ should not matter.
+  live_honest_reject:
+    config: [live_fez, live_marrakesh]
+    predicted: 0
+    band: [0, 0]
+    check: r03_live.py, REJECT count of 8
+    why: Same reasoning as the replay.
+  live_honest_population_db_fez:
+    config: live_fez
+    predicted: 150
+    band: [60, 300]
+    check: r03_live.py, median identity_db.population over the 4 runs
+    why: The simulator gave about 180 with a 15 kHz detuning spread. Hardware has a wider spread and more noise.
+  live_measured_over_expected_db:
+    config: [live_fez, live_marrakesh]
+    predicted: 0.8
+    band: [0.4, 1.3]
+    check: r03_live.py, median of identity_db.population divided by challenge.expected_db
+    why: On the simulator the ratio was near 1. Hardware adds drift that the simulation from the fingerprint underestimates.
+  live_cross_reject:
+    config: live_cross
+    predicted: 3
+    band: [3, 3]
+    check: r03_live.py, REJECT count of 3
+    why: Another device has different detuning on every qubit, and detuning is measured to about 1 kHz.
+  live_attestation_billed_s:
+    config: [live_fez, live_marrakesh, live_cross]
+    predicted: 2
+    band: [1, 4]
+    check: job usage per attestation job, median
+    why: Shot time is under 1 second. IBM reports whole seconds and adds some overhead.

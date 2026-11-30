@@ -1,0 +1,206 @@
+{
+ "round": "r03",
+ "enroll": {
+  "patches_measured": 36,
+  "patches_kept": 32,
+  "dropped": {
+   "20": "reduced chi-square 10.9",
+   "32": "reduced chi-square 69.7",
+   "96": "detuning moved 16.1 kHz between runs",
+   "138": "reduced chi-square 13.4"
+  },
+  "median_redchi": 1.3556701085161218,
+  "discrepancy": {
+   "ramsey": 0.015727305426844397,
+   "amplify": 0.014632053325658489,
+   "readout": 0.005420439808403901
+  },
+  "self_check": {
+   "min_db": 1112.3808956785313,
+   "gof_pvalue": 1.0,
+   "junk_groups": 0
+  },
+  "population_khz": {
+   "zz": [
+    -6.966847552694737,
+    4.456608135257158
+   ],
+   "delta": [
+    -2.9694590374972267,
+    28.172730658037857
+   ]
+  },
+  "population_eps": [
+   0.005266742090592998,
+   5.767440740521854e-06
+  ]
+ },
+ "replay_honest_B": {
+  "age_s": 2472.7874801158905,
+  "stamp_changed": true,
+  "n": 200,
+  "share_accept": 0.025,
+  "share_reject": 0.01,
+  "share_inconclusive": 0.965,
+  "gof_pass_share": 1.0,
+  "junk_groups_median": 0.0,
+  "db_population": {
+   "p05": -8.761383533466356,
+   "median": 8.457179239808818,
+   "p95": 25.848084799427085
+  },
+  "db_public": {
+   "p05": 144.46268042041294,
+   "median": 232.60191014237344,
+   "p95": 332.3488171840722
+  },
+  "db_ideal": {
+   "p05": 291.79532377579574,
+   "median": 363.5389174150001,
+   "p95": 407.91335190609294
+  },
+  "min_db": {
+   "p05": -8.761383533466356,
+   "median": 8.457179239808818,
+   "p95": 25.848084799427085
+  },
+  "worst_alternative": {
+   "population": 200
+  }
+ },
+ "replay_honest_C": {
+  "age_s": 10706.974035024643,
+  "stamp_changed": true,
+  "n": 200,
+  "share_accept": 0.03,
+  "share_reject": 0.01,
+  "share_inconclusive": 0.96,
+  "gof_pass_share": 1.0,
+  "junk_groups_median": 0.0,
+  "db_population": {
+   "p05": -3.5607830083568293,
+   "median": 9.205137670328227,
+   "p95": 26.2208370272869
+  },
+  "db_public": {
+   "p05": 123.82526130057262,
+   "median": 208.87076994654245,
+   "p95": 305.410103539281
+  },
+  "db_ideal": {
+   "p05": 280.61418113150756,
+   "median": 351.0143329497827,
+   "p95": 401.63480039074386
+  },
+  "min_db": {
+   "p05": -3.5607830083568293,
+   "median": 9.205137670328227,
+   "p95": 26.2208370272869
+  },
+  "worst_alternative": {
+   "population": 200
+  }
+ },
+ "replay_impostor_marrakesh": {
+  "age_s": 10712.529243946075,
+  "stamp_changed": true,
+  "n": 200,
+  "share_accept": 0.0,
+  "share_reject": 0.325,
+  "share_inconclusive": 0.675,
+  "gof_pass_share": 0.985,
+  "junk_groups_median": 2.0,
+  "db_population": {
+   "p05": -44.72347115970298,
+   "median": -10.35980983510564,
+   "p95": 9.134055321810353
+  },
+  "db_public": {
+   "p05": -16.627266712396757,
+   "median": 88.31122386359364,
+   "p95": 182.81638136654428
+  },
+  "db_ideal": {
+   "p05": 152.82547604283272,
+   "median": 244.57520050931186,
+   "p95": 321.5535924654481
+  },
+  "min_db": {
+   "p05": -46.13332674051879,
+   "median": -12.017602253360808,
+   "p95": 9.134055321810353
+  },
+  "worst_alternative": {
+   "population": 187,
+   "public": 13
+  }
+ },
+ "replay_impostor_kingston": {
+  "age_s": 10717.826826095581,
+  "stamp_changed": true,
+  "n": 200,
+  "share_accept": 0.0,
+  "share_reject": 0.445,
+  "share_inconclusive": 0.555,
+  "gof_pass_share": 0.975,
+  "junk_groups_median": 2.0,
+  "db_population": {
+   "p05": -41.43989450855277,
+   "median": -9.448653471246036,
+   "p95": 9.020710653552353
+  },
+  "db_public": {
+   "p05": -72.32126496327685,
+   "median": 33.935030252904035,
+   "p95": 129.12883825075423
+  },
+  "db_ideal": {
+   "p05": 125.64373030313078,
+   "median": 218.36703491548997,
+   "p95": 297.1721483998206
+  },
+  "min_db": {
+   "p05": -72.32126496327685,
+   "median": -17.13067750924727,
+   "p95": 7.754408374346142
+  },
+  "worst_alternative": {
+   "population": 147,
+   "public": 53
+  }
+ },
+ "replay_impostor_shuffled": {
+  "age_s": 10706.974035024643,
+  "stamp_changed": true,
+  "n": 200,
+  "share_accept": 0.0,
+  "share_reject": 0.36,
+  "share_inconclusive": 0.64,
+  "gof_pass_share": 0.99,
+  "junk_groups_median": 2.0,
+  "db_population": {
+   "p05": -57.20195343512385,
+   "median": -12.145292011100391,
+   "p95": 9.062469528199616
+  },
+  "db_public": {
+   "p05": 25.134053696990755,
+   "median": 121.1553419099743,
+   "p95": 223.7357209268893
+  },
+  "db_ideal": {
+   "p05": 165.8652502399588,
+   "median": 242.20155477638303,
+   "p95": 325.51859690115816
+  },
+  "min_db": {
+   "p05": -57.20195343512385,
+   "median": -12.919630824922535,
+   "p95": 9.062469528199616
+  },
+  "worst_alternative": {
+   "population": 197,
+   "public": 3
+  }
+ }
+}

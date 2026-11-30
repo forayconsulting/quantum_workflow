@@ -1,0 +1,254 @@
+[
+ {
+  "label": "t0_cross2_kingston",
+  "file": "spe/evals/results/r07/fez/attest_t0_cross2_kingston.json",
+  "kind": "cross",
+  "backend": "ibm_fez",
+  "run_on": "ibm_kingston",
+  "profile": "paired",
+  "patches": 24,
+  "age_min": 4.8,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -18003.25757078285,
+   "population_db": -17812.46428300364,
+   "gof": 0.0
+  },
+  "mixture": {
+   "verdict": "REJECT",
+   "min_db": -364.73454065532377,
+   "population_db": -179.3423666822486,
+   "gof": 0.0,
+   "recalibration_inferred": true,
+   "groups": 24,
+   "groups_reset": 15,
+   "groups_junk": 9,
+   "seconds": 8.8
+  }
+ },
+ {
+  "label": "t0_honest0_fez",
+  "file": "spe/evals/results/r07/fez/attest_t0_honest0_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 24,
+  "age_min": 3.2,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -426.3955057568273,
+   "population_db": -426.3955057568273,
+   "gof": 3.5357847958430035e-68
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 388.5966866552869,
+   "population_db": 388.5966866552869,
+   "gof": 0.24638761427555894,
+   "recalibration_inferred": false,
+   "groups": 24,
+   "groups_reset": 4,
+   "groups_junk": 0,
+   "seconds": 17.3
+  }
+ },
+ {
+  "label": "t0_honest1_fez",
+  "file": "spe/evals/results/r07/fez/attest_t0_honest1_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 24,
+  "age_min": 4.0,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -1076.3260079387687,
+   "population_db": -1076.3260079387687,
+   "gof": 3.963617810683561e-58
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 352.82483585580025,
+   "population_db": 352.82483585580025,
+   "gof": 0.2407806057817112,
+   "recalibration_inferred": false,
+   "groups": 24,
+   "groups_reset": 1,
+   "groups_junk": 0,
+   "seconds": 12.9
+  }
+ },
+ {
+  "label": "t0_cross2_marrakesh",
+  "file": "spe/evals/results/r07/kingston/attest_t0_cross2_marrakesh.json",
+  "kind": "cross",
+  "backend": "ibm_kingston",
+  "run_on": "ibm_marrakesh",
+  "profile": "paired",
+  "patches": 29,
+  "age_min": 4.4,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -14663.634722795956,
+   "population_db": -14663.634722795956,
+   "gof": 0.0
+  },
+  "mixture": {
+   "verdict": "REJECT",
+   "min_db": -177.6563084079673,
+   "population_db": -141.05052005672914,
+   "gof": 0.0,
+   "recalibration_inferred": true,
+   "groups": 29,
+   "groups_reset": 14,
+   "groups_junk": 15,
+   "seconds": 17.8
+  }
+ },
+ {
+  "label": "t0_honest0_kingston",
+  "file": "spe/evals/results/r07/kingston/attest_t0_honest0_kingston.json",
+  "kind": "honest",
+  "backend": "ibm_kingston",
+  "run_on": "ibm_kingston",
+  "profile": "paired",
+  "patches": 29,
+  "age_min": 3.6,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "ACCEPT",
+   "min_db": 406.2369419626337,
+   "population_db": 406.2369419626337,
+   "gof": 0.8458886455923412
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 398.63685285481455,
+   "population_db": 398.63685285481455,
+   "gof": 0.955937315476046,
+   "recalibration_inferred": false,
+   "groups": 29,
+   "groups_reset": 1,
+   "groups_junk": 0,
+   "seconds": 10.8
+  }
+ },
+ {
+  "label": "t0_honest1_kingston",
+  "file": "spe/evals/results/r07/kingston/attest_t0_honest1_kingston.json",
+  "kind": "honest",
+  "backend": "ibm_kingston",
+  "run_on": "ibm_kingston",
+  "profile": "paired",
+  "patches": 29,
+  "age_min": 4.0,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "ACCEPT",
+   "min_db": 197.10725320924954,
+   "population_db": 197.10725320924954,
+   "gof": 0.00142736633795079
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 349.94260534042786,
+   "population_db": 349.94260534042786,
+   "gof": 0.7527502384101816,
+   "recalibration_inferred": false,
+   "groups": 29,
+   "groups_reset": 2,
+   "groups_junk": 0,
+   "seconds": 9.2
+  }
+ },
+ {
+  "label": "t0_cross2_fez",
+  "file": "spe/evals/results/r07/marrakesh/attest_t0_cross2_fez.json",
+  "kind": "cross",
+  "backend": "ibm_marrakesh",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 23,
+  "age_min": 7.7,
+  "stamp_changed": true,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -367.06168224245687,
+   "population_db": -211.13614223685101,
+   "gof": 3.152143982511997e-24
+  },
+  "mixture": {
+   "verdict": "REJECT",
+   "min_db": -170.7327448980702,
+   "population_db": -89.22815431000795,
+   "gof": 0.0,
+   "recalibration_inferred": true,
+   "groups": 23,
+   "groups_reset": 17,
+   "groups_junk": 6,
+   "seconds": 8.5
+  }
+ },
+ {
+  "label": "t0_honest0_marrakesh",
+  "file": "spe/evals/results/r07/marrakesh/attest_t0_honest0_marrakesh.json",
+  "kind": "honest",
+  "backend": "ibm_marrakesh",
+  "run_on": "ibm_marrakesh",
+  "profile": "paired",
+  "patches": 23,
+  "age_min": 6.7,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -1302.539926055248,
+   "population_db": -1302.539926055248,
+   "gof": 8.363334881019854e-94
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 52.03959910659012,
+   "population_db": 52.03959910659012,
+   "gof": 0.9742703526709904,
+   "recalibration_inferred": false,
+   "groups": 23,
+   "groups_reset": 8,
+   "groups_junk": 1,
+   "seconds": 5.0
+  }
+ },
+ {
+  "label": "t0_honest1_marrakesh",
+  "file": "spe/evals/results/r07/marrakesh/attest_t0_honest1_marrakesh.json",
+  "kind": "honest",
+  "backend": "ibm_marrakesh",
+  "run_on": "ibm_marrakesh",
+  "profile": "paired",
+  "patches": 23,
+  "age_min": 7.1,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -829.5727080904992,
+   "population_db": -829.5727080904992,
+   "gof": 3.0412475525788765e-63
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 73.43660661049171,
+   "population_db": 73.43660661049171,
+   "gof": 0.996808867117494,
+   "recalibration_inferred": false,
+   "groups": 23,
+   "groups_reset": 10,
+   "groups_junk": 0,
+   "seconds": 5.0
+  }
+ }
+]

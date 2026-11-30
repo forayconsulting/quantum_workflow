@@ -1,0 +1,59 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r15
+date: 2026-11-29
+author: Claude. The user asked for more rounds on 2026-11-29 and did not review this file.
+subject: src/qattest with calibration state in the MCP tool results (needs_calibration, calibration_pending), on ibm_kingston through the MCP tool functions
+changes_from_r14: the tools now report whether a hardware enrollment has had its calibrating run. The script calibrates only when create_challenge says calibration_pending. After that it runs 3 honest attestations back to back, to measure the spread between single runs (F36).
+constants:
+  qpu_seconds_cap_round: 50
+same_as_last_round:
+  r13_fez_code_fixes: 0
+  r13_fez_patches_kept: 28
+  r07_kingston_patches_kept: 29
+  r07_kingston_t0_population_db_after_calibration: 350
+metrics:
+  code_fixes_needed:
+    predicted: 0
+    band: [0, 1]
+    check: count of fixes to src/qattest needed before the flow completes
+    why: The flow ran on ibm_fez in r13 with no fix. Only messages and fields changed.
+  needs_calibration_after_enroll:
+    predicted: 1
+    band: [1, 1]
+    check: enroll_device result field on a real IBM enrollment
+    why: The provider label is ibm and the log has no self_attestation entry yet.
+  calibration_pending_sequence_correct:
+    predicted: 1
+    band: [1, 1]
+    check: create_challenge reports true for run0 and false for run1 to run3
+    why: The calibrating run writes a log entry that later calls read.
+  patches_kept:
+    predicted: 29
+    band: [20, 34]
+    check: enroll_device result
+    why: Same as the r07 enrollment of this device.
+  calibrating_run_accept:
+    predicted: 1
+    band: [1, 1]
+    check: run0 verdict
+    why: Same as r13.
+  attest_accept_of_3:
+    predicted: 3
+    band: [2, 3]
+    check: ACCEPT count over run1 to run3
+    why: Minutes after enrollment, 6 of 6 honest runs were accepted in the regrade.
+  attest_population_db_median:
+    predicted: 330
+    band: [150, 500]
+    check: median identity_db.population over run1 to run3
+    why: The r07 ibm_kingston run 4 minutes after enrollment gave 350.
+  attest_min_db_spread:
+    predicted: 60
+    band: [10, 150]
+    check: max minus min of min_db over run1 to run3
+    why: Each run uses new random phases and delays on the same patches. On ibm_fez two early runs differed by 36.
+  total_billed_s:
+    predicted: 36
+    band: [32, 42]
+    check: IBM usage before and after
+    why: 24 for wide enrollment and 3 for each of 4 paired jobs.

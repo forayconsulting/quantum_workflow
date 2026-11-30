@@ -1,0 +1,127 @@
+{
+ "backend": "ibm_kingston",
+ "job_id": "dc66a3qnj2vs73dmbnjg",
+ "enrollment_id": "spe-r07-ibm_kingston-1795974472",
+ "estimate_s": 24.023450624,
+ "meta": {
+  "tags": [
+   "qattest-spe",
+   "r07",
+   "enroll"
+  ],
+  "shots": 1024,
+  "circuits": 79,
+  "estimate_qpu_seconds": 24.023450624,
+  "sampler_options": {
+   "default_shots": 1024,
+   "dynamical_decoupling.enable": false,
+   "twirling.enable_gates": false,
+   "twirling.enable_measure": false,
+   "environment.job_tags": [
+    "qattest-spe",
+    "r07",
+    "enroll"
+   ]
+  },
+  "job_id": "dc66a3qnj2vs73dmbnjg",
+  "backend": "ibm_kingston",
+  "provider": "ibm",
+  "status": "DONE",
+  "metrics": {
+   "caller": "qiskit",
+   "qiskit_version": "qiskit_ibm_runtime-0.52.1,qiskit-2.6.2*,qiskit_aer-0.18.4",
+   "timestamps": {
+    "created": "2026-11-29T17:46:55.261322Z",
+    "finished": "2026-11-29T17:47:32.665067Z",
+    "running": "2026-11-29T17:46:57.831715Z"
+   },
+   "usage": {
+    "qpu_charge_time_seconds": 24,
+    "value": 0.392987,
+    "unit": "resource_units",
+    "status": "complete",
+    "details": [
+     {
+      "value": 0.392987,
+      "unit": "resource_units",
+      "metric": {
+       "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+       "value": 24
+      }
+     }
+    ]
+   },
+   "circuits_execution_time_ns": 21720733440
+  },
+  "usage_seconds": 24,
+  "usage_estimation": {
+   "quantum_seconds": null
+  },
+  "tags_reported": [
+   "qattest-spe",
+   "r07",
+   "enroll"
+  ],
+  "creation_date": "2026-11-29T09:46:55.261322-08:00"
+ },
+ "stamp_before": "2026-11-29T17:28:42Z",
+ "stamp_after": "2026-11-29T17:28:42Z",
+ "run_enrollment_would_raise": false,
+ "patches_measured": 37,
+ "patches_kept": 33,
+ "dropped": {
+  "11": "bad residuals: chi2 = 553.5 for 61 degrees of freedom",
+  "38": "bad residuals: chi2 = 133.6 for 61 degrees of freedom",
+  "99": "bad residuals: chi2 = 244.9 for 41 degrees of freedom",
+  "139": "bad residuals: chi2 = 308.2 for 61 degrees of freedom"
+ },
+ "discrepancy": {
+  "amplify": 0.009134119825690581,
+  "ramsey": 0.008203667391494644,
+  "readout": 0.002
+ },
+ "attestability_db": 173.99403162694972,
+ "population": {
+  "zz": [
+   -30923.46357327709,
+   35012319.885249555
+  ],
+  "delta": [
+   -1697.8337300715639,
+   4192436687.8192716
+  ],
+  "eps": [
+   -0.0005755247026864968,
+   2.413190369461673e-06
+  ],
+  "roc": [
+   8.032617530323877e-05,
+   7.151999743245078e-08
+  ]
+ },
+ "diagnostics": {
+  "holdout": {
+   "amplify": {
+    "holdout_statistics": 73,
+    "chi2_per_statistic": 1.2870521248985696,
+    "discrepancy_unfloored": 0.009134119825690581,
+    "used_default": false
+   },
+   "ramsey": {
+    "holdout_statistics": 125,
+    "chi2_per_statistic": 1.8574792569820897,
+    "discrepancy_unfloored": 0.008203667391494644,
+    "used_default": false
+   },
+   "readout": {
+    "holdout_statistics": 0,
+    "chi2_per_statistic": NaN,
+    "discrepancy_unfloored": 0.0,
+    "used_default": true
+   }
+  },
+  "population_presets_used": []
+ },
+ "fit_seconds": 8.5,
+ "used_after": 226.0
+}

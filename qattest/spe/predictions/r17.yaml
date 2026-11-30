@@ -1,0 +1,28 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r17
+date: 2026-11-29
+author: Claude. The user asked for more rounds on 2026-11-29 and did not review this file.
+note: The code fixes were written before this file. The regrade was running and its output had not been read when this file was saved.
+subject: src/qattest with the review fixes (alternative unmodelled, junk allowance max(1, 20 percent), guarded calibrating run, reset base for the binding prior)
+changes_from_r16: the review fixes. No QPU time. The eval is a regrade of every stored hardware attestation against the regrade of r14.
+metrics:
+  verdict_flips_honest:
+    predicted: 0
+    band: [0, 1]
+    check: honest rows whose mixture verdict differs between r14 and r17 regrade.json
+    why: Honest runs beat a flat distribution by hundreds of decibans, so the new alternative is never the smallest. The junk allowance only bites on fingerprints with under 10 groups and 2 junk groups, which may exist among the r05 quick enrollments.
+  verdict_flips_cross:
+    predicted: 0
+    band: [0, 0]
+    check: cross rows whose mixture verdict differs
+    why: Every stored cross run is already REJECT, and a new alternative can only lower min_db.
+  cross_min_db_lower_count:
+    predicted: 3
+    band: [0, 12]
+    check: cross rows whose min_db fell by more than 1 decibans
+    why: Cross runs with most groups junk (18 of 29 in one case) lose 13 decibans per junk group against unmodelled, which may undercut their current minimum.
+  honest_min_db_moved_count:
+    predicted: 0
+    band: [0, 2]
+    check: honest rows whose min_db moved by more than 1 decibans
+    why: The device alternatives are unchanged for honest runs.

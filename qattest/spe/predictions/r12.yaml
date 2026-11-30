@@ -1,0 +1,34 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r12
+date: 2026-11-29
+author: Claude. The user asked for more rounds on 2026-11-29 and did not review this file.
+subject: src/qattest working tree (mixture, junk component, self-attestation discrepancy), r07 fingerprints
+changes_from_r11: one change, attestation shots from 512 to 2048. Live, about 1 hour after enrollment, right after the 512-shot hourly run.
+constants:
+  qpu_seconds_cap_round: 30
+same_as_last_round:
+  t1_512_shots_population_db: {fez: 135, kingston: 4, marrakesh: 31}
+  t1_512_shots_verdict: {fez: ACCEPT, kingston: INCONCLUSIVE, marrakesh: ACCEPT}
+  attestation_billed_s: 3
+metrics:
+  population_db_2048:
+    fez: {predicted: 250, band: [150, 400]}
+    kingston: {predicted: 80, band: [30, 160]}
+    marrakesh: {predicted: 90, band: [40, 170]}
+    check: r05_live.py attest --shots 2048, identity_db.population
+    why: Four times the shots halves the measurement noise on ZZ. Each patch gains about 3 decibans against a population prior, on 23 to 29 patches.
+  honest_accept_2048:
+    predicted: 3
+    band: [2, 3]
+    check: ACCEPT count over the 3 devices
+    why: Follows from the numbers above.
+  cross_reject_2048:
+    predicted: 1
+    band: [1, 1]
+    check: the ibm_kingston challenge at 2048 shots run on ibm_marrakesh
+    why: A mismatch gets clearer with more shots too.
+  billed_s_2048:
+    predicted: 5
+    band: [4, 7]
+    check: job usage per job
+    why: Shot time is about 2.2 seconds, plus the overhead seen at 512 shots.

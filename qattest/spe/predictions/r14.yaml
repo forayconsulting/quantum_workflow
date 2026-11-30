@@ -1,0 +1,43 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r14
+date: 2026-11-29
+author: Claude. The user asked for more rounds on 2026-11-29 and did not review this file.
+subject: src/qattest at 5c20f46, self-calibrated wide fingerprints enrolled in r07 at about 17:45Z
+changes_from_r13: the age only. One honest paired attestation per device at about 3 hours after enrollment, 512 shots. The r07 series planned 2 hour and 3 hour points, and the harness cap skipped both.
+constants:
+  qpu_seconds_cap_round: 30
+same_as_last_round:
+  t1_fez_population_db: 135
+  t1_marrakesh_population_db: 31
+  t1_kingston_population_db: 4
+metrics:
+  honest_accept:
+    predicted: 2
+    band: [1, 3]
+    check: ACCEPT count over the 3 devices
+    why: Same as the 1 hour point. All 3 devices were already recalibrated by then, so only ZZ carries identity and ZZ should not move with age.
+  honest_reject:
+    predicted: 0
+    band: [0, 0]
+    check: REJECT count
+    why: The mixture and junk component held for every honest run so far.
+  fez_population_db:
+    predicted: 125
+    band: [70, 200]
+    check: identity_db.population
+    why: Same as 1 hour, a little lower in case more qubits have jumped.
+  marrakesh_population_db:
+    predicted: 28
+    band: [5, 60]
+    check: identity_db.population
+    why: Same as 1 hour.
+  kingston_population_db:
+    predicted: 6
+    band: [-10, 30]
+    check: identity_db.population
+    why: Same as 1 hour. Kingston ZZ values barely differ between pairs.
+  billed_s_per_job:
+    predicted: 3
+    band: [2, 5]
+    check: job usage
+    why: Same as every paired job so far.

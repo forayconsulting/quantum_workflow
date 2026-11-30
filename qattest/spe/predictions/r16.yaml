@@ -1,0 +1,44 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r16
+date: 2026-11-29
+author: Claude. The user asked for more rounds on 2026-11-29 and did not review this file.
+subject: src/qattest at 124ff81, the calibrated ibm_kingston enrollment of r15
+changes_from_r15: the age only. 3 honest paired attestations at 512 shots at about 1 hour after enrollment and 3 more at about 2 hours, to measure the spread between single runs at one time point (F36).
+constants:
+  qpu_seconds_cap_per_time_point: 30
+same_as_last_round:
+  r15_kingston_minutes_after: [386, 389, 444]
+  r07_kingston_1h: 4
+  r07_kingston_70min_2048_shots: 55
+  r07_kingston_3h: 69
+metrics:
+  accept_of_6:
+    predicted: 5
+    band: [3, 6]
+    check: ACCEPT count over both time points
+    why: The r07 enrollment of this device gave 2 ACCEPT and 1 INCONCLUSIVE in 3 later runs. This enrollment kept 31 patches against 29.
+  reject_of_6:
+    predicted: 0
+    band: [0, 0]
+    check: REJECT count
+    why: No honest run has been rejected by the current code.
+  recalibrated_by_1h:
+    predicted: 1
+    band: [0, 1]
+    check: stamp_changed or recalibration inferred on the 1 hour runs
+    why: All 3 devices were recalibrated within 1 hour in the r07 series.
+  population_db_median_1h:
+    predicted: 60
+    band: [15, 200]
+    check: median identity_db.population of the 3 runs at 1 hour
+    why: The r07 values after recalibration were 4, 55 and 69. If no recalibration has happened the value stays near 380, which is outside this band.
+  spread_within_time_point:
+    predicted: 40
+    band: [10, 90]
+    check: max minus min of min_db over the 3 runs, larger of the two time points
+    why: Minutes after enrollment the spread was 58 on plus 389. After a recalibration the evidence is several times smaller, and the 4 against 69 in r07 suggests the spread does not shrink in proportion.
+  billed_s_total:
+    predicted: 18
+    band: [16, 22]
+    check: IBM usage
+    why: 3 seconds per paired job.
