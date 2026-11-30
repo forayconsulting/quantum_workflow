@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "qattest"
+version = "0.1.0"
+description = "Quantum hardware attestation: evidence that a job ran on a specific enrolled QPU"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+  "qiskit>=2.1,<3",
+  "qiskit-aer>=0.17",
+  "qiskit-ibm-runtime>=0.52.1,<0.53",  # the provider uses 0.52.1 internals (executor sampler, params converters)
+  "numpy",
+  "scipy",
+  "pydantic>=2",
+  "cryptography",
+  "mcp>=2,<3",
+  "qiskit-qasm3-import",
+]
+
+[project.optional-dependencies]
+experiments = ["matplotlib"]
+dev = ["pytest", "hypothesis", "pytest-timeout", "ruff", "mypy", "matplotlib"]
+
+[project.scripts]
+qattest = "qattest.cli:main"
+qattest-mcp = "qattest.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qattest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 600
+markers = ["slow: long statistical tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+ignore = [
+  # Input validation here raises ValueError by documented contract (wire format of the adversary
+  # harness, registry counters); callers and tests catch ValueError.
+  "TRY004",
+  # The flagged closures are defined and called within one loop iteration.
+  "B023",
+]
+
+[tool.mypy]
+ignore_missing_imports = true

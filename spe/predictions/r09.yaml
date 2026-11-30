@@ -1,0 +1,56 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r09
+date: 2026-11-29
+author: Claude. The user asked for more rounds on 2026-11-29 and did not review this file.
+subject: src/qattest working tree after the r08 regrade: the mixture gains a junk component per probe group in every hypothesis, and junk groups are left out of the goodness-of-fit test (at most 20 percent of groups)
+changes_from_r08: one change, the junk component. Same 22 stored live attestations, regraded for free.
+note: The per-patch breakdown of 3 runs with detuning reset was seen before this file was written. Verdicts under the new code were not computed.
+same_as_last_round:
+  honest_reject: 2 (both ibm_marrakesh t0)
+  fez_t0_accept: 0 (2 INCONCLUSIVE at plus 355 and plus 292, goodness of fit failed)
+  kingston_t0_accept: 2
+  marrakesh_t0_accept: 0
+  r05_r06_paired_strict_accept: 5
+  cross_reject: 6 of 7
+  cross_accept: 0
+metrics:
+  honest_reject:
+    predicted: 0
+    band: [0, 0]
+    check: regrade.py, REJECT count over the 15 honest runs
+    why: On ibm_marrakesh 3 or 4 patches of 23 carried all the negative evidence, and the rest summed to plus 86 to plus 144.
+  fez_t0_accept:
+    predicted: 2
+    band: [1, 2]
+    check: verdicts of the 2 r07 t0 ibm_fez honest runs
+    why: One patch failed the fit. As junk it leaves the test.
+  kingston_t0_accept:
+    predicted: 2
+    band: [2, 2]
+    check: verdicts of the 2 r07 t0 ibm_kingston honest runs
+    why: Same as last round.
+  marrakesh_t0_accept:
+    predicted: 1
+    band: [0, 2]
+    check: verdicts of the 2 r07 t0 ibm_marrakesh honest runs
+    why: About plus 100 decibans should remain. 4 junk groups of 23 is close to the 20 percent limit.
+  marrakesh_t0_population_db:
+    predicted: 100
+    band: [40, 180]
+    check: median identity_db.population of those 2 runs
+    why: Sum of the non-junk patches.
+  r05_r06_paired_strict_accept:
+    predicted: 5
+    band: [5, 5]
+    check: the 3 r05 honest runs and the 2 r06 A6 paired honest runs
+    why: Same as last round.
+  cross_reject:
+    predicted: 6
+    band: [5, 7]
+    check: REJECT count over the 7 cross runs
+    why: A mismatched patch still costs up to about 60 decibans before it counts as junk, and a mostly-junk answer fails the fit test.
+  cross_accept:
+    predicted: 0
+    band: [0, 0]
+    check: ACCEPT count over the 7 cross runs
+    why: More than 20 percent junk fails the fit test.

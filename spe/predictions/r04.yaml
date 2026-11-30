@@ -1,0 +1,73 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r04
+date: 2026-11-29
+author: Claude. The user asked for further rounds on 2026-11-29 and did not review this file.
+subject: reference evidence code in spe/refimpl at dd84332, stored jobs from r01 and r02
+changes_from_r03: one change per config, the choice of the 4 probes per patch. Grader, fingerprint, data and seed are the same as r03.
+constants:
+  trials_per_cell: 200
+  seed: 11
+  qpu_seconds: 0
+configs:
+  c0_default: r03 design. 10 patches, 4 random probes each (Ramsey twice as likely as amplify)
+  c1_paired_10: 10 patches. Per patch one stored delay (uniform over the 8) and one neighbour. 4 Ramsey probes, phases 0 and pi/2, without and with the neighbour excited
+  c2_paired_all: the c1 design on every enrolled patch (32)
+  c3_paired_all_long: the c2 design with the delay drawn from 9.2, 13.6 and 20 microseconds only
+same_as_last_round:
+  c0_default:
+    honest_accept_share: {B: 0.025, C: 0.03}
+    honest_population_db_median: {B: 8, C: 9}
+    honest_reject_share: {B: 0.01, C: 0.01}
+    impostor_reject_share: {marrakesh: 0.325, kingston: 0.445, shuffled: 0.36}
+    impostor_accept_share: 0.0
+metrics:
+  c0_control:
+    predicted: identical to r03
+    band: exact match on every share
+    check: r04_replay.py reruns c0 with the r03 seed
+    why: Same code, data and seed. A difference means the harness changed.
+  honest_population_db_median:
+    meaning: median identity_db.population, honest fez_C data
+    c1_paired_10: {predicted: 20, band: [8, 40]}
+    c2_paired_all: {predicted: 65, band: [30, 110]}
+    c3_paired_all_long: {predicted: 150, band: [70, 250]}
+    check: r04_replay.py
+    why: The phase difference between the excited and plain pair is ZZ times delay. At 20 microseconds it resolves ZZ to about 0.8 kHz against a 4.5 kHz population spread, which is about 5 to 7 decibans per patch. Delays under 4 microseconds give almost nothing, so the uniform draw averages about 2 per patch and the long draw about 5.
+  honest_accept_share:
+    meaning: share ACCEPT, honest fez_C data
+    c1_paired_10: {predicted: 0.20, band: [0.05, 0.45]}
+    c2_paired_all: {predicted: 0.90, band: [0.70, 1.0]}
+    c3_paired_all_long: {predicted: 0.97, band: [0.85, 1.0]}
+    check: r04_replay.py
+    why: Follows from the medians above against the 30 deciban threshold.
+  honest_accept_share_B_c3:
+    predicted: 0.97
+    band: [0.85, 1.0]
+    check: r04_replay.py, fez_B data, c3
+    why: ZZ did not change between 1 and 3 hours on ibm_fez.
+  honest_reject_share:
+    meaning: share REJECT, honest fez_B and fez_C data, the larger of the two
+    c1_paired_10: {predicted: 0.01, band: [0.0, 0.03]}
+    c2_paired_all: {predicted: 0.0, band: [0.0, 0.01]}
+    c3_paired_all_long: {predicted: 0.0, band: [0.0, 0.01]}
+    check: r04_replay.py
+    why: With 32 patches, a patch whose ZZ moved costs at most about 50 decibans under the junk mixture, and the other patches outweigh it.
+  impostor_accept_share:
+    meaning: share ACCEPT, the largest over the 3 impostor configs
+    c1_paired_10: {predicted: 0.0, band: [0.0, 0.01]}
+    c2_paired_all: {predicted: 0.0, band: [0.0, 0.01]}
+    c3_paired_all_long: {predicted: 0.0, band: [0.0, 0.01]}
+    check: r04_replay.py
+    why: An impostor's ZZ is now measured, and it differs from the enrolled values.
+  impostor_reject_share_c3:
+    meaning: share REJECT under c3
+    marrakesh: {predicted: 0.95, band: [0.80, 1.0]}
+    kingston: {predicted: 0.95, band: [0.80, 1.0]}
+    shuffled: {predicted: 0.97, band: [0.85, 1.0]}
+    check: r04_replay.py
+    why: Typical ZZ differences between devices or patches are 2 to 6 kHz, several times the 0.8 kHz resolution at long delays.
+  impostor_reject_share_c2_shuffled:
+    predicted: 0.90
+    band: [0.70, 1.0]
+    check: r04_replay.py
+    why: Same as c3 with fewer informative delays.

@@ -1,0 +1,49 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r13
+date: 2026-11-29
+author: Claude. The user asked for more rounds on 2026-11-29 and did not review this file.
+subject: src/qattest at 4d64120, driven only through the MCP tool functions (enroll_device, create_challenge, submit_challenge, verify_result) on ibm_fez
+changes_from_r12: the caller. Earlier live rounds used the evaluation harness around Verifier. This round uses the product's own tool functions and its default credential path.
+constants:
+  qpu_seconds_cap_round: 45
+same_as_last_round:
+  wide_enroll_billed_s: 24
+  fez_patches_kept: 26
+  fez_ramsey_discrepancy_after_calibration: 0.0176
+  fez_t0_population_db: 353 to 389
+metrics:
+  code_fixes_needed:
+    predicted: 1
+    band: [0, 2]
+    check: count of fixes to src/qattest needed before the flow completes
+    why: The tools create QiskitRuntimeService with no arguments, which has not been tried against the real service.
+  enroll_billed_s:
+    predicted: 24
+    band: [21, 28]
+    check: IBM usage before and after
+    why: Same as last round.
+  patches_kept:
+    predicted: 26
+    band: [18, 32]
+    check: enroll_device result
+    why: Same as last round.
+  calibrating_run_verdict_accept:
+    predicted: 1
+    band: [1, 1]
+    check: verify_result(calibrate=True) verdict
+    why: The calibration sees this answer, so it should fit.
+  second_run_accept:
+    predicted: 1
+    band: [1, 1]
+    check: verify_result on a second challenge minutes later
+    why: 6 of 6 honest runs were accepted in the regrade with this code.
+  second_run_population_db:
+    predicted: 350
+    band: [150, 500]
+    check: identity_db.population
+    why: Same as the r11 regrade of the ibm_fez t0 runs.
+  total_billed_s:
+    predicted: 30
+    band: [27, 36]
+    check: IBM usage before and after
+    why: 24 for enrollment and 3 for each of 2 attestations.

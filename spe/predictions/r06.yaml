@@ -1,0 +1,78 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r06
+date: 2026-11-29
+author: Claude. The user asked for further rounds on 2026-11-29 and did not review this file.
+subject: src/qattest at the commit that sets FIT_MODEL_SD to 0.01, live on ibm_fez after its calibration stamp has changed since the r05 enrollment (stamp 2026-11-29T15:07:44Z)
+changes_from_r05: time. The same enrollment job is attested again after a stamp change. Config B11 also changes the fit screen constant, by refitting the same job.
+constants:
+  shots: 512
+  qpu_seconds_cap_round: 30
+  qpu_seconds_cap_all_rounds: 300
+configs:
+  A6_paired: the r05 fingerprint (6 patches), paired profile, 2 honest runs
+  A6_default: the r05 fingerprint, default profile, 2 honest runs
+  A6_cross: the A6 paired challenge run on ibm_kingston, 1 run
+  B11_paired: the same enrollment job refitted with FIT_MODEL_SD 0.01 (11 patches), paired profile, 2 honest runs
+  B11_cross: the B11 paired challenge run on ibm_marrakesh, 1 run
+same_as_last_round:
+  live_honest_paired_accept: 3 of 3, inside one calibration epoch, population db 121 to 158
+  live_cross_reject: 2 of 2
+  live_attestation_billed_s: 3
+  replay_c3_population_db_per_patch: 5.5
+  replay_c0_honest_reject_share: 0.5
+metrics:
+  stamp_changed_seen:
+    predicted: 5
+    band: [5, 5]
+    check: Assessment.stamp_changed is true on all 5 honest and cross runs of the A6 and B11 paired configs
+    why: The harness waits for a new stamp before it submits. The build code reads the stamp when it fetches the transcript.
+  A6_paired_expected_db:
+    predicted: 33
+    band: [15, 60]
+    check: Challenge.expected_db, median of the 2 challenges
+    why: The replay gave 5.5 decibans per patch from ZZ alone. 6 patches.
+  A6_paired_population_db:
+    predicted: 33
+    band: [10, 70]
+    check: identity_db.population, median of 2
+    why: Same reasoning.
+  A6_paired_accept:
+    predicted: 1
+    band: [0, 2]
+    check: ACCEPT count of 2
+    why: The expected evidence sits right at the 30 deciban threshold.
+  B11_paired_population_db:
+    predicted: 60
+    band: [25, 110]
+    check: identity_db.population, median of 2
+    why: 11 patches at 5.5 decibans each.
+  B11_paired_accept:
+    predicted: 2
+    band: [1, 2]
+    check: ACCEPT count of 2
+    why: Twice the threshold on average.
+  honest_paired_reject:
+    predicted: 0
+    band: [0, 0]
+    check: REJECT count over the 4 honest paired runs
+    why: 0 of 40 in the replay with the build code.
+  A6_default_accept:
+    predicted: 0
+    band: [0, 1]
+    check: ACCEPT count of 2
+    why: F15 and F22. The default design cannot measure ZZ after a reset, and its readout probes cost evidence.
+  A6_default_reject:
+    predicted: 1
+    band: [0, 2]
+    check: REJECT count of 2
+    why: The replay rejected half the honest trials about 3 hours after enrollment. Here the age is 1 to 3 hours.
+  cross_reject:
+    predicted: 2
+    band: [2, 2]
+    check: REJECT count of the 2 cross runs
+    why: The replay rejected 80 of 80 impostor trials with the paired design, at about minus 40 decibans per patch.
+  attestation_billed_s:
+    predicted: 3
+    band: [2, 4]
+    check: job usage, median over the 7 jobs
+    why: Same as last round.

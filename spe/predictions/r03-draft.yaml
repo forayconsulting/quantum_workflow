@@ -1,0 +1,8 @@
+status: draft
+round: r03
+note: Starting values copied from r02 measured results. The final file is spe/predictions/r03.yaml.
+from_r02:
+  zz_repeat_r: {fez: 0.998, marrakesh: 0.02, kingston: 0.84}
+  delta_spearman: {fez: 0.74, marrakesh: 0.47, kingston: 0.66}
+  unstable_screen_count_fez: 5
+  billed_over_estimate: 1.18

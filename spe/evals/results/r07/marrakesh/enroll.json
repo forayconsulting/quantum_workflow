@@ -1,0 +1,134 @@
+{
+ "backend": "ibm_marrakesh",
+ "job_id": "dc669gqnj2vs73dmbmsg",
+ "enrollment_id": "spe-r07-ibm_marrakesh-1795974407",
+ "estimate_s": 19.59629312,
+ "meta": {
+  "tags": [
+   "qattest-spe",
+   "r07",
+   "enroll"
+  ],
+  "shots": 1024,
+  "circuits": 63,
+  "estimate_qpu_seconds": 19.59629312,
+  "sampler_options": {
+   "default_shots": 1024,
+   "dynamical_decoupling.enable": false,
+   "twirling.enable_gates": false,
+   "twirling.enable_measure": false,
+   "environment.job_tags": [
+    "qattest-spe",
+    "r07",
+    "enroll"
+   ]
+  },
+  "job_id": "dc669gqnj2vs73dmbmsg",
+  "backend": "ibm_marrakesh",
+  "provider": "ibm",
+  "status": "DONE",
+  "metrics": {
+   "caller": "qiskit",
+   "qiskit_version": "qiskit_ibm_runtime-0.52.1,qiskit-2.6.2*,qiskit_aer-0.18.4",
+   "timestamps": {
+    "created": "2026-11-29T17:45:39.706235Z",
+    "finished": "2026-11-29T17:46:12.960455Z",
+    "running": "2026-11-29T17:45:41.115165Z"
+   },
+   "usage": {
+    "qpu_charge_time_seconds": 20,
+    "value": 0.328026,
+    "unit": "resource_units",
+    "status": "complete",
+    "details": [
+     {
+      "value": 0.328026,
+      "unit": "resource_units",
+      "metric": {
+       "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+       "value": 20
+      }
+     }
+    ]
+   },
+   "circuits_execution_time_ns": 17855154944
+  },
+  "usage_seconds": 20,
+  "usage_estimation": {
+   "quantum_seconds": null
+  },
+  "tags_reported": [
+   "qattest-spe",
+   "r07",
+   "enroll"
+  ],
+  "creation_date": "2026-11-29T09:45:39.706235-08:00"
+ },
+ "stamp_before": "2026-11-29T17:04:43Z",
+ "stamp_after": "2026-11-29T17:04:43Z",
+ "run_enrollment_would_raise": false,
+ "patches_measured": 36,
+ "patches_kept": 25,
+ "dropped": {
+  "19": "bad residuals: chi2 = 253.4 for 61 degrees of freedom",
+  "20": "bad residuals: chi2 = 161.4 for 41 degrees of freedom",
+  "28": "measured readout error of qubit 29 is 0.25",
+  "48": "bad residuals: chi2 = 2445.4 for 61 degrees of freedom",
+  "59": "bad residuals: chi2 = 141.7 for 61 degrees of freedom",
+  "64": "bad residuals: chi2 = 179.5 for 61 degrees of freedom",
+  "78": "bad residuals: chi2 = 438.0 for 41 degrees of freedom",
+  "116": "bad residuals: chi2 = 201.5 for 41 degrees of freedom",
+  "124": "bad residuals: chi2 = 236.8 for 61 degrees of freedom",
+  "131": "bad residuals: chi2 = 132.9 for 61 degrees of freedom",
+  "153": "bad residuals: chi2 = 157.1 for 61 degrees of freedom"
+ },
+ "discrepancy": {
+  "amplify": 0.001,
+  "ramsey": 0.014511776175226252,
+  "readout": 0.002
+ },
+ "attestability_db": 229.33911362298994,
+ "population": {
+  "zz": [
+   -25311.255154216302,
+   9189140.739511421
+  ],
+  "delta": [
+   25628.724784666152,
+   14356659542.160952
+  ],
+  "eps": [
+   0.0015119521585412819,
+   1.4642093508089962e-06
+  ],
+  "roc": [
+   5.926050437463156e-05,
+   8.740376915369707e-08
+  ]
+ },
+ "diagnostics": {
+  "holdout": {
+   "amplify": {
+    "holdout_statistics": 48,
+    "chi2_per_statistic": 0.8934927022735182,
+    "discrepancy_unfloored": 0.0,
+    "used_default": false
+   },
+   "ramsey": {
+    "holdout_statistics": 102,
+    "chi2_per_statistic": 2.0873960360922683,
+    "discrepancy_unfloored": 0.014511776175226252,
+    "used_default": false
+   },
+   "readout": {
+    "holdout_statistics": 0,
+    "chi2_per_statistic": NaN,
+    "discrepancy_unfloored": 0.0,
+    "used_default": true
+   }
+  },
+  "population_presets_used": []
+ },
+ "fit_seconds": 20.4,
+ "used_after": 202.0
+}

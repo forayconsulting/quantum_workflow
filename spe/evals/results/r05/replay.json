@@ -1,0 +1,142 @@
+{
+ "same_epoch_default": {
+  "n": 40,
+  "share_accept": 0.75,
+  "share_reject": 0.075,
+  "share_inconclusive": 0.175,
+  "share_error": 0.0,
+  "db_population": [
+   -34.67755091413036,
+   101.72281102172266,
+   768.7625667036999
+  ],
+  "db_public": [
+   880.3019249060062,
+   2636.4997397217844,
+   5791.532222963853
+  ],
+  "gof_pass_share": 0.9,
+  "seconds_median": 3.9499999999999997,
+  "errors": []
+ },
+ "c0_honest": {
+  "n": 40,
+  "share_accept": 0.075,
+  "share_reject": 0.5,
+  "share_inconclusive": 0.425,
+  "share_error": 0.0,
+  "db_population": [
+   -97.52109596777566,
+   -21.994130646885402,
+   72.0803969884857
+  ],
+  "db_public": [
+   348.19553645671954,
+   1793.6069520003184,
+   4434.871519626018
+  ],
+  "gof_pass_share": 0.725,
+  "seconds_median": 6.55,
+  "errors": []
+ },
+ "c0_kingston": {
+  "n": 40,
+  "share_accept": 0.0,
+  "share_reject": 0.75,
+  "share_inconclusive": 0.25,
+  "share_error": 0.0,
+  "db_population": [
+   -240.61919667160825,
+   -88.05633146035692,
+   99.80686323322675
+  ],
+  "db_public": [
+   355.50831286354446,
+   1206.985198629214,
+   3654.7367658074936
+  ],
+  "gof_pass_share": 0.2,
+  "seconds_median": 8.05,
+  "errors": []
+ },
+ "c0_honest_noreadout": {
+  "n": 40,
+  "share_accept": 0.3,
+  "share_reject": 0.175,
+  "share_inconclusive": 0.525,
+  "share_error": 0.0,
+  "db_population": [
+   -34.19920371264469,
+   14.207644202181504,
+   67.83573320990466
+  ],
+  "db_public": [
+   1455.3304936918912,
+   2738.947096912403,
+   5021.6810774435335
+  ],
+  "gof_pass_share": 0.825,
+  "seconds_median": 5.05,
+  "errors": []
+ },
+ "c3_honest": {
+  "n": 40,
+  "share_accept": 1.0,
+  "share_reject": 0.0,
+  "share_inconclusive": 0.0,
+  "share_error": 0.0,
+  "db_population": [
+   89.64755665953396,
+   172.47318309130512,
+   234.38940047511844
+  ],
+  "db_public": [
+   22627.918740656532,
+   26142.896463299923,
+   28877.43022108397
+  ],
+  "gof_pass_share": 1.0,
+  "seconds_median": 25.2,
+  "errors": []
+ },
+ "c3_kingston": {
+  "n": 40,
+  "share_accept": 0.0,
+  "share_reject": 1.0,
+  "share_inconclusive": 0.0,
+  "share_error": 0.0,
+  "db_population": [
+   -1812.75942556024,
+   -1198.9327660285173,
+   -728.1530002835187
+  ],
+  "db_public": [
+   10083.2642201625,
+   13949.81153321334,
+   19734.444717319286
+  ],
+  "gof_pass_share": 0.0,
+  "seconds_median": 35.25,
+  "errors": []
+ },
+ "c3_shuffled": {
+  "n": 40,
+  "share_accept": 0.0,
+  "share_reject": 1.0,
+  "share_inconclusive": 0.0,
+  "share_error": 0.0,
+  "db_population": [
+   -3035.333327503609,
+   -1542.2373288521653,
+   -633.9950108144258
+  ],
+  "db_public": [
+   13263.134700671786,
+   20207.14321228089,
+   27879.815919738718
+  ],
+  "gof_pass_share": 0.0,
+  "seconds_median": 37.45,
+  "errors": []
+ }
+}

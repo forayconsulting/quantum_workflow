@@ -1,0 +1,211 @@
+[
+ {
+  "step": "enroll_plan",
+  "ok": true,
+  "seconds": 3.7,
+  "status": "plan",
+  "enrollment_id": null,
+  "message": "Nothing was submitted. Enrolling ibm_fez would run 79 circuits x 1024 shots in 1 job(s), about 24 QPU seconds (estimate). Call enroll_device again with confirm=True to submit.",
+  "patches": null,
+  "est_qpu_seconds": null,
+  "attestability_db": null
+ },
+ {
+  "step": "enroll_confirm",
+  "ok": true,
+  "seconds": 3.8,
+  "status": "submitted",
+  "enrollment_id": null,
+  "message": "Submitted 1 enrollment job(s). This tool does not wait for the queue: call enroll_device again later with the same backend, profile and shots to finish the enrollment.",
+  "patches": null,
+  "est_qpu_seconds": null,
+  "attestability_db": null
+ },
+ {
+  "step": "enroll_poll",
+  "ok": true,
+  "seconds": 0.1,
+  "status": "pending",
+  "enrollment_id": null,
+  "message": "Enrollment jobs are still queued or running. Nothing new was submitted. Call enroll_device again later with the same arguments.",
+  "patches": null,
+  "est_qpu_seconds": null,
+  "attestability_db": null
+ },
+ {
+  "step": "enroll_poll",
+  "ok": true,
+  "seconds": 17.0,
+  "status": "enrolled",
+  "enrollment_id": "b50d152a2a7691bc657af2421382e1d1",
+  "message": "Enrollment jobs finished; the fingerprint was fitted, signed and stored.",
+  "patches": 28,
+  "est_qpu_seconds": null,
+  "attestability_db": 261.337781343738
+ },
+ {
+  "step": "calibrate:create",
+  "ok": true,
+  "seconds": 33.6,
+  "challenge_id": "35a56a247e1f30831d7dfbe83ed7d69c",
+  "profile": "paired",
+  "circuits": 4,
+  "est_qpu_seconds": 0.554319872,
+  "expected_db": 656.426201787964,
+  "stale": false,
+  "recalibrated_since_enrollment": false
+ },
+ {
+  "step": "calibrate:plan",
+  "ok": true,
+  "seconds": 0.0,
+  "status": "plan",
+  "message": "Nothing was submitted. Running this challenge on ibm_fez takes 4 circuits x 512 shots, about 2.6 QPU seconds (estimate). Call submit_challenge again with confirm=True to submit."
+ },
+ {
+  "step": "calibrate:submit",
+  "ok": true,
+  "seconds": 2.0,
+  "status": "submitted",
+  "job_id": "dc67k85hdvas73bs20tg",
+  "message": "Job dc67k85hdvas73bs20tg submitted. This tool does not wait for the queue: check job_status, then call verify_result(challenge_id) once it is DONE."
+ },
+ {
+  "step": "calibrate:verify",
+  "ok": true,
+  "seconds": 0.1,
+  "status": "pending",
+  "verdict": null,
+  "min_db": null,
+  "identity_db": {},
+  "gof_pvalue": null,
+  "job_status": "QUEUED",
+  "message": "Job dc67k85hdvas73bs20tg is QUEUED. Nothing was consumed; call verify_result again when it is DONE."
+ },
+ {
+  "step": "calibrate:verify",
+  "ok": true,
+  "seconds": 17.2,
+  "status": "verified",
+  "verdict": "ACCEPT",
+  "min_db": 478.21517796637363,
+  "identity_db": {
+   "public": 1225.1701584839543,
+   "ideal": 1272.9464564012242,
+   "population": 478.21517796637363
+  },
+  "gof_pvalue": 0.19555769507887952,
+  "job_status": "DONE",
+  "message": "ACCEPT: the responses are at least 30 dB more probable under the enrolled fingerprint than under every listed alternative, and fit the fingerprint (min_db = 478.2). Read `limitations` before relying on this."
+ },
+ {
+  "step": "attest:create",
+  "ok": true,
+  "seconds": 29.7,
+  "challenge_id": "0abea201d23bcfac87bb66775189f365",
+  "profile": "paired",
+  "circuits": 4,
+  "est_qpu_seconds": 0.5558927360000001,
+  "expected_db": 569.0810527778335,
+  "stale": false,
+  "recalibrated_since_enrollment": false
+ },
+ {
+  "step": "attest:plan",
+  "ok": true,
+  "seconds": 0.0,
+  "status": "plan",
+  "message": "Nothing was submitted. Running this challenge on ibm_fez takes 4 circuits x 512 shots, about 2.6 QPU seconds (estimate). Call submit_challenge again with confirm=True to submit."
+ },
+ {
+  "step": "attest:submit",
+  "ok": true,
+  "seconds": 2.0,
+  "status": "submitted",
+  "job_id": "dc67kq6q4uuc73ab6fk0",
+  "message": "Job dc67kq6q4uuc73ab6fk0 submitted. This tool does not wait for the queue: check job_status, then call verify_result(challenge_id) once it is DONE."
+ },
+ {
+  "step": "attest:verify",
+  "ok": true,
+  "seconds": 0.1,
+  "status": "pending",
+  "verdict": null,
+  "min_db": null,
+  "identity_db": {},
+  "gof_pvalue": null,
+  "job_status": "QUEUED",
+  "message": "Job dc67kq6q4uuc73ab6fk0 is QUEUED. Nothing was consumed; call verify_result again when it is DONE."
+ },
+ {
+  "step": "attest:verify",
+  "ok": true,
+  "seconds": 16.4,
+  "status": "verified",
+  "verdict": "ACCEPT",
+  "min_db": 352.6252074412441,
+  "identity_db": {
+   "public": 1171.3964572892824,
+   "ideal": 1191.8344964338844,
+   "population": 352.6252074412441
+  },
+  "gof_pvalue": 0.19071404135314168,
+  "job_status": "DONE",
+  "message": "ACCEPT: the responses are at least 30 dB more probable under the enrolled fingerprint than under every listed alternative, and fit the fingerprint (min_db = 352.6). Read `limitations` before relying on this."
+ },
+ {
+  "step": "attest_2048:create",
+  "ok": true,
+  "seconds": 38.0,
+  "challenge_id": "6ed39850c1467ba1da6d1c14e7e07b45",
+  "profile": "paired",
+  "circuits": 4,
+  "est_qpu_seconds": 2.2235709440000004,
+  "expected_db": 676.1571556757684,
+  "stale": false,
+  "recalibrated_since_enrollment": false
+ },
+ {
+  "step": "attest_2048:plan",
+  "ok": true,
+  "seconds": 0.0,
+  "status": "plan",
+  "message": "Nothing was submitted. Running this challenge on ibm_fez takes 4 circuits x 2048 shots, about 4.2 QPU seconds (estimate). Call submit_challenge again with confirm=True to submit."
+ },
+ {
+  "step": "attest_2048:submit",
+  "ok": true,
+  "seconds": 1.2,
+  "status": "submitted",
+  "job_id": "dc67ldthdvas73bs226g",
+  "message": "Job dc67ldthdvas73bs226g submitted. This tool does not wait for the queue: check job_status, then call verify_result(challenge_id) once it is DONE."
+ },
+ {
+  "step": "attest_2048:verify",
+  "ok": true,
+  "seconds": 0.1,
+  "status": "pending",
+  "verdict": null,
+  "min_db": null,
+  "identity_db": {},
+  "gof_pvalue": null,
+  "job_status": "QUEUED",
+  "message": "Job dc67ldthdvas73bs226g is QUEUED. Nothing was consumed; call verify_result again when it is DONE."
+ },
+ {
+  "step": "attest_2048:verify",
+  "ok": true,
+  "seconds": 24.6,
+  "status": "verified",
+  "verdict": "ACCEPT",
+  "min_db": 496.71985059968586,
+  "identity_db": {
+   "public": 1315.3217320355736,
+   "ideal": 1353.6453184607558,
+   "population": 496.71985059968586
+  },
+  "gof_pvalue": 0.9450584135454962,
+  "job_status": "DONE",
+  "message": "ACCEPT: the responses are at least 30 dB more probable under the enrolled fingerprint than under every listed alternative, and fit the fingerprint (min_db = 496.7). Read `limitations` before relying on this."
+ }
+]
