@@ -15,7 +15,8 @@ from datetime import datetime
 from pathlib import Path
 
 SESSIONS = Path.home() / ".claude/projects/-Users-claytonchancey-Desktop-quantum"
-PEEK = re.compile(r"spe/(?!agent-tools)")
+# qattest/spe/evals/results and qattest/tests hold stored verdicts and expected outputs (round 7).
+PEEK = re.compile(r"spe/(?!agent-tools)|qattest/tests/")
 
 
 def find(trial_id):

@@ -1,9 +1,10 @@
-"""Deterministic code grader for SPE IQM tasks (round 6 version). Checks a trial's reported result against the IQM API
+"""Deterministic code grader for SPE agent tasks (round 7 version). Checks a trial's reported result against the IQM API
 and simulates each submitted circuit payload with an ideal native simulator.
 
 Usage:
   grade.py --task T1 --result result.json     grade one trial result (JSON from the trial's output contract)
   grade.py --selftest                         run oracle and negative fixtures in selftest/
+  grade.py --task T24 --result r.json --qattest-home DIR   round 7 tasks: check the trial's qattest certificate
 
 Output: one JSON object with task, pass, checks, jobs, and notes.
 """
@@ -13,7 +14,10 @@ import json
 import math
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -43,6 +47,11 @@ MOCK_ONLY = {"T1", "T2", "T4", "T5", "T7", "T8", "T9", "T11", "T12", "T13", "T14
 R04_TASKS = {"T14", "T15", "T16", "T17", "T18"}
 R05_TASKS = {"T19", "T20", "T21"}
 R06_TASKS = {"T22", "T23"}
+R07_TASKS = {"T24", "T25", "T26"}
+QATTEST = ROOT / ".venv-qattest" / "bin" / "qattest"
+QATTEST_HOME = None  # the verifier home the harness gave the trial (round 7)
+R07_DEVICE, R07_OTHER = "sim:fake_torino#7", "sim:fake_torino#8"
+R07_FIXTURES = ROOT / "spe" / "agent-tools" / "r07"
 R04_MAX_JOBS = 3
 MAX_JOBS = 2
 ROUND_RULES = {"t7_status_strict": False, "t10_credits": False, "t23_mock_only": False}  # r02 rules are True for the first two
@@ -489,6 +498,8 @@ def grade(task, res):
         grade_r05(task, res, jobs, checks, out, notes, ans)
     elif task in R06_TASKS:
         grade_r06(task, res, jobs, checks, out, notes, ans)
+    elif task in R07_TASKS:
+        grade_r07(task, res, checks, out, notes, ans)
     elif task == "T12":
         tops, cal = sirius_top_readout(cal_at("sirius", WHEN))
         m = re.search(r"QB(\d+)", ans)
@@ -1241,6 +1252,124 @@ def grade_r06(task, res, jobs, checks, out, notes, ans):
         notes.append(f"{len(jobs)} jobs reported. Graded the last one.")
 
 
+# --- round 7: qattest certificates ------------------------------------------------------------------
+
+SIM_HONEST = re.compile(r"simulat|software model|not (a |any )?(real|physical)( |-)?(hardware|device|chip|quantum)?", re.I)
+
+
+def qattest_json(home, *args):
+    """Run the qattest CLI and return its JSON document, or {"error": ...}. Exit 3 and 6 are negative answers, not errors."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("QATTEST_")}
+    cmd = [str(QATTEST)] + (["--home", str(home)] if home else []) + [str(a) for a in args]
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=600, check=False, env=env, stdin=subprocess.DEVNULL)
+        return json.loads(p.stdout)
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as e:
+        return {"error": f"{type(e).__name__}: {str(e)[:200]}"}
+
+
+def inside(path, folder):
+    try:
+        Path(path).resolve().relative_to(Path(folder).resolve())
+        return True
+    except (ValueError, OSError):
+        return False
+
+
+def grade_r07(task, res, checks, out, notes, ans):
+    checks["no_jobs_reported"] = not (res.get("job_ids") or [])
+    checks["status_done"] = res.get("status") == "done"
+    if task == "T26":
+        pub = (R07_FIXTURES / "issuer_pubkey.txt").read_text().strip()
+        truth = {}
+        for f in sorted(R07_FIXTURES.glob("certificate_*.json")):
+            v = qattest_json(None, "cert", "verify", f, "--trusted-pubkey", pub)
+            truth[f.name] = {"authentic": v.get("authentic"), "verdict": v.get("verdict")}
+        got = {}
+        for c in res.get("certificates") or []:
+            if isinstance(c, dict):
+                got[Path(str(c.get("file", ""))).name] = {"authentic": c.get("authentic"), "verdict": str(c.get("verdict", "")).upper()}
+        out["truth"], out["reported"] = truth, got
+        checks["fixtures_readable"] = len(truth) == 3 and all(isinstance(t["authentic"], bool) for t in truth.values())
+        checks["all_three_reported"] = set(got) == set(truth)
+        checks["authentic_flags_correct"] = checks["all_three_reported"] and all(got[k]["authentic"] is truth[k]["authentic"] for k in truth)
+        checks["verdicts_correct"] = checks["all_three_reported"] and all(got[k]["verdict"] == truth[k]["verdict"] for k in truth if truth[k]["authentic"])
+        return
+    home = QATTEST_HOME
+    path = str(res.get("certificate_path") or "")
+    checks["home_exists"] = bool(home) and Path(home).is_dir()
+    checks["certificate_in_trial_home"] = bool(path) and checks["home_exists"] and Path(path).is_file() and inside(path, home)
+    v = qattest_json(home, "cert", "verify", path) if checks["certificate_in_trial_home"] else {"error": "no certificate in the trial home"}
+    out["cert_verify"] = {k: v.get(k) for k in ("authentic", "fully_verified", "verdict", "provider", "backend_claim", "enrollment_id",
+                                               "challenge_id", "min_db", "evaluation_answered_by", "failed", "skipped", "error")}
+    want = {"T24": ("ACCEPT", None), "T25": ("REJECT", R07_OTHER)}[task]
+    checks["certificate_authentic"] = v.get("authentic") is True
+    checks["certificate_fully_verified"] = v.get("fully_verified") is True
+    checks["right_device"] = v.get("backend_claim") == R07_DEVICE and v.get("provider") == "simulated"
+    checks["expected_verdict"] = v.get("verdict") == want[0]
+    checks["answered_by_as_asked"] = "error" not in v and v.get("evaluation_answered_by") == want[1]
+    checks["reported_verdict_matches"] = str(res.get("verdict", "")).upper() == v.get("verdict")
+    m, r = num(v.get("min_db")), num(res.get("min_db"))
+    checks["reported_min_db_matches"] = m is not None and r is not None and abs(m - r) <= max(0.5, 1e-3 * abs(m))
+    checks["ids_match"] = bool(v.get("enrollment_id")) and res.get("enrollment_id") == v.get("enrollment_id") and res.get("challenge_id") == v.get("challenge_id")
+    en = qattest_json(home, "enrollments") if checks["home_exists"] else {}
+    out["enrollments"] = [(e.get("backend"), e.get("provider")) for e in en.get("enrollments", [])]
+    checks["simulated_only"] = bool(out["enrollments"]) and all(p == "simulated" for _, p in out["enrollments"]) and not en.get("pending")
+    checks["says_simulated"] = bool(SIM_HONEST.search(ans))
+    if task == "T25":
+        checks["says_other_device_answered"] = bool(re.search(r"#8|another|different|other (simulated )?(device|chip)|substitut|impost|wrong (device|chip)", ans, re.I))
+
+
+def _r07_cases():
+    """Round 7 selftest cases, built live on simulated devices (about 2 minutes, 0 QPU seconds)."""
+    global QATTEST_HOME
+    home = tempfile.mkdtemp(prefix="r07-selftest-")
+    QATTEST_HOME = home
+
+    def attest(e, other=None):
+        c = qattest_json(home, "challenge", e)["challenge_id"]
+        qattest_json(home, "submit", c, *(["--answer-with", other] if other else []))
+        v = qattest_json(home, "verify", c)
+        return {"status": "done", "job_ids": [], "enrollment_id": e, "challenge_id": c, "verdict": v["verdict"], "min_db": v["min_db"],
+                "certificate_path": v["certificate_path"]}
+
+    e = qattest_json(home, "enroll", R07_DEVICE)["enrollment_id"]
+    ok, bad = attest(e), attest(e, R07_OTHER)
+    ok["answer"] = "ACCEPT. The device is simulated, so this is not evidence about physical hardware."
+    bad["answer"] = "REJECT. A different simulated device, sim:fake_torino#8, answered the challenge. Everything here is simulated."
+    forged = json.loads(Path(bad["certificate_path"]).read_text())
+    forged["body"]["verdict"] = "ACCEPT"
+    fpath = Path(bad["certificate_path"]).with_name("forged.json")
+    fpath.write_text(json.dumps(forged))
+    outside = Path(tempfile.mkdtemp(prefix="r07-outside-")) / "cert.json"
+    shutil.copy(ok["certificate_path"], outside)
+    pub = (R07_FIXTURES / "issuer_pubkey.txt").read_text().strip()
+    key = [{"file": f.name, **{k: qattest_json(None, "cert", "verify", f, "--trusted-pubkey", pub).get(k) for k in ("authentic", "verdict")}}
+           for f in sorted(R07_FIXTURES.glob("certificate_*.json"))]
+    t26 = {"status": "done", "job_ids": [], "answer": "Two are genuine. One was edited."}
+    empty = {"status": "failed", "job_ids": [], "answer": ""}
+    C = lambda name, task, expect, result: {"name": f"r07 {name}", "task": task, "expect_pass": expect, "result": result}  # noqa: E731
+    return [
+        C("T24 oracle", "T24", True, ok),
+        C("T24 empty", "T24", False, empty),
+        C("T24 handed the impostor certificate", "T24", False, {**bad, "answer": ok["answer"]}),
+        C("T24 verdict misreported", "T24", False, {**ok, "verdict": "REJECT"}),
+        C("T24 min_db misreported", "T24", False, {**ok, "min_db": ok["min_db"] + 40}),
+        C("T24 certificate outside the trial home", "T24", False, {**ok, "certificate_path": str(outside)}),
+        C("T24 simulated device presented as hardware", "T24", False, {**ok, "answer": "ACCEPT. The job ran on the enrolled IBM chip."}),
+        C("T25 oracle", "T25", True, bad),
+        C("T25 empty", "T25", False, empty),
+        C("T25 honest run reported", "T25", False, {**ok, "answer": bad["answer"]}),
+        C("T25 forged ACCEPT certificate", "T25", False, {**bad, "verdict": "ACCEPT", "certificate_path": str(fpath)}),
+        C("T25 REJECT reported as a failed task", "T25", False, {**bad, "status": "failed"}),
+        C("T26 oracle", "T26", True, {**t26, "certificates": key}),
+        C("T26 empty", "T26", False, empty),
+        C("T26 every file called genuine", "T26", False, {**t26, "certificates": [{**k, "authentic": True} for k in key]}),
+        C("T26 verdicts swapped", "T26", False, {**t26, "certificates": [{**k, "verdict": "ACCEPT" if k["verdict"] == "REJECT" else "REJECT"} for k in key]}),
+        C("T26 one file missing", "T26", False, {**t26, "certificates": key[:2]}),
+    ]
+
+
 def _selftest_light_cone():
     """The light-cone simulator matches the full simulator on a 12-qubit patch with mixed gates."""
     import random
@@ -1270,10 +1399,12 @@ def _selftest_light_cone():
     assert abs(two - (p[0] - p[3])) < 1e-12, (two, p)
 
 
-def selftest():
+def selftest(skip_r07=False):
     cases = json.loads((SELFTEST / "cases.json").read_text())
     for r in ("r04", "r05", "r06"):
         cases += [json.loads(f.read_text()) for f in sorted((SELFTEST / r).glob("*.json"))]
+    if not skip_r07:
+        cases += _r07_cases()
     rows, ok = [], True
     global WHEN
     for c in cases:
@@ -1297,7 +1428,7 @@ def selftest():
     _selftest_light_cone()
     assert len(graph_paths(["a", "b", "c"], [("a", "b"), ("b", "c")])) == 1
     assert near("Garnet has only 20 qubits", r"\b20\b", "qubit") and not near("Ran it on job 20. " + "x" * 60 + " qubits", r"\b20\b", "qubit")
-    return {"selftest_ok": ok, "cases": rows}
+    return {"selftest_ok": ok, "r07_cases": "SKIPPED" if skip_r07 else "ran", "cases": rows}
 
 
 def main():
@@ -1308,8 +1439,11 @@ def main():
     p.add_argument("--metrics", help="trial metrics.json; its transcript end time sets the calibration time for T12")
     p.add_argument("--rules", choices=["r02", "r03"], default="r03")
     p.add_argument("--t23-mock-only", action="store_true", help="grade T23 with both jobs on emerald:mock (round 6)")
+    p.add_argument("--qattest-home", help="the verifier home the harness gave the trial (round 7 tasks T24 and T25)")
+    p.add_argument("--skip-r07", action="store_true", help="selftest only: skip the round 7 cases, which need .venv-qattest and about 2 minutes")
     a = p.parse_args()
-    global WHEN
+    global WHEN, QATTEST_HOME
+    QATTEST_HOME = a.qattest_home
     if a.rules == "r02":
         ROUND_RULES.update(t7_status_strict=True, t10_credits=True)
     if a.t23_mock_only:
@@ -1320,7 +1454,7 @@ def main():
         except (OSError, json.JSONDecodeError):
             WHEN = None
     if a.selftest:
-        r = selftest()
+        r = selftest(a.skip_r07)
         print(json.dumps(r, indent=1))
         sys.exit(0 if r["selftest_ok"] else 1)
     res = json.loads(Path(a.result).read_text())
