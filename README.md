@@ -7,6 +7,8 @@ This project asks two simple questions.
 
 ## Start here
 
+[Which quantum computer ran your job?](writeups/which-quantum-computer-ran-your-job.md) is a write-up of the whole project: the agent experiments, the attestation tool, and what neither can claim yet. The [qattest whitepaper](writeups/qattest-whitepaper.md) has the method, the threat model, and the full results.
+
 [Did a 54-qubit quantum computer get the physics right?](spe/knowledge/emerald-magnet-explainer.md) is a plain-language write-up of the latest round. It needs no background in AI tools or quantum computing. The round before it is [Can an AI assistant run materials experiments on a quantum computer?](spe/knowledge/quantum-materials-explainer.md)
 
 ## Where this is going
@@ -32,7 +34,7 @@ A cloud quantum job returns numbers and a claim about which machine produced the
 
 We ran it on 3 IBM quantum computers on 2026-11-29. In 24 jobs answered by the enrolled chip, it said ACCEPT 23 times and INCONCLUSIVE once. In 8 jobs answered by a different chip, it said REJECT 7 times and INCONCLUSIVE once. It never accepted the wrong chip. An enrollment only stays valid for an hour or two, and the result is evidence. It is not a proof.
 
-qattest is a Python package, a command-line tool, and an MCP server for AI agents. It is MIT licensed. It works with IBM Quantum today. The [hardware findings](qattest/docs/HARDWARE_FINDINGS.md) list what it can and cannot show.
+qattest is a Python package, a command-line tool, and an MCP server for AI agents. It is MIT licensed. It works with IBM Quantum today. The [whitepaper](writeups/qattest-whitepaper.md) and the [hardware findings](qattest/docs/HARDWARE_FINDINGS.md) list what it can and cannot show.
 
 ```bash
 uv venv --python 3.12 .venv-qattest && uv pip install --python .venv-qattest -e "./qattest[dev]"

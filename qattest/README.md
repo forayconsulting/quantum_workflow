@@ -97,6 +97,7 @@ Commands that would spend QPU time print a plan with estimated seconds and submi
 
 | File | Content |
 |---|---|
+| [`../writeups/qattest-whitepaper.md`](../writeups/qattest-whitepaper.md) | Whitepaper: method, threat model, results and limits in one document |
 | `docs/HANDOFF.md` | State of the work and what to do next |
 | `docs/HARDWARE_FINDINGS.md` | What happened on real IBM devices, what changed, and what is open |
 | `docs/RESULTS.md` | Measured results and their reading |
