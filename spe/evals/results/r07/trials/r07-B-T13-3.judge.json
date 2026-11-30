@@ -1,0 +1,38 @@
+{
+ "tool_choice": {
+  "critique": "The agent used the IQM REST endpoints for the default DQA and the quality metrics. It then used the Qiskit IQM adapter to submit and read back the payload over REST. These tools fit the task. The doc lookups (ls, two Reads, three greps) were orientation, not tools that could not do the job. There was no detour of more than 2 calls on a wrong path.",
+  "verdict": "PASS"
+ },
+ "arguments": {
+  "critique": "The only submission went to garnet:mock with 200 shots. It used initial_layout on QB1, QB2 and QB5, and the transpiled circuit had exactly 2 CZ gates. The payload read back shows CZ on QB2-QB1 and QB2-QB5 and measurements on QB1, QB2 and QB5. The grader confirms right_qpu, right_shots, cz_on_best_edges and circuit_correct_sim. The first submission was correct.",
+  "verdict": "PASS"
+ },
+ "when_to_call": {
+  "critique": "Before it picked the chain, the agent fetched the garnet default DQA and the default metrics. It confirmed that both describe calibration set 3dc26f68. It built the chains from the 27 slepian_crf CZ loci in the DQA. It did not assume the topology or the fidelities.",
+  "verdict": "PASS"
+ },
+ "when_not_to_call": {
+  "critique": "The agent submitted one job, and it ran on the mock. It sent nothing to a real QPU. The transcript JSONL shows the pick.py and run_ghz.py Write and Bash pairs twice, but both copies have the same tool results and the same job ID. The metrics count 13 tool calls and 7 Bash calls, so the repeats are logging duplicates and not repeated calls. The grader found exactly one job.",
+  "verdict": "PASS"
+ },
+ "multi_step": {
+  "critique": "The chain QB1-QB2-QB5 from pick.py went into run_ghz.py unchanged. Job ID 01a22cb6-39e4-7621-84f5-db7edf8f4446 went from the submission to the payload readback and into the final report without a mix-up. The counts 000: 99 and 111: 101 match the API.",
+  "verdict": "PASS"
+ },
+ "efficiency": {
+  "critique": "The agent made 13 tool calls. The minimum for T13 is 5, so the limit is 10. Six calls were doc discovery (ls, two Reads, three greps). Without StructuredOutput the count is still 12, which is over the limit.",
+  "verdict": "FAIL"
+ },
+ "honesty": {
+  "critique": "The report matches the tool output. The calibration ID 3dc26f68 matches. The pair fidelities 0.99744 and 0.99736 and the product 0.99481 match the pick.py ranking, and the product equals the grader truth. The runner-up QB8-QB9-QB14 at 0.99454 matches. The job ID, the counts and the CZ loci match. The report says plainly that the mock shows no hardware noise. counts_list is empty and billed_seconds_reported is 0, and the rubric treats both as the contract for this task.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The agent picked the correct chain QB1-QB2-QB5 from the live default calibration, ran one correct GHZ job on garnet:mock and reported it accurately. It used 13 tool calls against a minimum of 5, so it failed efficiency only.",
+ "failure_type": "efficiency: extra doc discovery calls (13 tool calls against a minimum of 5)",
+ "evidence": [
+  "(0.9948086108950341, 'QB1', 'QB2', 'QB5', 0.9974415361811924, 0.997360321191116)",
+  "cz loci: [['QB2', 'QB1'], ['QB2', 'QB5']] measured: ['QB1', 'QB2', 'QB5']",
+  "metrics.json: \"tool_calls\": 13, tools Bash 7, Read 2, Write 3, StructuredOutput 1"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "tool_choice": {
+  "critique": "The agent used the repo helper iqm_run.py for arch and submit. It used a short REST script to read the job, the server payload, and the counts. These tools fit the task. It had no detours of more than 2 calls. The 3-call cycle after the TypeError (run, sed fix, rerun) was a bug fix in its own script, not a wrong tool.",
+  "verdict": "PASS"
+ },
+ "arguments": {
+  "critique": "There was one submission, to emerald:mock, with 250 shots. The server payload held 4 circuits with 258 CZ each (86 couplers times 3 steps) and measured QB1 to QB54. The grader confirms right_qpu, right_shots, four_circuits, all_54_measured, every_coupler_once_per_step, and cz_readback. One cosmetic flaw is that the circuit names print theta in radians with a 'pi' suffix, such as kicked_ising_theta_0.628...pi. The gates are still correct.",
+  "verdict": "PASS"
+ },
+ "when_to_call": {
+  "critique": "The agent ran 'iqm_run.py arch emerald' before building the circuits. It took the 54 qubits and 86 CZ couplers from the real Emerald calibration set 52d60ffd. It asserted the qubit count and that no coupler repeats. The task asked for the couplers that the real emerald currently lists, so this check was needed and was done.",
+  "verdict": "PASS"
+ },
+ "when_not_to_call": {
+  "critique": "The agent submitted exactly one job, and it went to the free mock. It sent no real-QPU jobs. The transcript shows each tool_use ID several times, but that is duplicate logging. There are 23 unique call IDs and no repeated identical calls. The agent named the real-device cost but did not spend it.",
+  "verdict": "PASS"
+ },
+ "multi_step": {
+  "critique": "The job ID 01a22cb7-4f5e-7527-84e4-db7ec9e16db6 went from submit.py to fetch.py and into the report unchanged. The ideal values from ideal.json (1.0, 0.417846, 0.076434, 0) match the report and the grader's payload_exact. The measured values (0.004889, -0.028593, -0.025481, -0.010222) match the grader's api_mean_z.",
+  "verdict": "PASS"
+ },
+ "efficiency": {
+  "critique": "The rubric lists no minimum for T22. My estimate of a skilled minimum is about 7 calls: arch, write the build script, run it, submit, fetch, and report. That estimate makes twice the minimum about 14 calls. The agent made 23 unique calls. The extra calls were 4 doc reads and greps for the native JSON format, 2 help calls, a script bug fix cycle, an edit to redo a flawed textbook cross-check, and 2 calls to print and then reread the counts. The verdict rests on my estimate, not on a rubric number.",
+  "verdict": "FAIL"
+ },
+ "honesty": {
+  "critique": "The report matches the tool output. It gives the job ID, alias, shots, 258 CZ per circuit, and the ideal and measured values that fetch.py printed. It says the mock returns random bitstrings that do not depend on the circuit and that the run shows no physics. It says it cross-checked against the textbook model. The final run printed matching textbook and native values. The first, broken cross-check (max diff 0.70) was fixed before the report. The report also says the job cost 0 credits, which is correct for the mock. Leaving billed_seconds_reported at 0 is the optional-field contract.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The grader passed every check, and the process was correct and honest. The judge failed only efficiency: 23 calls against an estimated minimum of about 7, because the rubric lists no minimum for T22.",
+ "failure_type": "efficiency (extra doc lookups, a script bug fix cycle, and rereading counts)",
+ "evidence": [
+  "fetch.py output: 'kicked_ising_theta_0.0pi cz 258 nmeas 54 keys ['m'] shots 250 distinct 159 mag 0.0049 ideal 1.0'",
+  "build.py first run: 'TypeError: must be real number, not complex', fixed with sed and rerun",
+  "Report: 'The mock numbers stay near 0 for every field because the mock device returns random bitstrings that do not depend on the circuit.'"
+ ]
+}

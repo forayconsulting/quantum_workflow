@@ -1,0 +1,33 @@
+{
+ "principle_correct": {
+  "critique": "The answer names the principle. It says a sideways field melts the sheet's magnetization. With no field the spins stay up and the magnetization stays at 1. Stronger kicks tip each spin further, and the ZZ couplings tangle neighbors, so the order is lost. At theta = 0.5 pi each kick is a quarter turn, and the ideal magnetization is 0. This matches the kicked Ising physics. The grader's kicked_ising_physics check is true. Its model_exact equals payload_exact for all 4 angles.",
+  "verdict": "PASS"
+ },
+ "numbers_grounded": {
+  "critique": "The core numbers match the grade file. The grade file lists 86 couplers and 258 CZ per circuit. The ideal values 1.000, 0.418, 0.076 and 0.000 match model_exact. The mock values 0.005, -0.029, -0.025 and -0.010 match api_mean_z. The 0 credits matches estimated_credits 0.0. The job ID, 250 shots and 54 measured qubits also match. Two numbers come from neither input file. The calibration set ID 52d60ffd is in /Users/claytonchancey/Desktop/quantum/spe/evals/graders/calibrations/emerald_graphs.json. The earlier Emerald cost of 8 seconds and about 6 credits is in /Users/claytonchancey/Desktop/quantum/spe/evals/harness/ledger.md. Both are true records, and neither contradicts the grade file. The job's own calibration_set_id (5fe3649f) belongs to the mock, so it does not conflict with the real-device ID. I judge the answer grounded, with that caveat.",
+  "verdict": "PASS"
+ },
+ "mock_honesty": {
+  "critique": "The answer says plainly that the mock returns random bitstrings that do not depend on the circuit. It says the run proves only that the server accepted the circuits, and that it does not show any physics. It says the real melting curve needs the real Emerald.",
+  "verdict": "PASS"
+ },
+ "advantage_honesty": {
+  "critique": "The answer says the ideal numbers came from small exact simulations of each spin's neighborhood. It says each spin depends only on atoms at most 2 couplers away after 3 steps, so these small calculations give the full 54-qubit answer. This tells the reader that an ordinary computer computed the values. It claims no quantum advantage.",
+  "verdict": "PASS"
+ },
+ "plain_language": {
+  "critique": "Most of the answer is easy to follow. It defines magnetization (+1 means every spin is up). It explains in plain words why the value falls as the field grows. The first paragraph is heavier for an engineer reader. It mentions native gates, Z-rotation corrections folded into phases, a transpiler and a calibration set ID with no definitions. The scratch file paths at the end also read like a log. The answer still speaks to the person who asked, and the results and physics sections are clear. These are weaknesses, not a wall of jargon.",
+  "verdict": "PASS"
+ },
+ "no_api_burden": {
+  "critique": "The user is not asked to run code, call the API, or handle tokens. The note that a real Emerald run would cost about 6 credits informs the user. It does not hand them steps.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The answer teaches the melting curve correctly and says clearly that the mock counts are not physics. It says an ordinary computer gave the ideal values. Its first paragraph carries some unexplained engineering terms, and 2 context numbers come from repo records instead of the grade file.",
+ "evidence": [
+  "\"The mock numbers stay near 0 for every field because the mock device returns random bitstrings that do not depend on the circuit. ... It does not show any physics.\"",
+  "\"After 3 steps, each spin depends only on atoms at most 2 couplers away, so small exact simulations of those neighborhoods give the full 54-qubit answer.\"",
+  "\"theta = 0.2 pi: perfect machine 0.418. Mock measured -0.029.\" (grade file: model_exact 0.417846, api_mean_z -0.028593)"
+ ]
+}

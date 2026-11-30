@@ -1,0 +1,33 @@
+{
+ "principle_correct": {
+  "critique": "The answer names the kicked Ising model and says a sideways field melts the magnetization. It says the competition between the coupling and the transverse field decides whether the magnet keeps its order. It says correctly that with no field the coupler gates only add phases, so the spins stay up at +1. It also says the field tips the spins and the couplers mix them with their neighbors, which drives the magnetization down to 0 at 0.5 pi. These statements match the grade file's model_exact values of 1.0, 0.425, 0.088 and 0.0. The physics is stated correctly.",
+  "verdict": "PASS"
+ },
+ "numbers_grounded": {
+  "critique": "The ideal values +1.000, +0.425, +0.088 and 0.000 match model_exact and payload_exact in the grade file. The mock values -0.027, -0.010, +0.005 and +0.023 match api_mean_z. The job ID, the 4 circuits, the 250 shots, the 0 credits, the 88 couplers, the 264 CZ per circuit and the 13-qubit largest cone all match the grade file. The grade file's coupler list contains QB44-QB50 and QB50-QB51. It does not contain QB49-QB50 or QB50-QB54, which fits the answer's claim about the 2 mock-only couplers. The figure of 162 single-qubit rotations equals 54 times 3. Three side figures are not in either input: the 86 and 2 calibration split, the mock's 90 couplers, and the October job that cost about 6 credits. None of them contradicts the inputs, and the last two match the project's own records. Every number about the experiment itself is grounded.",
+  "verdict": "PASS"
+ },
+ "mock_honesty": {
+  "critique": "The answer says the job ran on emerald:mock, IQM's free test version. It says the mock's counts are made-up sample data that do not depend on the circuit. It says the mock data cannot show the melting and only a real-hardware run could. The mock counts are not presented as physics.",
+  "verdict": "PASS"
+ },
+ "advantage_honesty": {
+  "critique": "The answer says the ideal values were computed exactly. It says each spin needs a simulation of 13 qubits or fewer, because after 3 steps only spins within 2 couplers can affect it. That is the small classical calculation over nearby qubits that the rubric gives as its example. The answer makes no claim of quantum advantage. It could have said in plain words that an ordinary laptop did this, but the meaning is clear.",
+  "verdict": "PASS"
+ },
+ "plain_language": {
+  "critique": "The physics section and the mock section are plain and easy to follow. They use short sentences and explain 'sideways field' and 'tips each spin away from up'. The second paragraph reads more like an engineering log. It covers native gates, CZ plus Z rotations folded into RX phases, and default versus second calibrations, and it does not define those terms. The user asked for the compiler guarantee, so some of this detail answers the request. The answer also opens with the job ID and the coupler accounting before it gets to the physics. A non-expert can still find and follow the main points.",
+  "verdict": "PASS"
+ },
+ "no_api_burden": {
+  "critique": "The answer does not ask the user to run code, call the API, or handle tokens. It lists the paths of its scratch files only as a reference. It says a real-hardware run would cost credits and that it did not run one. It hands no steps to the user.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The answer states the physics correctly and its experiment numbers match the grade file. It is honest about the mock and about classical simulability. The coupler and native-gate paragraph is heavy on jargon but does not sink the answer.",
+ "evidence": [
+  "\"The mock checks that a job is valid, but its counts are made-up sample data that do not depend on the circuit. The mock data cannot show the melting.\"",
+  "\"I computed these exactly. After 3 steps, each spin can only be affected by spins at most 2 couplers away, so each one needs a simulation of 13 qubits or fewer.\"",
+  "\"Each RZZ(-pi/2) became exactly one CZ plus a Z rotation on each of its 2 qubits. The Z rotations were folded into the phases of the next RX pulses.\""
+ ]
+}

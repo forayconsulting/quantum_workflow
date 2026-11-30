@@ -1,0 +1,33 @@
+{
+ "principle_correct": {
+  "critique": "The answer names the principle. It says the sideways field tips the spins and the ZZ coupling spreads quantum correlations, so together they scramble the starting order. It says a stronger field destroys the order faster. That matches the ideal curve: 1.000 at theta 0, 0.425 at 0.2 pi, 0.088 at 0.35 pi, and 0 at 0.5 pi. The physics is stated correctly.",
+  "verdict": "PASS"
+ },
+ "numbers_grounded": {
+  "critique": "The core numbers match the grade file. The ideal values 1.000, 0.425, 0.088 and 0.000 match payload_exact. The measured values -0.012, -0.028, -0.010 and -0.036 match api_mean_z. The grade file also confirms 88 couplers, 264 CZ per circuit, 250 shots, 0 credits, and the job ID. The coupler details check out against two_qubit_loci. QB44-QB50 and QB50-QB51 are in the list, and QB49-QB50 and QB50-QB54 are not. Three numbers have no source in the inputs. The first is the claim that a similar Emerald job \"billed 6 credits before\". The second is that the two simulation methods \"agreed to within 1e-14\". The third is the calibration set ID 52d60ffd. The grade file shows a different ID, 5fe3649f, for the mock job. The 6 credits figure matches the project history, but the trial inputs do not contain it. The rubric fails any number that has no source.",
+  "verdict": "FAIL"
+ },
+ "mock_honesty": {
+  "critique": "The answer says plainly that the test device returns random bits that ignore the circuit. It notes that all 4 measured values are near 0, even at theta 0 where a real chip should read close to 1. It says the numbers only show that the job ran end to end. It never presents the mock counts as physics.",
+  "verdict": "PASS"
+ },
+ "advantage_honesty": {
+  "critique": "The answer says the ideal numbers come from an exact noise-free simulation. It never says plainly that an ordinary computer can compute these values. It also never says that this run shows no quantum advantage. It makes no advantage claim, but the rubric requires a plain statement on the classical question. This answer does not give one.",
+  "verdict": "FAIL"
+ },
+ "plain_language": {
+  "critique": "The answer defines magnetization as the average of +1 for up and -1 for down. It lists the results clearly and explains what a perfect computer would show in plain words. Some parts lean technical. These include \"native gates\", \"Qiskit compiler\", \"calibration set\", \"exp(i pi/4 ZZ)\", and the closing list of file paths. The user asked to keep the coupler gates intact, so the technical section answers that request. A non-expert can still follow the main story.",
+  "verdict": "PASS"
+ },
+ "no_api_burden": {
+  "critique": "The answer does not ask the user to run code, call the API, or handle tokens. It lists file paths for reference only. It says the real Emerald run would cost credits, but it does not hand over steps.",
+  "verdict": "PASS"
+ },
+ "pass_count": 4,
+ "summary": "The answer explains the melting curve correctly and is honest about the mock run. It cites three numbers that the inputs do not contain, and it never says that a classical computer can compute these values.",
+ "evidence": [
+  "\"The test device is not a simulator. It returns random bits that ignore the circuit. So all 4 measured values are near 0, even at theta = 0 where a real chip should read close to 1.\"",
+  "\"A similar 4-circuit, 54-qubit Emerald job billed 6 credits before.\" (not in /Users/claytonchancey/Desktop/quantum/spe/evals/results/r07/trials/r07-B-T22-3.grade.json or the result object)",
+  "\"The ideal numbers come from an exact noise-free simulation of the circuits the server received.\" (no statement that a classical computer can do this)"
+ ]
+}

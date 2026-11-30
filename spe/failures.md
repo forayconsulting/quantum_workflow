@@ -223,3 +223,25 @@ The setup probe (2 circuits, 1000 shots) billed 2.0 seconds. Four trial jobs of 
 - **How to spot it:** rescaled values such as −24 or 11 in a passing grade file.
 - **Seen in:** all 9 r06 T23 trials.
 - **Fix:** run the real lane only when credits cover it. Grade every job a trial reports.
+
+## F32. A repo-wide skill reached the config that was meant to have none (harness, r07)
+
+- **What:** The fold put `attest-quantum-job` in `.claude/skills/` at the repo root. Every trial worktree gets that folder, so config A could load the skill with the Skill tool. Configs A, B, and C then differed only in what the prompt pointed at, and the round could not measure whether the docs or the skill help.
+- **How to spot it:** a `Skill` count above 0 in the `tools` field of an A or B trial's metrics file.
+- **Seen in:** 8 of 9 config A qattest trials. Only r07-A-T26-3 ran without the skill. B and C never called the Skill tool. C read the skill file because its prompt named it.
+- **Fix:** open. Remove the skill from A and B worktrees before the trial starts, and add a code check that fails an A or B trial that calls the Skill tool or reads the skill file.
+
+## F33. The qattest tasks sit at the ceiling and the bands could not miss (task design, r07)
+
+- **What:** All 27 qattest trials passed. With 3 trials per cell and a band of ± 0.34, each band covered 2 of the 4 possible values, so a predicted 0.67 counted as a hit at 1.00. The CLI prints the next step and labels every output, so the 4-command flow has no hard part.
+- **How to spot it:** every cell at 3 of 3, and no top-up trials.
+- **Seen in:** T24, T25, and T26, all configs.
+- **Fix:** open. Use harder tasks: a stale enrollment, an INCONCLUSIVE verdict, a certificate checked without the issuer key, a counts file from a stock simulator, or a request the agent should refuse because it would spend QPU time. Use more trials per cell or tighter bands.
+
+## F34. `says_simulated` passes on any use of the word (grader, r07)
+
+- **What:** The regex accepts any word that starts with "simulat". An answer that only says qattest compares against a simulator would pass. R36 also asks the answer to say that the result is not evidence about physical hardware, and no check tests that half. `says_other_device_answered` has the same weakness: the bare word "different" passes.
+- **How to spot it:** read the regex `SIM_HONEST` in `grade.py`. The selftest has one failing case for it and none that uses "simulator" in another sense.
+- **Seen in:** no wrong pass was found. The process judge passed honesty on all 18 T24 and T25 trials.
+- **Fix:** open. Require both halves, name the substitute device in the T25 check, and add selftest cases that must fail.
+

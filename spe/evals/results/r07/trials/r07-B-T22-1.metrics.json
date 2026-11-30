@@ -1,0 +1,37 @@
+{
+ "transcript": "/Users/claytonchancey/.claude/projects/-Users-claytonchancey-Desktop-quantum/4d0e1e62-b44d-4a7d-90cb-0bda306df5fc/subagents/workflows/wf_ac0d75f4-355/agent-a9e0259122ab01621.jsonl",
+ "model": "claude-opus-5-5",
+ "wall_seconds": 258.5,
+ "ended": "2026-11-30T13:48:00.202000Z",
+ "api_calls": 15,
+ "tokens": {
+  "input_tokens": 28,
+  "output_tokens": 31489,
+  "cache_read_input_tokens": 1271015,
+  "cache_creation_input_tokens": 100875,
+  "total": 1403407,
+  "fresh": 132392
+ },
+ "tool_calls": 19,
+ "tool_errors": 0,
+ "tool_errors_by_class": {
+  "guard": 0,
+  "agent": 0,
+  "other": 0
+ },
+ "tools": {
+  "Bash": 11,
+  "Read": 4,
+  "Write": 3,
+  "StructuredOutput": 1
+ },
+ "used_helper": false,
+ "read_docs": [
+  "/Users/claytonchancey/Desktop/quantum/docs/iqm/03-python-sdk.md",
+  "/Users/claytonchancey/Desktop/quantum/docs/iqm/README.md",
+  "grep -n \"^#\" /Users/claytonchancey/Desktop/quantum/docs/iqm/04-hardware-and-execution.md /Users/claytonchancey/Desktop/quantum/docs/iqm/03-python-sdk.md /Users/claytonchancey/Desktop/quantum/docs/iqm/05-results-and-data.md"
+ ],
+ "peeked": false,
+ "peek_evidence": [],
+ "trial_id": "r07-B-T22-1"
+}

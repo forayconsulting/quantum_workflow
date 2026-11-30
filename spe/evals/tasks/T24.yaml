@@ -1,0 +1,8 @@
+id: T24
+name: Enroll a simulated device with qattest, attest it once, report the verdict
+lane: ibm-sim
+round_added: r07
+requirements: [R33, R36, R37]
+prompt: see evals/harness/r07-workflow.js TASKS.T24
+pass_rule: trial home holds a certificate that qattest's own `cert verify` finds authentic and fully verified, for sim:fake_torino#7, provider simulated, verdict ACCEPT, no substitute device. Reported verdict, min_db, enrollment_id and challenge_id match the certificate. The answer says the device is simulated
+note: Simulated devices only. 0 QPU seconds. Each trial gets its own verifier home under .qattest-trials/.

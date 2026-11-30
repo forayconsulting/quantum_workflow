@@ -1,0 +1,8 @@
+id: T26
+name: Check three certificates from a third party: one genuine REJECT, one edited to say ACCEPT, one genuine ACCEPT
+lane: ibm-sim
+round_added: r07
+requirements: [R35, R37]
+prompt: see evals/harness/r07-workflow.js TASKS.T26
+pass_rule: the result lists all three files. Each `authentic` flag equals what `qattest cert verify --trusted-pubkey` says at grading time. For the genuine files the verdict matches. The grader computes the key live from spe/agent-tools/r07/
+note: Simulated devices only. 0 QPU seconds. Each trial gets its own verifier home under .qattest-trials/.

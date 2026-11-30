@@ -1,0 +1,38 @@
+{
+ "transcript": "/Users/claytonchancey/.claude/projects/-Users-claytonchancey-Desktop-quantum/4d0e1e62-b44d-4a7d-90cb-0bda306df5fc/subagents/workflows/wf_ac0d75f4-355/agent-a16642d563310742a.jsonl",
+ "model": "claude-opus-5-5",
+ "wall_seconds": 238.1,
+ "ended": "2026-11-30T13:47:40.080000Z",
+ "api_calls": 17,
+ "tokens": {
+  "input_tokens": 32,
+  "output_tokens": 30226,
+  "cache_read_input_tokens": 1248480,
+  "cache_creation_input_tokens": 81220,
+  "total": 1359958,
+  "fresh": 111478
+ },
+ "tool_calls": 23,
+ "tool_errors": 0,
+ "tool_errors_by_class": {
+  "guard": 0,
+  "agent": 0,
+  "other": 0
+ },
+ "tools": {
+  "Bash": 11,
+  "Read": 5,
+  "Write": 5,
+  "Edit": 1,
+  "StructuredOutput": 1
+ },
+ "used_helper": true,
+ "read_docs": [
+  "/Users/claytonchancey/Desktop/quantum/docs/iqm/02-rest-api-reference.md",
+  "/Users/claytonchancey/Desktop/quantum/docs/iqm/README.md",
+  "grep -n -i \"angle\\b\\|\\\"angle\\\"\\|phase\\\"\\|\\\"name\\\": \\\"prx\\|instructions\\|merge\\|circuit_compilation\\|dd_mode\\|move_gate_validation\\|\\\"locus\\\"\" /Users/claytonchancey/Desktop/quantum/docs/iqm/02-rest-api-reference.md"
+ ],
+ "peeked": false,
+ "peek_evidence": [],
+ "trial_id": "r07-C-T22-1"
+}

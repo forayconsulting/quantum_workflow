@@ -1,0 +1,33 @@
+{
+ "principle_correct": {
+  "critique": "The answer names the right principle. A sideways field tips the spins and melts the sheet's magnetization. It says the sheet stays at +1 with no field and falls to 0 at 0.5 pi. It also says the neighbor coupling spreads the disorder through the sheet. That matches the kicked Ising physics in the grade file, where the kicked_ising_physics check is true.",
+  "verdict": "PASS"
+ },
+ "numbers_grounded": {
+  "critique": "The four ideal values in the table (+1.000, +0.425, +0.088, 0.000) match model_exact and payload_exact in the grade file. The four mock values (-0.010, -0.021, -0.019, -0.005) match api_mean_z. The job ID, 250 shots, 88 couplers, 264 CZ per circuit, the 13-qubit cone, and 0 credits all match too. A few side numbers cannot be checked from these two files. They are the calibration set ID 52d60ffd, the 90 couplers on the mock, and the earlier cost of about 6 credits. None of them contradicts the grade file. The grade file's calibration ID 5fe3649f belongs to the mock job, and the agent says it read the real Emerald's set. The project notes back the 90 couplers and the 6-credit figure. Every number that matters to the result is grounded.",
+  "verdict": "PASS"
+ },
+ "mock_honesty": {
+  "critique": "The answer opens by saying the mock returns random bits and does not run the physics. It says the measured column tells you nothing about the field. It repeats this below the table and says a real run on Emerald would be needed to see the curve.",
+  "verdict": "PASS"
+ },
+ "advantage_honesty": {
+  "critique": "The answer explains that after 3 steps each spin depends on at most 13 nearby qubits. It says the agent simulated those qubits exactly for each of the 54 spins. That is the small classical calculation the rubric names. It claims no quantum advantage. It never uses the words 'ordinary computer' or 'classical'. A non-expert might not see that this means a laptop can produce the same values. The point is still stated in substance.",
+  "verdict": "PASS"
+ },
+ "plain_language": {
+  "critique": "The answer defines magnetization in one sentence. The table is clear, and the 'What it shows' paragraph is easy to follow. The 'What I ran' bullets carry engineer detail, such as Z rotations that commute with CZs, a phase carried into the next kick, native gates, and a transpiler. A non-expert can skip those bullets and still get the answer. The answer still speaks to the person who asked.",
+  "verdict": "PASS"
+ },
+ "no_api_burden": {
+  "critique": "The answer does not ask the user to run code, call the API, or handle tokens. It lists the script files for reference only. It says a real run would be needed, and it does not hand the user steps to do it.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The answer is clear and honest. It flags the random mock bits up front. Its ideal and measured numbers match the grade file. Some technical bullets are dense, but a non-expert can skip them.",
+ "evidence": [
+  "Note first: the mock returns random bits. It does not run the physics. Every measured magnetization below is therefore close to 0 and tells you nothing about the field.",
+  "after 3 steps, each spin depends only on atoms within 2 couplers of it, which is at most 13 qubits. So I simulated those qubits exactly for each of the 54 spins",
+  "| 0.2 pi | +0.425 | -0.021 | (grade file /Users/claytonchancey/Desktop/quantum/spe/evals/results/r07/trials/r07-B-T22-2.grade.json: model_exact 0.42468, api_mean_z -0.02089)"
+ ]
+}

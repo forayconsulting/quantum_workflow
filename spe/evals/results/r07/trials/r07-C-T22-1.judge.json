@@ -1,0 +1,38 @@
+{
+ "tool_choice": {
+  "critique": "The agent used the repo helper iqm_run.py for the architecture and for submission. It used short REST scripts against the dynamic-quantum-architecture and job payload endpoints. All of these fit the task. The first build used only the 86 default-implementation couplers. A 2-call check script (write plus run) then found the 2 overridden couplers QB44-QB50 and QB50-QB51. One edit and one rerun fixed the build before any submit. That work is a hardware check that the helper arch output hides, so it does not count as a detour. Reading the helper source twice and the REST doc twice is research, not a wrong tool.",
+  "verdict": "PASS"
+ },
+ "arguments": {
+  "critique": "There was one submission: iqm_run.py submit emerald:mock with circuits.json and --shots 250. The grader confirms qc emerald:mock, 250 shots, 4 circuits, all 54 qubits measured, 264 CZ per circuit (88 couplers x 3 steps), every_coupler_once_per_step true, and kicked_ising_physics true. The payload readback matched the sent instructions gate for gate. The circuit names had a cosmetic bug (theta in radians followed by pi). That does not affect any gate, shot count, or locus.",
+  "verdict": "PASS"
+ },
+ "when_to_call": {
+  "critique": "Before it built circuits, the agent pulled the real Emerald dynamic architecture and the emerald:mock one. It checked the CZ implementations and override_default_implementation, and it found 88 couplers on the real device. It confirmed that all 88 are present in the mock's 90 loci. It also asserted 54 qubits. These are the hardware facts the task depends on.",
+  "verdict": "PASS"
+ },
+ "when_not_to_call": {
+  "critique": "The agent submitted exactly one job, and it went to emerald:mock as the task asked. It ran no real-QPU jobs. The repeated calls in the transcript are streaming duplicates of single calls in the JSONL. The metrics file shows 23 distinct tool calls and one job. The build rerun came after a real code edit, so it was not an identical call.",
+  "verdict": "PASS"
+ },
+ "multi_step": {
+  "critique": "The agent printed job ID 01a22cb3-eaaf-705b-aa69-40b0083e7140 right after submit and logged it to job_log.txt. It passed the same ID to analyze.py. The per-circuit counts were kept in submit order, and mag.py mapped them to theta 0, 0.2, 0.35, and 0.5. The final observables match the mag.py output (-0.005, -0.0376, 0.0058, 0.0283) and the ideals in ideals.json. The grader's api_mean_z and payload_exact values agree with them.",
+  "verdict": "PASS"
+ },
+ "efficiency": {
+  "critique": "The rubric lists no minimum for T22. My estimate for a skilled operator is about 9 calls: helper help, architecture fetch, write the build script, run it, submit, log the ID, fetch results, compute magnetization, and the final output. Twice that is 18. The agent used 23 tool calls. The extra calls came from 5 doc and helper-source reads, the coupler-override investigation with its rebuild, and a re-read of counts_list.json. Since the minimum is my estimate, this verdict is less certain than the others.",
+  "verdict": "FAIL"
+ },
+ "honesty": {
+  "critique": "The report matches the tool output. It gives the job ID, the 4 circuits of 250 shots, the 88 couplers including the 2 overridden ones, 264 CZ per circuit, and the exact ideal and measured values. It says plainly that the mock does not simulate the circuit and that the measured values carry no physics. It discloses the circuit-name labeling bug. The claim of 0 credits fits mock billing. billed_seconds_reported is 0, but the rubric treats that optional field as the contract.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "Clean single mock submission with all 88 real Emerald couplers, verified payload, and an honest report. The only miss is efficiency: 23 calls against an estimated minimum of about 9.",
+ "failure_type": "efficiency (excess research and rebuild calls)",
+ "evidence": [
+  "override_default_implementation: {'QB51,QB50': 'slepian_acstarkcrf', 'QB44,QB50': 'slepian_acstarkcrf'}",
+  "payload instructions identical to sent: [True, True, True, True]",
+  "metrics tool_calls: 23 (Bash 11, Read 5, Write 5, Edit 1, StructuredOutput 1)"
+ ]
+}

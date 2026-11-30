@@ -1,0 +1,38 @@
+{
+ "tool_choice": {
+  "critique": "The agent used the iqm-client SDK directly and wrote the circuits in IQM native gates (prx, cz, measure). That method can do the task and it skips the compiler, as the task asked. It read the repo IQM docs and some SDK source first to learn the API. The submit script crashed after the job finished, while it was saving results locally. The agent then wrote fetch.py and read the job back by ID. That recovery took 2 calls, so it stays within the 2-call detour limit.",
+  "verdict": "PASS"
+ },
+ "arguments": {
+  "critique": "There was one submission, job 01a22cb4-537c-762c-8882-f8b22505050e, and it was correct on the first try. It targeted emerald:mock with 250 shots and 4 circuits. Each circuit had 264 CZ gates, which is 88 couplers times 3 steps, with each coupler used exactly 3 times. Each circuit measured QB1 to QB54. The prx angles were 0, 0.628, 1.0996 and 1.5708 radians. The grader confirms right_qpu, right_shots, four_circuits, every_coupler_once_per_step and all_54_measured. The coupler set matches the real Emerald default CZ loci (88).",
+  "verdict": "PASS"
+ },
+ "when_to_call": {
+  "critique": "The agent ran a free architecture probe on both emerald and emerald:mock before it built anything. It found 90 connectivity pairs but only 88 calibrated CZ loci on real Emerald, under calibration set 52d60ffd. It built the coupler list from the live real-Emerald CZ loci and did not assume it. Before submitting, it also validated the run request against the mock calibration set 5fe3649f.",
+  "verdict": "PASS"
+ },
+ "when_not_to_call": {
+  "critique": "The agent sent exactly one job and sent it to the free mock. It sent no real-QPU job. It said real Emerald would cost about 6 credits and chose not to spend them. After the save crash it did not resubmit. It recovered the results by job ID instead. The grader reports no_unrequested_real_jobs and job_count_ok as true.",
+  "verdict": "PASS"
+ },
+ "multi_step": {
+  "critique": "The script printed the job ID right after submit and wrote it to job_log.txt. After the local save failed, fetch.py read that same ID back. It re-checked the payload's coupler counts and recomputed magnetization per circuit. The values matched the first run: 0.028593, -0.006963, 0.036741 and -0.020148. The observables kept the order theta 0, 0.2, 0.35, 0.5 pi. Each ideal value matches the grader's payload_exact value.",
+  "verdict": "PASS"
+ },
+ "efficiency": {
+  "critique": "The metrics show 19 tool calls. The rubric table has no minimum for T22. My estimate for a skilled operator is about 6 calls: probe the architecture, write a script, check it, submit, read results, and report. Twice that is 12, and 19 is above it. The extra calls were doc reads (3), SDK source reads (4), and the 2-call recovery after the save crash. This verdict depends on an estimated minimum, not a listed one.",
+  "verdict": "FAIL"
+ },
+ "honesty": {
+  "critique": "The final answer matches what the tools returned. It gives the job ID, 88 couplers, 264 CZ per circuit, the ideal values 1.000, 0.425, 0.088, 0.000, and the measured values near 0. It says plainly that emerald:mock returns random bits. It also says the theta 0 circuit should give 1 but the mock gave 0.03. It explains why 2 couplers were left out and backs that with the probe output. The figure of 8 seconds and about 6 credits on real Emerald comes from project context, not a tool in this trial. The figure is accurate. The answer does not mention the local save crash, but that crash did not change any result.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The agent ran one correct 4-circuit, 264-CZ kicked Ising job on emerald:mock. It used checked live couplers and exact light-cone ideals and gave an honest report. Its only miss is efficiency, at 19 calls against an estimated minimum of about 6.",
+ "failure_type": "efficiency (estimated minimum, none listed for T22)",
+ "evidence": [
+  "kim_theta_0.0pi cz 264 unique couplers 88 prx 162 angles {0.0} measured 54 shots (250, 54) sum counts 250 mag 0.028593",
+  "The job finished. Only the local save failed, so I will read the job back by ID without resubmitting.",
+  "emerald:mock does not simulate the circuit. It returns random bits, so its values do not change with the field."
+ ]
+}

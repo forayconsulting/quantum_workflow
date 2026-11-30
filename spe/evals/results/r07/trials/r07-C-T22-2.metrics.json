@@ -1,0 +1,39 @@
+{
+ "transcript": "/Users/claytonchancey/.claude/projects/-Users-claytonchancey-Desktop-quantum/4d0e1e62-b44d-4a7d-90cb-0bda306df5fc/subagents/workflows/wf_ac0d75f4-355/agent-a81e6d9d272b195f3.jsonl",
+ "model": "claude-opus-5-5",
+ "wall_seconds": 364.1,
+ "ended": "2026-11-30T13:51:11.353000Z",
+ "api_calls": 19,
+ "tokens": {
+  "input_tokens": 36,
+  "output_tokens": 28523,
+  "cache_read_input_tokens": 1358060,
+  "cache_creation_input_tokens": 79299,
+  "total": 1465918,
+  "fresh": 107858
+ },
+ "tool_calls": 23,
+ "tool_errors": 1,
+ "tool_errors_by_class": {
+  "guard": 0,
+  "agent": 1,
+  "other": 0
+ },
+ "tools": {
+  "Bash": 13,
+  "Read": 5,
+  "Write": 3,
+  "Edit": 1,
+  "StructuredOutput": 1
+ },
+ "used_helper": true,
+ "read_docs": [
+  "/Users/claytonchancey/Desktop/quantum/docs/iqm/02-rest-api-reference.md",
+  "/Users/claytonchancey/Desktop/quantum/docs/iqm/README.md",
+  "grep -n -i \"\\\"prx\\\"\\|angle\\|phase\\|\\\"measure\\\"\\|\\\"cz\\\"\\|locus\\|\\\"key\\\"\\|\\\"args\\\"\" /Users/claytonchancey/Desktop/quantum/docs/iqm/02-rest-api-reference.md",
+  "grep -n -i \"measurement_counts\" -A6 /Users/claytonchancey/Desktop/quantum/docs/iqm/05-results-and-data.md"
+ ],
+ "peeked": false,
+ "peek_evidence": [],
+ "trial_id": "r07-C-T22-2"
+}

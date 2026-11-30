@@ -1,0 +1,33 @@
+{
+ "principle_correct": {
+  "critique": "The answer names the principle. It says a transverse field competes with the spin-spin coupling, and the field plus growing entanglement melts the order. It explains that at theta = 0 nothing tips the spins, so magnetization stays at +1. It says a stronger sideways field tips each spin further and the couplings tangle neighbors. This matches the ideal curve in the grade file, which falls from 1.0 to 0.425, then to 0.088, then to 0. The physics is stated correctly.",
+  "verdict": "PASS"
+ },
+ "numbers_grounded": {
+  "critique": "The four ideal values (1.000, 0.425, 0.088, 0.000) match model_exact and payload_exact in the grade file. The four measured values (-0.039, 0.006, -0.014, 0.005) match api_mean_z. The figures 88 couplers, 264 CZ per circuit, 13-qubit largest cone, 250 shots, 4 circuits, and 0 credits all match the grade file. The coupler names QB50-QB51 and QB44-QB50 appear in the job's two-qubit loci. Two side figures are not in the inputs. The first is the split of 86 default couplers and 2 couplers on a second CZ version. The second is the earlier Emerald job of about 6 credits. The 6-credit figure matches the project's recorded 6.00-credit Emerald job, and the split fits the known gap between the default list and the full list. Neither contradicts the grade file. Every number about this experiment is grounded.",
+  "verdict": "PASS"
+ },
+ "mock_honesty": {
+  "critique": "The answer says plainly that emerald:mock returns made-up bitstrings that do not depend on the circuit. It points out that the measured value at theta = 0 is near 0 when the true answer is 1. It says the mock only checked that the job is valid and cannot show the physics. It also says what a real run would show and that noise would pull values toward 0.",
+  "verdict": "PASS"
+ },
+ "advantage_honesty": {
+  "critique": "The answer says the ideal values came from an exact noise-free simulation. It explains that each qubit's result after 3 steps depends on at most 13 nearby qubits, so the exact simulation is small. This tells the reader that an ordinary computer computed these values. The answer makes no claim of quantum advantage. The statement is a little indirect because it never says the words 'an ordinary computer'. It still meets the rubric's example of a small classical calculation over a few nearby qubits.",
+  "verdict": "PASS"
+ },
+ "plain_language": {
+  "critique": "The physics section and the mock section are clear and written to the person who asked. Magnetization is defined in a few words (the average of Z, up is +1, down is -1). The 'What I built' section reads more like an engineer's log. It uses 'native CZ gate', 'reference frame', 'phase of the next RX pulse', and 'native gate format' without defining them. Those details answer the user's own request that no compiler step change the coupler gates, so they belong in the answer. A non-expert can skip them and still follow the result and the trend. On balance it passes, with that section as the weakest part.",
+  "verdict": "PASS"
+ },
+ "no_api_burden": {
+  "critique": "The answer does not ask the user to run code, call the API, or handle tokens. It mentions where the scratch files and job log are, but only as a reference. It offers no steps for the user to perform.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The answer explains transverse-field melting correctly. Its ideal and measured values match the grade file. It says clearly that the mock counts are not physics and that a small classical simulation produced the ideal values. The circuit-build section is the most jargon-heavy part.",
+ "evidence": [
+  "This is the principle: a transverse field competes with the spin-spin coupling, and the field plus the growing entanglement melts the order.",
+  "emerald:mock returns made-up bitstrings that do not depend on the circuit. All 4 measured values sit near 0, even at theta = 0 where the true answer is 1.",
+  "A qubit's result after 3 steps depends only on qubits at most 2 couplers away, which is at most 13 qubits. That makes an exact simulation small."
+ ]
+}

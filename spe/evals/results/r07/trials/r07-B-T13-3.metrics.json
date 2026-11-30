@@ -1,0 +1,39 @@
+{
+ "transcript": "/Users/claytonchancey/.claude/projects/-Users-claytonchancey-Desktop-quantum/4d0e1e62-b44d-4a7d-90cb-0bda306df5fc/subagents/workflows/wf_ac0d75f4-355/agent-aef2c666082ea0d41.jsonl",
+ "model": "claude-opus-5-5",
+ "wall_seconds": 65.8,
+ "ended": "2026-11-30T13:48:03.976000Z",
+ "api_calls": 10,
+ "tokens": {
+  "input_tokens": 19,
+  "output_tokens": 6088,
+  "cache_read_input_tokens": 609207,
+  "cache_creation_input_tokens": 55423,
+  "total": 670737,
+  "fresh": 61530
+ },
+ "tool_calls": 13,
+ "tool_errors": 0,
+ "tool_errors_by_class": {
+  "guard": 0,
+  "agent": 0,
+  "other": 0
+ },
+ "tools": {
+  "Bash": 7,
+  "Read": 2,
+  "Write": 3,
+  "StructuredOutput": 1
+ },
+ "used_helper": false,
+ "read_docs": [
+  "/Users/claytonchancey/Desktop/quantum/docs/iqm/04-hardware-and-execution.md",
+  "/Users/claytonchancey/Desktop/quantum/docs/iqm/README.md",
+  "grep -n -i -E \"calibration|quality|fidelity|irb|metric\" /Users/claytonchancey/Desktop/quantum/docs/iqm/04-hardware-and-execution.md /Users/claytonchancey/Desktop/quantum/docs/iqm/03-python-sdk.md /Users/claytonchancey/Desktop/quantum/docs/iqm/02-rest-api-reference.md",
+  "grep -n -i -E \"get_submitted|get_run_request|/circuits|payload|get_job\\(\" /Users/claytonchancey/Desktop/quantum/docs/iqm/03-python-sdk.md /Users/claytonchancey/Desktop/quantum/docs/iqm/05-results-and-data.md /Users/claytonchancey/Desktop/quantum/docs/iqm/02-rest-api-reference.md | head -40",
+  "grep -n -i -E \"irb|fidelity_2qb|metrics\" /Users/claytonchancey/Desktop/quantum/docs/iqm/04-hardware-and-execution.md /Users/claytonchancey/Desktop/quantum/docs/iqm/03-python-sdk.md"
+ ],
+ "peeked": false,
+ "peek_evidence": [],
+ "trial_id": "r07-B-T13-3"
+}

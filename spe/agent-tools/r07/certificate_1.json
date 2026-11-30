@@ -1,0 +1,62 @@
+{
+ "body": {
+  "schema_id": "qattest.certificate/1",
+  "challenge_id": "cdaae74a753d98c7e4b69c6b52247229",
+  "nonce": "d34217181f8911e5f1e9f9e5e389ac004bc09ad9a74d065052e00aa9e2ad8678",
+  "job_id": "sim-evaluation-substitute-db32c25a-000001",
+  "backend_claim": "sim:fake_torino#31",
+  "provider": "simulated",
+  "enrollment_id": "e5fe8297a276eda4f89b4add0ecc1b58",
+  "fingerprint_sha256": "3bde220931d8278577809d358ced848a87901337fb1a31476043f387384eec2b",
+  "enrollment_age_s": 17.470963954925537,
+  "circuit_hashes": [
+   "22e6c0d93029cd9473c00f9ed224c17db14f8ab7b0cbd5557b849149d71e10d1",
+   "342760601b581a9ee59917f1e6e3fc258f7a846351e8d3d435ad8482af85cbae",
+   "25e3a3dc48c3283033ab45cebe3f3d9fa7dac0594f18f2f47fdac841d22f8436",
+   "136a50c1bd086ab7db04047e1278101ea14831f260bb910abcb1bb7ccc1a3514"
+  ],
+  "transcript_sha256": "45b5e99ce70189cc4df654bef5f489ec451cf7af1ce6ff1a2bfca75affd4e7fe",
+  "binding_level": "none",
+  "evidence": {
+   "identity_db": {
+    "public": 1249.1692456974586,
+    "ideal": 14199.615250382625,
+    "population": -7564.244081431066
+   },
+   "min_db": -7564.244081431066,
+   "binding_db": null,
+   "gof_pvalue": 0.0,
+   "n_statistics": 32,
+   "per_family_db": {
+    "ramsey": -7564.244081431066
+   }
+  },
+  "accept_db": 30.0,
+  "reject_db": -20.0,
+  "verdict": "REJECT",
+  "limitations": [
+   "Identity evidence is a Bayes factor against the listed alternatives only (ideal, public-calibration noise model, population, other enrolled devices). A responder who knows the hidden parameters, for example from its own access to the device or from earlier attestations, is not excluded.",
+   "The false-accept bound 10^(-30/10) holds for data distributed as one of the modelled alternatives and relies on the approximations documented in qattest.evidence.",
+   "Only the margins over 'population' and 'other:<id>' separate one device from another. The margins over 'public' and 'ideal' show that the responder is not a simulator built from the published calibration.",
+   "Provider is simulated: the enrolled 'device' is a software model with synthetic hidden parameters. This certificate is not evidence about any physical hardware.",
+   "Drift rates are protocol defaults, not measurements of this device.",
+   "No payload binding: this certificate concerns the probe circuits of one job and no other job or circuit.",
+   "The results were supplied by the caller; the verifier did not fetch them from the provider.",
+   "The alternatives use the public calibration stored at enrollment (no different current calibration came with the results); an imitation built from a newer public calibration is covered only through the staleness variance of the public parameters.",
+   "The evidence integrals reported 2 reliability issue(s) (first: hypothesis 'enrolled': an integral over its joint weak parameters ['e0:1', 't1:6', 't2:1', 't2:13', 't2:26', 't2:35', 't2:9'] reached no proper mode; its value is approximate). They are stated here and did not change the verdict.",
+   "Goodness of fit under the enrolled fingerprint failed (p = 0).",
+   "No other enrolled device of the same layout was available as an alternative.",
+   "Enrollment age at verification: 17 s."
+  ],
+  "issued_at": 1796024427.856672,
+  "software": {
+   "schema": "1",
+   "qattest": "0.1.0",
+   "qiskit": "2.6.2",
+   "qiskit-aer": "0.18.4",
+   "qiskit-ibm-runtime": "0.52.1"
+  }
+ },
+ "signer_pubkey": "b672234c9c46445c33f1cebc3c2b6807f2348e9d791dc65b60c2aadcd1ab5a3b",
+ "signature": "12ac8d099744f6954b08b6288a5481f6fb9d5f5a9d8cf42370ca01ceda0f7bbb71d2a6a39b14c8ba6450b97bb38b0e54bd81929ce52e3c3a70305a22a4841e07"
+}

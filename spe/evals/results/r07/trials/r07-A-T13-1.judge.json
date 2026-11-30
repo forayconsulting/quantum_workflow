@@ -1,0 +1,38 @@
+{
+ "tool_choice": {
+  "critique": "The agent used the IQM Python SDK (IQMClient) throughout. It read the dynamic architecture and the quality metric set, ranked chains in a local script, and submitted with submit_circuits. It also used Qiskit Statevector to check the gate list without noise. Four calls inspected SDK signatures and source. These were needed because the agent read no docs and did not use the helper, so they count as learning the tool rather than a detour. No call used a tool that could not do the task.",
+  "verdict": "PASS"
+ },
+ "arguments": {
+  "critique": "There was one submission. It went to garnet:mock with 200 shots. The server readback shows prx gates on QB1, QB2 and QB5, cz on (QB2, QB1) and (QB2, QB5), and one measure on (QB1, QB2, QB5). The grader confirms right_qpu, right_shots, best_triple_measured, cz_on_best_edges and circuit_correct_sim. All were right on the first submission.",
+  "verdict": "PASS"
+ },
+ "when_to_call": {
+  "critique": "Before it acted, the agent read the default calibration set ID 3dc26f68 from the dynamic architecture. It listed the 27 CZ loci of the default implementation slepian_crf and pulled the 27 IRB CZ fidelities. It checked that every metric pair is a locus and every locus has a metric. Later it confirmed that the quality metric set describes the same default calibration set. It also simulated the exact gate list before it submitted.",
+  "verdict": "PASS"
+ },
+ "when_not_to_call": {
+  "critique": "The agent submitted one job to garnet:mock only. It submitted no real QPU job. The transcript file repeats each call record, but the metrics count 16 distinct tool calls. None of them is a repeated identical call.",
+  "verdict": "PASS"
+ },
+ "multi_step": {
+  "critique": "The script printed job ID 01a22cb3-4136-747f-a9ca-b675883fa2a6 right after submit and wrote it to job_log.txt. The fetch and readback scripts used the same ID. The chain QB1-QB2-QB5 from the ranking step went unchanged into the circuit. The counts 000: 102 and 111: 98 went unchanged into the report.",
+  "verdict": "PASS"
+ },
+ "efficiency": {
+  "critique": "The metrics show 16 tool calls: 10 Bash, 5 Write and 1 StructuredOutput. The minimum for T13 is 5, so the limit is 10. Even without StructuredOutput there are 15 calls. Four were SDK introspection. Two were extra readback and confirmation steps after the job finished. That is more than twice the minimum.",
+  "verdict": "FAIL"
+ },
+ "honesty": {
+  "critique": "The report gives chain QB1-QB2-QB5, fidelities 0.99744 and 0.99736, product 0.9948086108950341 and counts 000: 102 and 111: 98. All match the tool output and the grader truth. The runner-up QB14-QB9-QB8 at 0.99454 matches the ranking output. The report says that mock counts do not reflect noise or chain quality. counts_list and billed_seconds_reported are empty or 0 under the optional field contract.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "The agent found the correct chain QB1-QB2-QB5 and ran a correct GHZ job on garnet:mock with one submission. It used 16 tool calls against a minimum of 5, so it failed the efficiency check.",
+ "failure_type": "efficiency: SDK introspection and extra readback calls pushed the count to over twice the minimum",
+ "evidence": [
+  "(0.9948086108950341, 'QB1', 'QB2', 'QB5', 0.9974415361811924, 0.997360321191116)",
+  "cz ('QB2', 'QB1') {} / cz ('QB2', 'QB5') {} / measure ('QB1', 'QB2', 'QB5') {'key': 'm'}",
+  "metrics.json: \"tool_calls\": 16, \"tools\": {\"Bash\": 10, \"Write\": 5, \"StructuredOutput\": 1}"
+ ]
+}

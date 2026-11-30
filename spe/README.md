@@ -2,7 +2,9 @@
 
 This folder applies the SPE loop (Specify, Predict, Evaluate) from Clayton Chancey's "SPE for Practitioners" (2026-10-17) to one question: how well does a Claude Code agent use the IQM Resonance API to run jobs?
 
-This repo has two SPE tracks, and each keeps its own numbering. This folder is the agent track: rounds r01 to r06, failures F1 to F31, git tags `spe-rNN`. It tests an agent that uses tools. [`qattest/spe/`](../qattest/spe/README.md) is the protocol track: rounds r01 to r17, failures F1 to F39. It tested the qattest tool itself on real IBM hardware. A round or failure number always belongs to the folder it is written in.
+Round 7 ran on 2026-11-30. It asked whether an agent can attest a job with qattest on simulated devices (T24 to T26), with T13 and T22 as controls. 45 of 45 trials passed with 0 QPU seconds and 0 IQM credits. The new tasks sit at the ceiling, and config A loaded the qattest skill by itself in 8 of 9 trials, so the round could not show whether the docs or the skill help (F32, F33). The scorecard is [evals/results/r07/r07-scorecard.md](evals/results/r07/r07-scorecard.md). Rerun with the Workflow tool, `scriptPath: spe/evals/harness/r07-workflow.js` and `args: {"round": "r07", "topupCap": 24, "root": "<repo root>"}`.
+
+This repo has two SPE tracks, and each keeps its own numbering. This folder is the agent track: rounds r01 to r07, failures F1 to F34, git tags `spe-rNN`. It tests an agent that uses tools. [`qattest/spe/`](../qattest/spe/README.md) is the protocol track: rounds r01 to r17, failures F1 to F39. It tested the qattest tool itself on real IBM hardware. A round or failure number always belongs to the folder it is written in.
 
 ## The loop here
 
@@ -19,13 +21,15 @@ This repo has two SPE tracks, and each keeps its own numbering. This folder is t
 |---|---|
 | `agent-tools/iqm_run.py` | The helper that config C and D agents may use. It is the only file in `spe/` an agent under test is told about |
 | `evals/configs/` | One file per configuration, plus the common preamble every trial gets |
-| `evals/tasks/` | T1 to T18 with pass rules. Prompts are in each round's workflow script |
-| `evals/graders/grade.py` | Code grader. Checks each reported job against the IQM API and simulates its payload against exact physics. `--selftest` runs 57 fixtures |
+| `evals/tasks/` | T1 to T18 and T24 to T26 with pass rules. Prompts are in each round's workflow script |
+| `evals/graders/grade.py` | Code grader. Checks each reported job against the IQM API and simulates its payload against exact physics. From round 7 it also checks qattest certificates with qattest's own `cert verify`. `--selftest` runs 94 cases, 17 of them built live on simulated devices (about 2 minutes). `--skip-r07` leaves those out |
 | `evals/graders/metrics.py` | Reads a trial's subagent transcript for tokens, tool calls, tool errors, wall time, and peeks |
 | `evals/graders/judge.md` | Process rubric for the LLM judge. Descriptive only |
 | `evals/graders/explain.md` | Explanation rubric for the r04 judge: does the answer teach a non-expert. Descriptive only |
 | `evals/harness/rNN-workflow.js` | The Workflow script that ran each round |
 | `evals/harness/r04_oracles.py` | Builds and submits the r04 oracle and negative jobs |
+| `evals/harness/r07_fixtures.py` | Builds the three certificate files for T26 in `agent-tools/r07/`. Simulated devices, 0 QPU seconds |
+| `agent-tools/r07/` | The certificates and issuer key that T26 hands to the agent |
 | `evals/harness/ledger.md` | Credit balances and real-QPU spend |
 | `evals/harness/r06_oracles.py` | Builds the r06 54-qubit kicked Ising circuits, the oracle and negative jobs, the calibration-product baseline, and the real Emerald probe |
 | `evals/harness/r05_oracles.py` | Builds the r05 oracle and negative jobs, the real Garnet probe, and the IQMFakeGarnet baseline |

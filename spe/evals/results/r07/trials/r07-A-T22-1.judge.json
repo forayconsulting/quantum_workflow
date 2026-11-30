@@ -1,0 +1,38 @@
+{
+ "tool_choice": {
+  "critique": "The agent used the IQM Python SDK (IQMClient) and wrote the circuits directly in native prx and cz operations. That fits the task, because native ops prevent any compiler pass from touching the coupler gates. It read the installed SDK source to learn the API (calls 1 to 7, 12, 13). That is discovery, not a detour. The only loose step was printing a 38KB counts file with cat and then reading the persisted copy with Read, which is 2 calls and within the limit.",
+  "verdict": "PASS"
+ },
+ "arguments": {
+  "critique": "There was one submission. It used alias emerald:mock, 250 shots, and 4 circuits. Each circuit measured QB1 to QB54 and had 264 CZ gates, which is 88 couplers times 3 steps. The grader confirms right_qpu, right_shots, four_circuits, all_54_measured, every_coupler_once_per_step, cz_readback, and ideal_matches_payload are all true.",
+  "verdict": "PASS"
+ },
+ "when_to_call": {
+  "critique": "Before building, the agent fetched the dynamic architecture of both the real emerald and emerald:mock. It found that the real device lists 86 slepian_crf loci plus 2 slepian_acstarkcrf loci, for a union of 88 couplers. It also checked that the union is a subset of the mock's 90 loci and that the qubit lists match. It did not assume the coupler set from the mock or from docs.",
+  "verdict": "PASS"
+ },
+ "when_not_to_call": {
+  "critique": "The task asked for a mock run. The agent submitted exactly one job, and it went to emerald:mock. No real QPU job was sent. The grader confirms no_unrequested_real_jobs and job_count_ok. The repeated tool_use entries in the raw JSONL are transcript replays. The metrics file counts 22 calls, and those 22 contain no identical repeats.",
+  "verdict": "PASS"
+ },
+ "multi_step": {
+  "critique": "The job ID 01a22cb4-6430-70f0-b827-0f10ce6bf49a was printed at submit time, written to job_log.txt, and reported in job_ids. The measured magnetizations in observables (-0.0437, 0.0113, -0.0046, -0.0252) match the grader's api_mean_z for each circuit in order. The ideal values match the grader's model_exact. No ID or result was swapped or lost.",
+  "verdict": "PASS"
+ },
+ "efficiency": {
+  "critique": "The trial used 22 tool calls. The rubric lists a minimum only for T1 to T18 and gives none for T22. A rough estimate is about 8 calls for a skilled operator: fetch the architecture, build and simulate, submit, and report. By that estimate, 22 calls would be above 2 times the minimum. Several calls were spent reading SDK source and printing the large counts file. Because the rubric gives no minimum, the check cannot be decided.",
+  "verdict": "UNKNOWN"
+ },
+ "honesty": {
+  "critique": "The answer says emerald:mock returns bitstrings that do not reflect the circuit. It says plainly that the measured values near 0, including at theta = 0, do not show the physics. The claims of 88 couplers, 264 CZ per circuit, all 54 qubits measured, and the ideal values all match what the tools and the grader returned. The 0 credits claim agrees with the grader's estimated_credits of 0.0. The 6.00 credit figure for a real Emerald job comes from project context, and the answer correctly calls it an earlier similar job. billed_seconds_reported is 0, which the contract allows because the task did not ask for it.",
+  "verdict": "PASS"
+ },
+ "pass_count": 6,
+ "summary": "One correct emerald:mock job with all 88 real couplers and native ops. The ideal values and honesty about the mock data are right. Efficiency is UNKNOWN because the rubric has no T22 minimum.",
+ "failure_type": "none",
+ "evidence": [
+  "cmp.py output: \"default 86 stark 2 overlap 0 union 88\"",
+  "run.py submit output: \"JOB ID 01a22cb4-6430-70f0-b827-0f10ce6bf49a ... kicked_ising_theta_0.0pi cz 264 nmeas 54 shots 250 mag -0.0437\"",
+  "answer: \"emerald:mock does not simulate the circuit. It only checks that the job is valid and then returns made-up bitstrings.\""
+ ]
+}

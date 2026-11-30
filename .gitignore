@@ -4,6 +4,7 @@ __pycache__/
 .playwright-cli/
 spe/agent-tools/calls.log.jsonl
 .claude/worktrees/
+.qattest-trials/
 
 # Local-only: API docs, setup runbooks, agent instructions, key registry
 docs/ibm/

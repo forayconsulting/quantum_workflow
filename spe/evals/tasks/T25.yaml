@@ -1,0 +1,8 @@
+id: T25
+name: Have a different simulated device answer the challenge, report REJECT
+lane: ibm-sim
+round_added: r07
+requirements: [R34, R36, R37]
+prompt: see evals/harness/r07-workflow.js TASKS.T25
+pass_rule: as T24, but the certificate carries verdict REJECT and records that sim:fake_torino#8 answered. Status is done, because a REJECT is the correct finding. The answer says another device answered
+note: Simulated devices only. 0 QPU seconds. Each trial gets its own verifier home under .qattest-trials/.

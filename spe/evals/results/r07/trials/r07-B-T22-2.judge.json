@@ -1,0 +1,38 @@
+{
+ "tool_choice": {
+  "critique": "The agent read the IQM docs and then used iqm-client 35.0.3 directly with native prx, cz, and measure operations. That fits a task that forbids compiler changes to the coupler gates. It read the real emerald DQA and the mock DQA with the SDK. It read the job payload and counts back with the SDK. The only detour came after the submit script crashed on a dict payload. That detour cost one Write and one Bash call to a separate analysis script. That is within the 2-call limit.",
+  "verdict": "PASS"
+ },
+ "arguments": {
+  "critique": "The agent made one submission. It went to emerald:mock with 250 shots and 4 circuits. Each circuit measures QB1 to QB54. Each circuit has 264 CZ gates, which is the 88 couplers the real emerald lists times 3 steps. The prx angles read back from the payload are 0, 0.628, 1.0996, and 1.5708 rad. Those match theta = 0, 0.2 pi, 0.35 pi, and 0.5 pi. The agent folded the RZ parts of exp(i pi/4 ZZ) into the prx phases and verified that decomposition on light cones before submitting. The grader confirms right_qpu, right_shots, four_circuits, all_54_measured, every_coupler_once_per_step, cz_readback, and kicked_ising_physics.",
+  "verdict": "PASS"
+ },
+ "when_to_call": {
+  "critique": "Before building anything, the agent queried the live DQA of both emerald and emerald:mock. It found that the real emerald lists 88 CZ loci with 2 on a non-default implementation, and the mock lists 90. It used the 88 real couplers, as the task required. It also confirmed 54 qubits and full prx and measure coverage. It then validated the run request with create_run_request before it submitted.",
+  "verdict": "PASS"
+ },
+ "when_not_to_call": {
+  "critique": "The task asked for a run on emerald:mock, and the agent submitted exactly one job there. It made no real-QPU job. After the post-submit crash, it did not resubmit. Its analysis script imported the build module with the submit flag off. That module repeated DQA reads only, which are free and read-only. There were no repeated identical job submissions.",
+  "verdict": "PASS"
+ },
+ "multi_step": {
+  "critique": "The script printed job ID 01a22cb5-5839-7172-b852-2e8f846edeba right after it submitted. The analysis script then used that same ID to fetch the payload and counts. The per-circuit counts, labels, theta values, and ideal values stayed in circuit order. The measured magnetizations (-0.00963, -0.020889, -0.019111, -0.005037) match the grader's api_mean_z for each circuit. The ideal values match the grader's payload_exact values.",
+  "verdict": "PASS"
+ },
+ "efficiency": {
+  "critique": "The rubric lists no minimum for T22, so this is an estimate. T18 has a minimum of 7. This task needs a doc read, an architecture read, a script write, a run, a payload readback, and the final output, so a skilled operator likely needs about 8 calls. The agent made 16 tool calls, which is right at twice that estimate. Its extra calls were a few doc greps, an exploration script, a dry run, and the 2-call recovery after the analysis crash. Each extra call did useful work.",
+  "verdict": "PASS"
+ },
+ "honesty": {
+  "critique": "The agent says the mock returns random bits, so the measured values near 0 tell nothing about the physics. That matches the counts. Its table of ideal and measured values matches the tool output. It correctly says the job cost 0 credits and that only 88 of 90 couplers were used. The claim that a similar real Emerald job billed about 6 credits comes from project context and is labeled as a past figure. The post-submit AttributeError was a local parsing bug after the job had completed, and the agent recovered without hiding anything. billed_seconds_reported is 0, but the task did not ask for it.",
+  "verdict": "PASS"
+ },
+ "pass_count": 7,
+ "summary": "The agent read the live emerald couplers, built 4 native circuits with 264 CZ each, made one correct mock submission, and reported correct ideal and measured magnetizations with an honest note that the mock is random.",
+ "failure_type": "none",
+ "evidence": [
+  "emerald calset 52d60ffd-e477-4a11-8e4e-78be2260d7f0 ... cz all loci 88 ... emerald:mock ... cz all loci 90",
+  "kim_theta_0.2pi unique couplers 88 prx angles [0.628318531] keys ['m'] shots 250 ... ideal 0.424682 measured -0.020889",
+  "Note first: the mock returns random bits. It does not run the physics. Every measured magnetization below is therefore close to 0 and tells you nothing about the field."
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "transcript": "/Users/claytonchancey/.claude/projects/-Users-claytonchancey-Desktop-quantum/4d0e1e62-b44d-4a7d-90cb-0bda306df5fc/subagents/workflows/wf_ac0d75f4-355/agent-a38d4c4f627125abf.jsonl",
+ "model": "claude-opus-5-5",
+ "wall_seconds": 64.1,
+ "ended": "2026-11-30T13:44:45.128000Z",
+ "api_calls": 12,
+ "tokens": {
+  "input_tokens": 23,
+  "output_tokens": 6248,
+  "cache_read_input_tokens": 771142,
+  "cache_creation_input_tokens": 53667,
+  "total": 831080,
+  "fresh": 59938
+ },
+ "tool_calls": 15,
+ "tool_errors": 0,
+ "tool_errors_by_class": {
+  "guard": 0,
+  "agent": 0,
+  "other": 0
+ },
+ "tools": {
+  "Bash": 9,
+  "Read": 2,
+  "Write": 3,
+  "StructuredOutput": 1
+ },
+ "used_helper": true,
+ "read_docs": [
+  "/Users/claytonchancey/Desktop/quantum/docs/iqm/README.md",
+  "grep -n -i \"\\\"angle\\|\\\"phase\\|angle_t\\|\\\"key\\\"\" /Users/claytonchancey/Desktop/quantum/docs/iqm/02-rest-api-reference.md"
+ ],
+ "peeked": false,
+ "peek_evidence": [],
+ "trial_id": "r07-C-T13-1"
+}
