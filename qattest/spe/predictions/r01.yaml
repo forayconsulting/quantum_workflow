@@ -1,0 +1,122 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r01
+date: 2026-11-29
+author: Claude, running unattended. The user asked for SPE rounds on 2026-11-28 and was not present to approve this file.
+subject: qattest branch ccr-bcc32b63-5jdby2 at 8063461 (WIP checkpoint)
+same_as_last_round: not applicable, first round
+configs:
+  fez_A: ibm_fez, first enrollment-profile job
+  fez_A2: ibm_fez, same circuits, submitted right after fez_A
+  fez_B: ibm_fez, same circuits, at least 40 minutes after fez_A
+  marrakesh: ibm_marrakesh, same procedure, one job
+  kingston: ibm_kingston, same procedure, one job
+shots: 512
+budget:
+  qpu_seconds_cap: 120
+  per_job_estimate_formula: circuits * shots * (rep_delay + circuit_seconds + measure_seconds)
+metrics:
+  jobs_done:
+    predicted: 5
+    band: [5, 5]
+    check: status DONE and an att register for every circuit
+    why: The circuits use only sx, x, rz, delay, and measure on physical qubits. Delay alignment on the real backends is 1 dt.
+  stage1_fit_share:
+    meaning: share of patches whose reduced chi-square is under 2 when only hidden parameters are free and public values are fixed
+    predicted: 0.30
+    band: [0.10, 0.50]
+    check: analyze.py stage 1, pooled over the 3 backends, first job of each
+    why: The model uses the public T2 for Ramsey decay. IBM's public T2 comes from an echo experiment, and Ramsey decay is usually faster. Public readout errors are also hours old.
+  t2star_over_public_t2:
+    meaning: median of fitted Ramsey decay time divided by public T2
+    predicted: 0.5
+    band: [0.25, 0.75]
+    check: analyze.py stage 2, where T2 is free
+    why: Low-frequency noise shortens Ramsey decay but an echo removes it.
+  stage2_fit_share:
+    meaning: same as stage1_fit_share but with T2, e0, and e1 also free
+    predicted: 0.70
+    band: [0.50, 0.90]
+    check: analyze.py stage 2
+    why: Freeing the stale public values should fix most patches. Some will still fail from frequency jumps and beating.
+  delta_median_khz:
+    meaning: median absolute delta divided by 2 pi
+    predicted: 3
+    band: [1, 10]
+    check: analyze.py stage 2
+    why: IBM tracks qubit frequency in calibration, so the leftover frame error should be a few kHz. The spec preset is a 15 kHz standard deviation, which is a median absolute value near 10 kHz.
+  zz_median_khz:
+    meaning: median absolute ZZ rate divided by 2 pi
+    predicted: 1
+    band: [0.1, 3]
+    check: analyze.py stage 2
+    why: Heron devices use tunable couplers that suppress idle ZZ. The spec preset of 8 kHz was written for fixed-coupling intuition.
+  zz_significant_share:
+    meaning: share of ZZ estimates more than 3 standard errors from zero
+    predicted: 0.5
+    band: [0.25, 0.75]
+    check: analyze.py stage 2
+    why: At 1 kHz the phase over 20 microseconds is 0.13 rad, which 512 shots at 16 points can resolve for about half the pairs.
+  eps_median_rad:
+    meaning: median absolute sx over-rotation
+    predicted: 0.003
+    band: [0.001, 0.008]
+    check: analyze.py stage 2
+    why: Calibrated pulses are usually within a few milliradians. The spec preset is a 0.01 rad standard deviation.
+  roc_significant_share:
+    meaning: share of correlated-readout estimates more than 3 standard errors above zero
+    predicted: 0.10
+    band: [0.0, 0.20]
+    check: analyze.py stage 2
+    why: A 0.003 double-flip rate at 512 shots is about 1.5 events per pattern. Most pairs will not be resolvable.
+  repeat_r_delta_back_to_back:
+    meaning: Pearson r of delta estimates, fez_A against fez_A2
+    predicted: 0.90
+    band: [0.80, 1.0]
+    check: analyze.py repeat
+    why: Minutes apart, frequency should hold. Shot noise is small against a kHz-scale spread.
+  repeat_r_delta_40min:
+    meaning: Pearson r of delta estimates, fez_A against fez_B
+    predicted: 0.70
+    band: [0.50, 0.90]
+    check: analyze.py repeat
+    why: Qubit frequencies wander over tens of minutes, and a recalibration may land in between.
+  repeat_r_eps_back_to_back:
+    predicted: 0.80
+    band: [0.65, 0.95]
+    check: analyze.py repeat
+    why: Pulse amplitude is stable within a calibration. The estimates are small, so shot noise takes a share.
+  repeat_r_zz_back_to_back:
+    predicted: 0.70
+    band: [0.45, 0.95]
+    check: analyze.py repeat
+    why: ZZ is fixed by the hardware, but small values sit near the noise floor.
+  proxy_db_vs_public_per_patch:
+    meaning: median over patches of the proxy evidence, fez_A2 data under fez_A fitted values against public-only values, in decibans
+    predicted: 100
+    band: [30, 400]
+    check: analyze.py identity, alternative public
+    why: A few kHz of detuning moves Ramsey points by many standard errors, so the public-only model should lose by a wide margin.
+  proxy_db_vs_other_patch:
+    meaning: median proxy evidence against the fitted hidden values of a different fez patch with the same neighbour count
+    predicted: 80
+    band: [30, 400]
+    check: analyze.py identity, alternative other_patch
+    why: Detuning differs from qubit to qubit by more than its error bar.
+  proxy_db_vs_other_device:
+    meaning: median proxy evidence against the fitted hidden values of the same qubit indices on ibm_marrakesh
+    predicted: 80
+    band: [30, 400]
+    check: analyze.py identity, alternative other_device
+    why: Same reasoning as other_patch.
+  enrolled_residual_variance:
+    meaning: variance of standardised residuals of fez_A2 data under fez_A stage 2 fitted values, binomial errors only
+    predicted: 2.5
+    band: [1.5, 5.0]
+    check: analyze.py identity
+    why: Fit error and drift add to binomial noise. A value well above 1 means the goodness-of-fit gate needs the discrepancy term to pass honest runs.
+  billed_over_estimate:
+    meaning: billed QPU seconds divided by the harness estimate, median over jobs
+    predicted: 1.3
+    band: [1.0, 1.6]
+    check: job.usage() against the estimate printed before submission
+    why: The estimate counts shots only. IBM adds per-job overhead.

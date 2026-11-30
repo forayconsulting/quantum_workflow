@@ -1,0 +1,278 @@
+[
+ {
+  "step": "enroll_plan",
+  "ok": true,
+  "seconds": 4.4,
+  "status": "plan",
+  "enrollment_id": null,
+  "message": "Nothing was submitted. Enrolling ibm_kingston would run 79 circuits x 1024 shots in 1 job(s), about 24 QPU seconds (estimate). Call enroll_device again with confirm=True to submit.",
+  "patches": null,
+  "est_qpu_seconds": null,
+  "attestability_db": null,
+  "needs_calibration": null
+ },
+ {
+  "step": "enroll_confirm",
+  "ok": true,
+  "seconds": 3.1,
+  "status": "submitted",
+  "enrollment_id": null,
+  "message": "Submitted 1 enrollment job(s). This tool does not wait for the queue: call enroll_device again later with the same backend, profile and shots to finish the enrollment.",
+  "patches": null,
+  "est_qpu_seconds": null,
+  "attestability_db": null,
+  "needs_calibration": null
+ },
+ {
+  "step": "enroll_poll",
+  "ok": true,
+  "seconds": 0.1,
+  "status": "pending",
+  "enrollment_id": null,
+  "message": "Enrollment jobs are still queued or running. Nothing new was submitted. Call enroll_device again later with the same arguments.",
+  "patches": null,
+  "est_qpu_seconds": null,
+  "attestability_db": null,
+  "needs_calibration": null
+ },
+ {
+  "step": "enroll_poll",
+  "ok": true,
+  "seconds": 15.5,
+  "status": "enrolled",
+  "enrollment_id": "7482d7591fb31fec9a9e0e48bce218d9",
+  "message": "Enrollment jobs finished; the fingerprint was fitted, signed and stored. This enrollment has NOT had its calibrating run. On real hardware, run one challenge on this device right away (create_challenge, submit_challenge) and judge it with verify_result(challenge_id, calibrate=True) before any attestation. Without that step honest answers tend to fail the goodness-of-fit test.",
+  "patches": 31,
+  "est_qpu_seconds": null,
+  "attestability_db": 239.29344469058464,
+  "needs_calibration": true
+ },
+ {
+  "step": "run0:create",
+  "ok": true,
+  "seconds": 5.8,
+  "challenge_id": "166d34ba301dab0e41b53dd5cb65ae7d",
+  "profile": "paired",
+  "circuits": 4,
+  "est_qpu_seconds": 0.55595008,
+  "expected_db": 556.1961573028827,
+  "stale": false,
+  "recalibrated_since_enrollment": false,
+  "calibration_pending": true,
+  "message": "Challenge issued for ibm_kingston. This enrollment has not had its calibrating run: if this challenge is answered by the enrolled device right now, judge it with verify_result(challenge_id, calibrate=True). That run calibrates the enrollment and is not an attestation. Next: submit_challenge(challenge_id) (returns a plan; confirm=True submits and spends QPU time)."
+ },
+ {
+  "step": "run0:plan",
+  "ok": true,
+  "seconds": 0.0,
+  "status": "plan",
+  "message": "Nothing was submitted. Running this challenge on ibm_kingston takes 4 circuits x 512 shots, about 2.6 QPU seconds (estimate). Call submit_challenge again with confirm=True to submit."
+ },
+ {
+  "step": "run0:submit",
+  "ok": true,
+  "seconds": 1.2,
+  "status": "submitted",
+  "job_id": "dc6987inj2vs73dmfro0",
+  "message": "Job dc6987inj2vs73dmfro0 submitted. This tool does not wait for the queue: check job_status, then call verify_result(challenge_id) once it is DONE."
+ },
+ {
+  "step": "run0:verify(calibrate=True)",
+  "ok": true,
+  "seconds": 0.3,
+  "status": "pending",
+  "verdict": null,
+  "min_db": null,
+  "identity_db": {},
+  "gof_pvalue": null,
+  "job_status": "QUEUED",
+  "message": "Job dc6987inj2vs73dmfro0 is QUEUED. Nothing was consumed; call verify_result again when it is DONE."
+ },
+ {
+  "step": "run0:verify(calibrate=True)",
+  "ok": true,
+  "seconds": 7.2,
+  "status": "verified",
+  "verdict": "ACCEPT",
+  "min_db": 377.46436153017623,
+  "identity_db": {
+   "public": 1255.2498057576138,
+   "ideal": 1338.2037458954696,
+   "population": 377.46436153017623
+  },
+  "gof_pvalue": 0.8349722531034751,
+  "job_status": "DONE",
+  "message": "ACCEPT: the responses are at least 30 dB more probable under the enrolled fingerprint than under every listed alternative, and fit the fingerprint (min_db = 377.5). Read `limitations` before relying on this. This was a CALIBRATING run: the enrollment's noise allowance was set from this same answer, so this certificate is a self-check and not an attestation. Later challenges are attestations."
+ },
+ {
+  "step": "run1:create",
+  "ok": true,
+  "seconds": 4.6,
+  "challenge_id": "11f8bd0ea74be278f8653e60bfd94049",
+  "profile": "paired",
+  "circuits": 4,
+  "est_qpu_seconds": 0.556998656,
+  "expected_db": 505.1733847716751,
+  "stale": false,
+  "recalibrated_since_enrollment": false,
+  "calibration_pending": false,
+  "message": "Challenge issued for ibm_kingston. Next: submit_challenge(challenge_id) (returns a plan; confirm=True submits and spends QPU time), then verify_result(challenge_id)."
+ },
+ {
+  "step": "run1:plan",
+  "ok": true,
+  "seconds": 0.0,
+  "status": "plan",
+  "message": "Nothing was submitted. Running this challenge on ibm_kingston takes 4 circuits x 512 shots, about 2.6 QPU seconds (estimate). Call submit_challenge again with confirm=True to submit."
+ },
+ {
+  "step": "run1:submit",
+  "ok": true,
+  "seconds": 0.8,
+  "status": "submitted",
+  "job_id": "dc698gmq4uuc73ab8uk0",
+  "message": "Job dc698gmq4uuc73ab8uk0 submitted. This tool does not wait for the queue: check job_status, then call verify_result(challenge_id) once it is DONE."
+ },
+ {
+  "step": "run1:verify(calibrate=False)",
+  "ok": true,
+  "seconds": 0.1,
+  "status": "pending",
+  "verdict": null,
+  "min_db": null,
+  "identity_db": {},
+  "gof_pvalue": null,
+  "job_status": "QUEUED",
+  "message": "Job dc698gmq4uuc73ab8uk0 is QUEUED. Nothing was consumed; call verify_result again when it is DONE."
+ },
+ {
+  "step": "run1:verify(calibrate=False)",
+  "ok": true,
+  "seconds": 7.1,
+  "status": "verified",
+  "verdict": "ACCEPT",
+  "min_db": 388.71917705913125,
+  "identity_db": {
+   "public": 1362.6002422927015,
+   "ideal": 1375.7611542783395,
+   "population": 388.71917705913125
+  },
+  "gof_pvalue": 0.8451768802456912,
+  "job_status": "DONE",
+  "message": "ACCEPT: the responses are at least 30 dB more probable under the enrolled fingerprint than under every listed alternative, and fit the fingerprint (min_db = 388.7). Read `limitations` before relying on this."
+ },
+ {
+  "step": "run2:create",
+  "ok": true,
+  "seconds": 4.0,
+  "challenge_id": "221ce5eb483706a8b59089bef0b070ab",
+  "profile": "paired",
+  "circuits": 4,
+  "est_qpu_seconds": 0.55660544,
+  "expected_db": 481.9837622781577,
+  "stale": false,
+  "recalibrated_since_enrollment": false,
+  "calibration_pending": false,
+  "message": "Challenge issued for ibm_kingston. Next: submit_challenge(challenge_id) (returns a plan; confirm=True submits and spends QPU time), then verify_result(challenge_id)."
+ },
+ {
+  "step": "run2:plan",
+  "ok": true,
+  "seconds": 0.0,
+  "status": "plan",
+  "message": "Nothing was submitted. Running this challenge on ibm_kingston takes 4 circuits x 512 shots, about 2.6 QPU seconds (estimate). Call submit_challenge again with confirm=True to submit."
+ },
+ {
+  "step": "run2:submit",
+  "ok": true,
+  "seconds": 1.2,
+  "status": "submitted",
+  "job_id": "dc698p5hdvas73bs4fs0",
+  "message": "Job dc698p5hdvas73bs4fs0 submitted. This tool does not wait for the queue: check job_status, then call verify_result(challenge_id) once it is DONE."
+ },
+ {
+  "step": "run2:verify(calibrate=False)",
+  "ok": true,
+  "seconds": 0.4,
+  "status": "pending",
+  "verdict": null,
+  "min_db": null,
+  "identity_db": {},
+  "gof_pvalue": null,
+  "job_status": "QUEUED",
+  "message": "Job dc698p5hdvas73bs4fs0 is QUEUED. Nothing was consumed; call verify_result again when it is DONE."
+ },
+ {
+  "step": "run2:verify(calibrate=False)",
+  "ok": true,
+  "seconds": 6.9,
+  "status": "verified",
+  "verdict": "ACCEPT",
+  "min_db": 386.1810831377303,
+  "identity_db": {
+   "public": 1317.2695611224062,
+   "ideal": 1384.68249988865,
+   "population": 386.1810831377303
+  },
+  "gof_pvalue": 0.7723660393260925,
+  "job_status": "DONE",
+  "message": "ACCEPT: the responses are at least 30 dB more probable under the enrolled fingerprint than under every listed alternative, and fit the fingerprint (min_db = 386.2). Read `limitations` before relying on this."
+ },
+ {
+  "step": "run3:create",
+  "ok": true,
+  "seconds": 4.3,
+  "challenge_id": "5d2852ee465d1eb638ad56078eb8d7cd",
+  "profile": "paired",
+  "circuits": 4,
+  "est_qpu_seconds": 0.554770432,
+  "expected_db": 482.93395926811877,
+  "stale": false,
+  "recalibrated_since_enrollment": false,
+  "calibration_pending": false,
+  "message": "Challenge issued for ibm_kingston. Next: submit_challenge(challenge_id) (returns a plan; confirm=True submits and spends QPU time), then verify_result(challenge_id)."
+ },
+ {
+  "step": "run3:plan",
+  "ok": true,
+  "seconds": 0.0,
+  "status": "plan",
+  "message": "Nothing was submitted. Running this challenge on ibm_kingston takes 4 circuits x 512 shots, about 2.6 QPU seconds (estimate). Call submit_challenge again with confirm=True to submit."
+ },
+ {
+  "step": "run3:submit",
+  "ok": true,
+  "seconds": 0.8,
+  "status": "submitted",
+  "job_id": "dc69926q4uuc73ab8vng",
+  "message": "Job dc69926q4uuc73ab8vng submitted. This tool does not wait for the queue: check job_status, then call verify_result(challenge_id) once it is DONE."
+ },
+ {
+  "step": "run3:verify(calibrate=False)",
+  "ok": true,
+  "seconds": 0.1,
+  "status": "pending",
+  "verdict": null,
+  "min_db": null,
+  "identity_db": {},
+  "gof_pvalue": null,
+  "job_status": "QUEUED",
+  "message": "Job dc69926q4uuc73ab8vng is QUEUED. Nothing was consumed; call verify_result again when it is DONE."
+ },
+ {
+  "step": "run3:verify(calibrate=False)",
+  "ok": true,
+  "seconds": 7.7,
+  "status": "verified",
+  "verdict": "ACCEPT",
+  "min_db": 444.2683350608425,
+  "identity_db": {
+   "public": 1279.249565917453,
+   "ideal": 1358.3425638448205,
+   "population": 444.2683350608425
+  },
+  "gof_pvalue": 0.982889381203922,
+  "job_status": "DONE",
+  "message": "ACCEPT: the responses are at least 30 dB more probable under the enrolled fingerprint than under every listed alternative, and fit the fingerprint (min_db = 444.3). Read `limitations` before relying on this."
+ }
+]

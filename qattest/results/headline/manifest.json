@@ -1,0 +1,112 @@
+{
+ "argv": [
+  "/home/user/ibm_quantum_platform_mcp/src/qattest/experiments/headline.py",
+  "--profile",
+  "standard",
+  "--out",
+  "results/headline",
+  "--git-sha",
+  "88e2a3d",
+  "--workers",
+  "3",
+  "--figures"
+ ],
+ "cells": 27,
+ "cpu_count": 4,
+ "cpu_seconds_trials": 3037.5129794560107,
+ "enrollment_errors": {},
+ "git_sha": "88e2a3d",
+ "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+ "profile": {
+  "a0_max_shots": 256,
+  "a6_budgets": [
+   1000,
+   4000,
+   16000,
+   64000,
+   256000
+  ],
+  "a6_stale_ages": [
+   86400.0,
+   604800.0
+  ],
+  "a6_stale_budget": 64000,
+  "a7_m": [
+   1,
+   4,
+   16,
+   64
+  ],
+  "binding_levels": [
+   "job",
+   "circuit",
+   "correlated"
+  ],
+  "drift_ages": [
+   0.0,
+   21600.0,
+   86400.0,
+   604800.0
+  ],
+  "drift_devices": 2,
+  "drift_sims": 2,
+  "far_design": [
+   3,
+   30,
+   8,
+   6
+  ],
+  "far_shots": 16,
+  "lams": [
+   0.0,
+   0.1,
+   0.3,
+   1.0
+  ],
+  "max_patches": 10,
+  "n_challenges": 2,
+  "n_circuits": 4,
+  "n_devices": 3,
+  "n_resamples": 2,
+  "name": "standard",
+  "other_backend": "fake_fez",
+  "ref_shots": 512,
+  "shots": [
+   64,
+   128,
+   256,
+   512,
+   1024
+  ]
+ },
+ "schema": "qattest.headline.manifest/1",
+ "sections": [
+  "a6_budget",
+  "a6_stale",
+  "a7_m",
+  "binding",
+  "drift",
+  "far_bound",
+  "misspec",
+  "null",
+  "other_backend",
+  "shots"
+ ],
+ "seed": 0,
+ "seed_derivation": "sha256 of 'qattest-harness...|seed|labels' (see adversary/harness.py); no secret",
+ "started_unix": 1796015910.726964,
+ "units": 70,
+ "versions": {
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.5",
+  "pydantic": "2.14.4",
+  "python": "3.13.18",
+  "qattest": "0.1.0",
+  "qiskit": "2.6.2",
+  "qiskit-aer": "0.18.4",
+  "qiskit-ibm-runtime": "0.52.1",
+  "scipy": "1.18.1"
+ },
+ "wall_seconds": 1062.8297905480013,
+ "workers": 3
+}

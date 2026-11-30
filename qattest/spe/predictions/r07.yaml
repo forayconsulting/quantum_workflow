@@ -1,0 +1,76 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r07
+date: 2026-11-29
+author: Claude. The user asked for more rounds on 2026-11-29 and did not review this file.
+subject: src/qattest at the commit that adds the wide enrollment profile and sets the default readout weight to 0
+changes_from_r06: the enrollment profile (wide, 1024 shots) and the devices (all 3 through the feature's own path). The replay cell changes only the default profile's readout weight.
+constants:
+  shots_enroll: 1024
+  shots_attest: 512
+  qpu_seconds_cap_round: 150
+  qpu_seconds_cap_all_rounds: 560
+configs:
+  replay_noreadout: fez_C data under the fez_A fingerprint, default design with weights Ramsey 2, amplify 1, readout 0, 10 patches, stamp changed, 40 trials
+  enroll: wide profile on ibm_fez, ibm_marrakesh, ibm_kingston
+  t0: 2 honest paired runs per device right after the 3 enrollments, and 3 cross runs (fez challenge on kingston, kingston challenge on marrakesh, marrakesh challenge on fez)
+  series: 1 honest paired run per device at about 1, 2 and 3 hours after enrollment
+same_as_last_round:
+  replay_c0_honest_reject_share: 0.5
+  replay_c0_honest_accept_share: 0.075
+  quick_patches_kept_share: 0.5
+  fez_paired_db_per_patch_after_stamp_change: 14
+  attestation_billed_s: 3
+metrics:
+  replay_noreadout_reject_share:
+    predicted: 0.10
+    band: [0.0, 0.25]
+    check: r05_replay.py cell c0_honest_noreadout, share REJECT
+    why: The readout family carried most of the negative evidence. Ramsey alone ranged from minus 24 to plus 47.
+  replay_noreadout_accept_share:
+    predicted: 0.10
+    band: [0.0, 0.30]
+    check: same cell, share ACCEPT
+    why: The default design still cannot measure ZZ after a reset.
+  enroll_billed_s:
+    predicted: 24
+    band: [21, 28]
+    check: job usage per enrollment, each of the 3
+    why: 73 fit circuits plus 6 held-out circuits at 1024 shots. The estimate matched the bill in r05.
+  patches_kept:
+    fez: {predicted: 18, band: [12, 26]}
+    marrakesh: {predicted: 18, band: [10, 28]}
+    kingston: {predicted: 18, band: [10, 28]}
+    check: fit_enrollment, kept of about 36
+    why: The strict screen kept half the patches of the 1024-shot quick job.
+  others_available:
+    predicted: 2
+    band: [2, 2]
+    check: number of other:<id> alternatives in each t0 honest result
+    why: The 3 Heron backends have 156 qubits. Verifier.others_for needs the same layout, which is assumed.
+  t0_honest_accept:
+    fez: {predicted: 2, band: [2, 2]}
+    marrakesh: {predicted: 2, band: [1, 2]}
+    kingston: {predicted: 2, band: [1, 2]}
+    check: ACCEPT count of 2
+    why: Inside one calibration detuning counts as evidence on every device.
+  t0_cross_reject:
+    predicted: 3
+    band: [3, 3]
+    check: REJECT count of 3
+    why: 4 of 4 so far.
+  series_honest_accept:
+    fez: {predicted: 3, band: [2, 3]}
+    kingston: {predicted: 2, band: [1, 3]}
+    marrakesh: {predicted: 1, band: [0, 3]}
+    check: ACCEPT count of the 3 hourly runs
+    why: After a stamp change only ZZ counts. ZZ repeats at 0.998 on ibm_fez, 0.84 on ibm_kingston and 0.02 on ibm_marrakesh.
+  series_honest_reject:
+    predicted: 0
+    band: [0, 0]
+    check: REJECT count over the 9 hourly runs
+    why: The paired profile has not rejected an honest run in 40 replayed and 7 live trials.
+  fez_series_population_db:
+    predicted: 150
+    band: [70, 300]
+    check: median identity_db.population of the ibm_fez hourly runs
+    why: About 14 decibans per patch in r06 and about 18 patches.

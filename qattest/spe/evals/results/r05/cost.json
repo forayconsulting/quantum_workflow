@@ -1,0 +1,59 @@
+{
+ "ibm_fez": {
+  "quick": {
+   "circuits": 69,
+   "shots": 1024,
+   "patches": 12,
+   "groups": 1,
+   "estimate_s": 21.197235199999998,
+   "note": "69 circuits x 1024 shots x (21.70 us circuit + 250.0 us rep_delay) + 2 s overhead; estimate only, not a billing figure"
+  },
+  "standard": {
+   "circuits": 489,
+   "shots": 1024,
+   "patches": 141,
+   "groups": 7,
+   "estimate_s": 138.0499712,
+   "note": "489 circuits x 1024 shots x (21.70 us circuit + 250.0 us rep_delay) + 2 s overhead; estimate only, not a billing figure"
+  },
+  "reference_standard_one_run_s": 11.569788518399998
+ },
+ "ibm_marrakesh": {
+  "quick": {
+   "circuits": 69,
+   "shots": 1024,
+   "patches": 12,
+   "groups": 1,
+   "estimate_s": 21.272130559999997,
+   "note": "69 circuits x 1024 shots x (22.76 us circuit + 250.0 us rep_delay) + 2 s overhead; estimate only, not a billing figure"
+  },
+  "standard": {
+   "circuits": 473,
+   "shots": 1024,
+   "patches": 128,
+   "groups": 7,
+   "estimate_s": 134.11185152,
+   "note": "473 circuits x 1024 shots x (22.76 us circuit + 250.0 us rep_delay) + 2 s overhead; estimate only, not a billing figure"
+  },
+  "reference_standard_one_run_s": 11.6174708736
+ },
+ "ibm_kingston": {
+  "quick": {
+   "circuits": 85,
+   "shots": 1024,
+   "patches": 12,
+   "groups": 1,
+   "estimate_s": 25.69611776,
+   "note": "85 circuits x 1024 shots x (22.24 us circuit + 250.0 us rep_delay) + 2 s overhead; estimate only, not a billing figure"
+  },
+  "standard": {
+   "circuits": 410,
+   "shots": 1024,
+   "patches": 142,
+   "groups": 6,
+   "estimate_s": 116.29892095999999,
+   "note": "410 circuits x 1024 shots x (22.24 us circuit + 250.0 us rep_delay) + 2 s overhead; estimate only, not a billing figure"
+  },
+  "reference_standard_one_run_s": 11.594280960000004
+ }
+}

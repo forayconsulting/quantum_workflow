@@ -1,0 +1,106 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r02
+date: 2026-11-29
+author: Claude, running unattended. The user was not present to approve this file.
+subject: qattest branch ccr-bcc32b63-5jdby2 at 8063461 (WIP checkpoint), same probe circuits as r01
+changes_from_r01: one change, the time since the first job. Each backend gets one more job about 3 hours after its r01 job.
+configs:
+  fez_C: ibm_fez, r01 circuits, about 3 hours after fez_A
+  marrakesh_C: ibm_marrakesh, r01 circuits, about 3 hours after its r01 job
+  kingston_C: ibm_kingston, r01 circuits, about 3 hours after its r01 job
+constants:
+  shots: 512
+  qpu_seconds_cap_round: 60
+  qpu_seconds_cap_all_rounds: 300
+  subset_seed: 3
+same_as_last_round:
+  zz_repeat_r: 0.998
+  zz_median_abs_diff_khz: 0.6
+  delta_spearman_across_recalibration: 0.67
+  eps_spearman_across_recalibration: 0.70
+  zz_only_share_le_0_vs_other_patch: 0.32
+  zz_only_ten_patch_db_vs_other_patch: 74
+  zz_only_full_set_db_vs_other_device: 159
+  zz_only_full_set_share_le_0_vs_other_device: 0.15
+  full_model_share_le_0_vs_public: 0.20
+  billed_over_estimate: 1.18
+metrics:
+  jobs_done:
+    predicted: 3
+    band: [3, 3]
+    check: r02_metrics.py jobs
+    why: Same circuits and options as r01, where 5 of 5 finished.
+  backends_recalibrated:
+    meaning: backends whose calibration stamp differs from the r01 plan stamp
+    predicted: 3
+    band: [2, 3]
+    check: r02_metrics.py stamps
+    why: ibm_fez changed stamp 3 times in one night in r01, roughly every 1 to 3 hours.
+  zz_repeat_r:
+    meaning: Pearson r of ZZ, first job against the 3 hour job, pooled over 3 backends
+    predicted: 0.99
+    band: [0.97, 1.0]
+    check: r02_metrics.py repeat
+    why: Same as last round. ZZ did not move across one recalibration.
+  zz_median_abs_diff_khz:
+    predicted: 0.6
+    band: [0.4, 1.0]
+    check: r02_metrics.py repeat
+    why: Same as last round. The difference looked like fit noise, which does not grow with time.
+  delta_spearman:
+    meaning: Spearman correlation of detuning, first job against the 3 hour job, pooled
+    predicted: 0.5
+    band: [0.25, 0.75]
+    check: r02_metrics.py repeat
+    why: Last round was 0.67 across one recalibration. Two or more recalibrations should lower it.
+  eps_spearman:
+    predicted: 0.6
+    band: [0.35, 0.85]
+    check: r02_metrics.py repeat
+    why: Last round was 0.70 across one recalibration. Slightly lower for more recalibrations.
+  unstable_screen_count:
+    meaning: ibm_fez patches dropped by the screen (r01 back-to-back detuning differs by more than 5 kHz, or stage 2 reduced chi-square above 5 in either job)
+    predicted: 4
+    band: [3, 6]
+    check: r02_metrics.py screen
+    why: F1 listed 4 qubits by eye. The fixed rule may add one or two.
+  full_model_share_le_0_vs_public:
+    meaning: share of ibm_fez patches where fez_C data prefers the public values over the full fez_A fingerprint
+    predicted: 0.25
+    band: [0.10, 0.40]
+    check: r02_metrics.py identity_full
+    why: Last round was 0.20 after one recalibration. Detuning is now further from the enrolled values.
+  zz_only_share_le_0_vs_other_patch:
+    meaning: share of ibm_fez patches at or below 0 decibans, 2 neighbour-excited Ramsey circuits each, enrolled ZZ against another patch's ZZ
+    predicted: 0.30
+    band: [0.15, 0.45]
+    check: r02_metrics.py zz_only
+    why: Same as last round. ZZ did not drift, so the default-size evidence should be unchanged.
+  zz_only_share_le_0_vs_other_patch_screened:
+    meaning: the same share after the unstable screen
+    predicted: 0.28
+    band: [0.10, 0.45]
+    check: r02_metrics.py zz_only
+    why: The screen removes about 4 of 28 patches with neighbours. Unstable detuning is absorbed by the re-fitted nuisance values, so the screen should help only a little.
+  zz_only_ten_patch_db_vs_other_patch:
+    meaning: 10 times the mean per-patch ZZ-only evidence against another patch, 2 circuits per patch
+    predicted: 70
+    band: [20, 200]
+    check: r02_metrics.py zz_only
+    why: Same as last round.
+  zz_only_full_set_db_vs_other_device:
+    meaning: median per-patch ZZ-only evidence on marrakesh_C data, marrakesh's own r01 ZZ against ibm_fez ZZ placed on the same patch shape, all neighbour-excited Ramsey circuits
+    predicted: 150
+    band: [50, 400]
+    check: r02_metrics.py cross_device
+    why: Last round gave 159 the other way round. ibm_marrakesh ZZ is more tightly clustered, which may lower it.
+  zz_only_full_set_share_le_0_vs_other_device:
+    predicted: 0.15
+    band: [0.03, 0.30]
+    check: r02_metrics.py cross_device
+    why: Same as last round.
+  billed_over_estimate:
+    predicted: 1.18
+    band: [1.10, 1.30]
+    check: r02_metrics.py jobs
+    why: Same as last round.

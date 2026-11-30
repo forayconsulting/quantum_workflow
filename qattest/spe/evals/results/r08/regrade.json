@@ -1,0 +1,596 @@
+[
+ {
+  "label": "cross3_marrakesh",
+  "file": "spe/evals/results/r05/live/attest_cross3_marrakesh.json",
+  "kind": "cross",
+  "backend": "ibm_fez",
+  "run_on": "ibm_marrakesh",
+  "profile": "paired",
+  "patches": 6,
+  "age_min": 2.2,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -5316.7350729077325,
+   "population_db": -5316.7350729077325,
+   "gof": 0.0
+  },
+  "mixture": {
+   "verdict": "INCONCLUSIVE",
+   "min_db": 13.28310279349589,
+   "population_db": 13.28310279349589,
+   "gof": 1.1500594282177871e-21,
+   "recalibration_inferred": true,
+   "groups": 6,
+   "groups_reset": 6,
+   "seconds": 16.2
+  }
+ },
+ {
+  "label": "cross4_kingston",
+  "file": "spe/evals/results/r05/live/attest_cross4_kingston.json",
+  "kind": "cross",
+  "backend": "ibm_fez",
+  "run_on": "ibm_kingston",
+  "profile": "paired",
+  "patches": 6,
+  "age_min": 4.1,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -9818.484171847229,
+   "population_db": -9818.484171847229,
+   "gof": 0.0
+  },
+  "mixture": {
+   "verdict": "REJECT",
+   "min_db": -281.49627783980674,
+   "population_db": -281.49627783980674,
+   "gof": 5.205082896696199e-26,
+   "recalibration_inferred": true,
+   "groups": 6,
+   "groups_reset": 6,
+   "seconds": 12.3
+  }
+ },
+ {
+  "label": "honest0_fez",
+  "file": "spe/evals/results/r05/live/attest_honest0_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 6,
+  "age_min": 1.6,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "ACCEPT",
+   "min_db": 116.27278024147046,
+   "population_db": 116.27278024147046,
+   "gof": 0.09696964198134468
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 111.17848997413215,
+   "population_db": 111.17848997413215,
+   "gof": 0.09696964198134468,
+   "recalibration_inferred": false,
+   "groups": 6,
+   "groups_reset": 0,
+   "seconds": 9.3
+  }
+ },
+ {
+  "label": "honest1_fez",
+  "file": "spe/evals/results/r05/live/attest_honest1_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 6,
+  "age_min": 1.8,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "ACCEPT",
+   "min_db": 134.08239056768375,
+   "population_db": 134.08239056768375,
+   "gof": 0.20597861718975713
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 141.36694056030757,
+   "population_db": 141.36694056030757,
+   "gof": 0.9428143854604103,
+   "recalibration_inferred": false,
+   "groups": 6,
+   "groups_reset": 1,
+   "seconds": 6.1
+  }
+ },
+ {
+  "label": "honest2_fez",
+  "file": "spe/evals/results/r05/live/attest_honest2_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 6,
+  "age_min": 1.9,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "ACCEPT",
+   "min_db": 158.797106906542,
+   "population_db": 158.797106906542,
+   "gof": 0.8885549014236457
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 153.16712699637068,
+   "population_db": 153.16712699637068,
+   "gof": 0.8885549014236457,
+   "recalibration_inferred": false,
+   "groups": 6,
+   "groups_reset": 0,
+   "seconds": 6.0
+  }
+ },
+ {
+  "label": "A6d_honest0_fez",
+  "file": "spe/evals/results/r06/attest_A6d_honest0_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "default",
+  "patches": 6,
+  "age_min": 21.6,
+  "stamp_changed": true,
+  "legacy": {
+   "verdict": "ACCEPT",
+   "min_db": 156.66509730496847,
+   "population_db": 156.66509730496847,
+   "gof": 0.601808125577155
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 207.6621297875136,
+   "population_db": 207.6621297875136,
+   "gof": 0.6092555978720013,
+   "recalibration_inferred": false,
+   "groups": 6,
+   "groups_reset": 0,
+   "seconds": 14.0
+  }
+ },
+ {
+  "label": "A6d_honest1_fez",
+  "file": "spe/evals/results/r06/attest_A6d_honest1_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "default",
+  "patches": 6,
+  "age_min": 21.7,
+  "stamp_changed": true,
+  "legacy": {
+   "verdict": "ACCEPT",
+   "min_db": 68.2989955160694,
+   "population_db": 68.2989955160694,
+   "gof": 0.266152332602979
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 106.8174231657852,
+   "population_db": 106.8174231657852,
+   "gof": 0.23749797914131543,
+   "recalibration_inferred": false,
+   "groups": 6,
+   "groups_reset": 0,
+   "seconds": 27.4
+  }
+ },
+ {
+  "label": "A6p_cross2_kingston",
+  "file": "spe/evals/results/r06/attest_A6p_cross2_kingston.json",
+  "kind": "cross",
+  "backend": "ibm_fez",
+  "run_on": "ibm_kingston",
+  "profile": "paired",
+  "patches": 6,
+  "age_min": 21.0,
+  "stamp_changed": true,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -628.8102755127874,
+   "population_db": -628.8102755127874,
+   "gof": 4.1207438230640635e-69
+  },
+  "mixture": {
+   "verdict": "REJECT",
+   "min_db": -629.2678499358448,
+   "population_db": -629.2678499358448,
+   "gof": 4.1207438230640635e-69,
+   "recalibration_inferred": true,
+   "groups": 6,
+   "groups_reset": 6,
+   "seconds": 15.7
+  }
+ },
+ {
+  "label": "A6p_honest0_fez",
+  "file": "spe/evals/results/r06/attest_A6p_honest0_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 6,
+  "age_min": 20.6,
+  "stamp_changed": true,
+  "legacy": {
+   "verdict": "ACCEPT",
+   "min_db": 93.94394469706809,
+   "population_db": 93.94394469706809,
+   "gof": 0.7416688453058548
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 132.18037565647663,
+   "population_db": 132.18037565647663,
+   "gof": 0.5634386523707114,
+   "recalibration_inferred": false,
+   "groups": 6,
+   "groups_reset": 0,
+   "seconds": 16.5
+  }
+ },
+ {
+  "label": "A6p_honest1_fez",
+  "file": "spe/evals/results/r06/attest_A6p_honest1_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 6,
+  "age_min": 20.8,
+  "stamp_changed": true,
+  "legacy": {
+   "verdict": "ACCEPT",
+   "min_db": 77.80024499543981,
+   "population_db": 77.80024499543981,
+   "gof": 0.11741048545452748
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 113.74845343642748,
+   "population_db": 113.74845343642748,
+   "gof": 0.1345248591952494,
+   "recalibration_inferred": false,
+   "groups": 6,
+   "groups_reset": 1,
+   "seconds": 17.1
+  }
+ },
+ {
+  "label": "B11p_cross2_marrakesh",
+  "file": "spe/evals/results/r06/attest_B11p_cross2_marrakesh.json",
+  "kind": "cross",
+  "backend": "ibm_fez",
+  "run_on": "ibm_marrakesh",
+  "profile": "paired",
+  "patches": 11,
+  "age_min": 23.0,
+  "stamp_changed": true,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -756.2973815037707,
+   "population_db": -756.2973815037707,
+   "gof": 1.7000160775894284e-114
+  },
+  "mixture": {
+   "verdict": "REJECT",
+   "min_db": -756.7542811902919,
+   "population_db": -756.7542811902919,
+   "gof": 1.7000160775894284e-114,
+   "recalibration_inferred": true,
+   "groups": 11,
+   "groups_reset": 11,
+   "seconds": 22.5
+  }
+ },
+ {
+  "label": "B11p_honest0_fez",
+  "file": "spe/evals/results/r06/attest_B11p_honest0_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 11,
+  "age_min": 22.5,
+  "stamp_changed": true,
+  "legacy": {
+   "verdict": "INCONCLUSIVE",
+   "min_db": 27.58698666383556,
+   "population_db": 27.58698666383556,
+   "gof": 0.014362735924458792
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 85.40822888430283,
+   "population_db": 85.40822888430283,
+   "gof": 0.005567020822719523,
+   "recalibration_inferred": false,
+   "groups": 11,
+   "groups_reset": 1,
+   "seconds": 14.6
+  }
+ },
+ {
+  "label": "B11p_honest1_fez",
+  "file": "spe/evals/results/r06/attest_B11p_honest1_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 11,
+  "age_min": 22.8,
+  "stamp_changed": true,
+  "legacy": {
+   "verdict": "INCONCLUSIVE",
+   "min_db": 3.425789186492616,
+   "population_db": 3.425789186492616,
+   "gof": 1.7469302272821338e-05
+  },
+  "mixture": {
+   "verdict": "INCONCLUSIVE",
+   "min_db": 76.343030048011,
+   "population_db": 76.343030048011,
+   "gof": 1.060036768102648e-05,
+   "recalibration_inferred": false,
+   "groups": 11,
+   "groups_reset": 1,
+   "seconds": 22.3
+  }
+ },
+ {
+  "label": "t0_cross2_kingston",
+  "file": "spe/evals/results/r07/fez/attest_t0_cross2_kingston.json",
+  "kind": "cross",
+  "backend": "ibm_fez",
+  "run_on": "ibm_kingston",
+  "profile": "paired",
+  "patches": 24,
+  "age_min": 4.8,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -27086.66420872821,
+   "population_db": -26856.858814560448,
+   "gof": 0.0
+  },
+  "mixture": {
+   "verdict": "REJECT",
+   "min_db": -1452.2071301445346,
+   "population_db": -1222.4017359767763,
+   "gof": 7.447663593435397e-130,
+   "recalibration_inferred": true,
+   "groups": 24,
+   "groups_reset": 24,
+   "seconds": 34.2
+  }
+ },
+ {
+  "label": "t0_honest0_fez",
+  "file": "spe/evals/results/r07/fez/attest_t0_honest0_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 24,
+  "age_min": 3.2,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -1051.2162313178983,
+   "population_db": -1051.2162313178983,
+   "gof": 1.5269656263218e-101
+  },
+  "mixture": {
+   "verdict": "INCONCLUSIVE",
+   "min_db": 355.44157000380915,
+   "population_db": 355.44157000380915,
+   "gof": 1.2797137942503896e-06,
+   "recalibration_inferred": false,
+   "groups": 24,
+   "groups_reset": 4,
+   "seconds": 48.3
+  }
+ },
+ {
+  "label": "t0_honest1_fez",
+  "file": "spe/evals/results/r07/fez/attest_t0_honest1_fez.json",
+  "kind": "honest",
+  "backend": "ibm_fez",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 24,
+  "age_min": 4.0,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -1646.2600934035947,
+   "population_db": -1646.2600934035947,
+   "gof": 1.0403437134653143e-127
+  },
+  "mixture": {
+   "verdict": "INCONCLUSIVE",
+   "min_db": 291.9760958122425,
+   "population_db": 291.9760958122425,
+   "gof": 5.834880544704358e-07,
+   "recalibration_inferred": false,
+   "groups": 24,
+   "groups_reset": 1,
+   "seconds": 32.3
+  }
+ },
+ {
+  "label": "t0_cross2_marrakesh",
+  "file": "spe/evals/results/r07/kingston/attest_t0_cross2_marrakesh.json",
+  "kind": "cross",
+  "backend": "ibm_kingston",
+  "run_on": "ibm_marrakesh",
+  "profile": "paired",
+  "patches": 29,
+  "age_min": 4.4,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -20688.43597387244,
+   "population_db": -20688.43597387244,
+   "gof": 0.0
+  },
+  "mixture": {
+   "verdict": "REJECT",
+   "min_db": -1626.6442508155988,
+   "population_db": -1626.6442508155988,
+   "gof": 4.980155890193923e-167,
+   "recalibration_inferred": true,
+   "groups": 29,
+   "groups_reset": 29,
+   "seconds": 66.9
+  }
+ },
+ {
+  "label": "t0_honest0_kingston",
+  "file": "spe/evals/results/r07/kingston/attest_t0_honest0_kingston.json",
+  "kind": "honest",
+  "backend": "ibm_kingston",
+  "run_on": "ibm_kingston",
+  "profile": "paired",
+  "patches": 29,
+  "age_min": 3.6,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "ACCEPT",
+   "min_db": 388.454903872507,
+   "population_db": 388.454903872507,
+   "gof": 0.07105206294322343
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 390.0179873499744,
+   "population_db": 390.0179873499744,
+   "gof": 0.19991466241132613,
+   "recalibration_inferred": false,
+   "groups": 29,
+   "groups_reset": 1,
+   "seconds": 19.4
+  }
+ },
+ {
+  "label": "t0_honest1_kingston",
+  "file": "spe/evals/results/r07/kingston/attest_t0_honest1_kingston.json",
+  "kind": "honest",
+  "backend": "ibm_kingston",
+  "run_on": "ibm_kingston",
+  "profile": "paired",
+  "patches": 29,
+  "age_min": 4.0,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "INCONCLUSIVE",
+   "min_db": 140.095910509408,
+   "population_db": 140.095910509408,
+   "gof": 1.7581046876816513e-09
+  },
+  "mixture": {
+   "verdict": "ACCEPT",
+   "min_db": 341.29530839506504,
+   "population_db": 341.29530839506504,
+   "gof": 0.01635608772823524,
+   "recalibration_inferred": false,
+   "groups": 29,
+   "groups_reset": 2,
+   "seconds": 19.1
+  }
+ },
+ {
+  "label": "t0_cross2_fez",
+  "file": "spe/evals/results/r07/marrakesh/attest_t0_cross2_fez.json",
+  "kind": "cross",
+  "backend": "ibm_marrakesh",
+  "run_on": "ibm_fez",
+  "profile": "paired",
+  "patches": 23,
+  "age_min": 7.7,
+  "stamp_changed": true,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -2659.192312162571,
+   "population_db": -1813.125787438433,
+   "gof": 6.9577411410068784e-270
+  },
+  "mixture": {
+   "verdict": "REJECT",
+   "min_db": -2659.6498870681776,
+   "population_db": -1813.5833623440394,
+   "gof": 6.9577411410068784e-270,
+   "recalibration_inferred": true,
+   "groups": 23,
+   "groups_reset": 23,
+   "seconds": 60.5
+  }
+ },
+ {
+  "label": "t0_honest0_marrakesh",
+  "file": "spe/evals/results/r07/marrakesh/attest_t0_honest0_marrakesh.json",
+  "kind": "honest",
+  "backend": "ibm_marrakesh",
+  "run_on": "ibm_marrakesh",
+  "profile": "paired",
+  "patches": 23,
+  "age_min": 6.7,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -6192.606542409283,
+   "population_db": -6192.606542409283,
+   "gof": 0.0
+  },
+  "mixture": {
+   "verdict": "REJECT",
+   "min_db": -176.9817636900418,
+   "population_db": -176.9817636900418,
+   "gof": 3.543856151660379e-18,
+   "recalibration_inferred": true,
+   "groups": 23,
+   "groups_reset": 23,
+   "seconds": 21.9
+  }
+ },
+ {
+  "label": "t0_honest1_marrakesh",
+  "file": "spe/evals/results/r07/marrakesh/attest_t0_honest1_marrakesh.json",
+  "kind": "honest",
+  "backend": "ibm_marrakesh",
+  "run_on": "ibm_marrakesh",
+  "profile": "paired",
+  "patches": 23,
+  "age_min": 7.1,
+  "stamp_changed": false,
+  "legacy": {
+   "verdict": "REJECT",
+   "min_db": -4807.605838695568,
+   "population_db": -4807.605838695568,
+   "gof": 0.0
+  },
+  "mixture": {
+   "verdict": "REJECT",
+   "min_db": -65.61174830206072,
+   "population_db": -65.61174830206072,
+   "gof": 5.677514135017796e-09,
+   "recalibration_inferred": true,
+   "groups": 23,
+   "groups_reset": 23,
+   "seconds": 21.5
+  }
+ }
+]

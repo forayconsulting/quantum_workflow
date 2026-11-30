@@ -1,0 +1,37 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r11
+date: 2026-11-29
+author: Claude. The user asked for more rounds on 2026-11-29 and did not review this file.
+subject: src/qattest working tree: the self-attestation discrepancy leaves out targets whose detuning moved
+changes_from_r10: one change, which targets enter the discrepancy calibration. Free regrade of the same r07 jobs.
+same_as_last_round:
+  ramsey_discrepancy: {fez: 0.020, kingston: 0.0168, marrakesh: 0.1173}
+  t0_honest_accept: 6 of 6
+  cross: {fez_fingerprint: -356, kingston_fingerprint: -178, marrakesh_fingerprint: -41}
+metrics:
+  ramsey_discrepancy:
+    fez: {predicted: 0.018, band: [0.010, 0.025]}
+    kingston: {predicted: 0.015, band: [0.010, 0.020]}
+    marrakesh: {predicted: 0.03, band: [0.0145, 0.06]}
+    check: selfcal.py
+    why: ibm_fez and ibm_kingston had 1 to 4 moved patches, so little changes. ibm_marrakesh had most patches moved, and the few that stayed set a much smaller value.
+  t0_honest1_accept:
+    predicted: 2
+    band: [2, 3]
+    check: regrade.py, second t0 honest run of each device
+    why: ibm_marrakesh was rejected at minus 39 with 0.0145 and accepted at plus 103 with 0.117. A value near 0.03 is in between.
+  t0_honest1_reject:
+    predicted: 0
+    band: [0, 0]
+    check: regrade.py
+    why: Same reasoning.
+  marrakesh_cross_db:
+    predicted: -150
+    band: [-400, -60]
+    check: regrade.py, min_db of the ibm_fez answer to the ibm_marrakesh challenge
+    why: It was minus 374 at 0.0145 and minus 41 at 0.117.
+  cross_reject:
+    predicted: 3
+    band: [3, 3]
+    check: regrade.py
+    why: Same as last round with a stronger ibm_marrakesh margin.

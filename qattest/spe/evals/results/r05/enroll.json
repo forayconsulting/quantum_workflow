@@ -1,0 +1,130 @@
+{
+ "same_job": {
+  "holdout": "same_job",
+  "fit_seconds": 12.4,
+  "patches_measured": 36,
+  "patches_kept": 31,
+  "dropped": {
+   "0": "bad residuals: chi2 = 718.0 for 34 degrees of freedom",
+   "12": "measured readout error of qubit 11 is 0.24",
+   "20": "bad residuals: chi2 = 327.9 for 34 degrees of freedom",
+   "32": "bad residuals: chi2 = 2503.4 for 55 degrees of freedom",
+   "138": "bad residuals: chi2 = 336.8 for 34 degrees of freedom"
+  },
+  "unstable_targets_kept": [
+   96
+  ],
+  "discrepancy": {
+   "amplify": 0.002,
+   "ramsey": 0.008137290306652495,
+   "readout": 0.001
+  },
+  "diagnostics": {
+   "holdout": {
+    "amplify": {
+     "holdout_statistics": 2,
+     "chi2_per_statistic": 2.689884523881526,
+     "discrepancy_unfloored": 0.03335769321296671,
+     "used_default": true
+    },
+    "ramsey": {
+     "holdout_statistics": 156,
+     "chi2_per_statistic": 1.2619564338097429,
+     "discrepancy_unfloored": 0.008137290306652495,
+     "used_default": false
+    },
+    "readout": {
+     "holdout_statistics": 33,
+     "chi2_per_statistic": 0.9785975090685456,
+     "discrepancy_unfloored": 0.0,
+     "used_default": false
+    }
+   },
+   "population_presets_used": []
+  },
+  "population_khz": {
+   "zz": [
+    -7.038518982034284,
+    4.447504992848073
+   ],
+   "delta": [
+    -1.3576044773314981,
+    35.19426628062376
+   ]
+  },
+  "population_other": {
+   "eps": [
+    0.004265422213358912,
+    9.29902269219218e-06
+   ],
+   "roc": [
+    0.00015765105287475226,
+    3.431515269106326e-07
+   ]
+  }
+ },
+ "second_job": {
+  "holdout": "second_job",
+  "fit_seconds": 13.9,
+  "patches_measured": 36,
+  "patches_kept": 31,
+  "dropped": {
+   "0": "bad residuals: chi2 = 1049.9 for 41 degrees of freedom",
+   "12": "measured readout error of qubit 11 is 0.24",
+   "20": "bad residuals: chi2 = 345.0 for 41 degrees of freedom",
+   "32": "bad residuals: chi2 = 2633.2 for 61 degrees of freedom",
+   "138": "bad residuals: chi2 = 511.9 for 41 degrees of freedom"
+  },
+  "unstable_targets_kept": [
+   96
+  ],
+  "discrepancy": {
+   "amplify": 0.01108911291986889,
+   "ramsey": 0.041379767822467405,
+   "readout": 0.0014697648935012336
+  },
+  "diagnostics": {
+   "holdout": {
+    "amplify": {
+     "holdout_statistics": 155,
+     "chi2_per_statistic": 1.2102789106325271,
+     "discrepancy_unfloored": 0.01108911291986889,
+     "used_default": false
+    },
+    "ramsey": {
+     "holdout_statistics": 1280,
+     "chi2_per_statistic": 5.956530232405202,
+     "discrepancy_unfloored": 0.041379767822467405,
+     "used_default": false
+    },
+    "readout": {
+     "holdout_statistics": 508,
+     "chi2_per_statistic": 1.1110676648446596,
+     "discrepancy_unfloored": 0.0014697648935012336,
+     "used_default": false
+    }
+   },
+   "population_presets_used": []
+  },
+  "population_khz": {
+   "zz": [
+    -7.032272652328119,
+    4.439956458666701
+   ],
+   "delta": [
+    -1.3652873170630209,
+    35.22699383761732
+   ]
+  },
+  "population_other": {
+   "eps": [
+    0.004249756083269894,
+    8.423038867409976e-06
+   ],
+   "roc": [
+    0.00015444150470084682,
+    3.2251728674380764e-07
+   ]
+  }
+ }
+}

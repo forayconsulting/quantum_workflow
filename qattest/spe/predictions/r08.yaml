@@ -1,0 +1,61 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r08
+date: 2026-11-29
+author: Claude. The user asked for more rounds on 2026-11-29 and did not review this file.
+subject: src/qattest at the merge of build head a15fdd7, with the reset mixture in protocol.assess
+changes_from_r07: the evidence. The enrolled hypothesis is a mixture over "recalibrated or not" and "this patch jumped or not". Data are the 22 stored live attestations of r05, r06 and r07 t0, regraded for free.
+note: The per-patch breakdown of the 6 r07 t0 honest runs was seen before this file was written. It motivated the change. The verdicts and totals under the mixture were not computed before this file was saved.
+constants:
+  qpu_seconds: 0
+configs:
+  legacy: one enrolled hypothesis, reset or kept as the calibration stamp said at job time
+  mixture: protocol.assess in the working tree
+same_as_last_round:
+  legacy_honest_reject: 4 of 15 honest paired or default runs (2 ibm_fez, 2 ibm_marrakesh at r07 t0)
+  legacy_cross_reject: 7 of 7
+metrics:
+  honest_reject:
+    predicted: 0
+    band: [0, 0]
+    check: regrade.py, mixture, REJECT count over the 15 honest runs
+    why: A jumped patch or a missed recalibration now falls back to ZZ-only evidence for that patch.
+  fez_t0_accept:
+    predicted: 2
+    band: [1, 2]
+    check: mixture verdicts of the 2 r07 t0 ibm_fez honest runs
+    why: 23 patches gave plus 350 to plus 400 together, and patch 19 becomes about 0.
+  kingston_t0_accept:
+    predicted: 2
+    band: [1, 2]
+    check: mixture verdicts of the 2 r07 t0 ibm_kingston honest runs
+    why: One run was INCONCLUSIVE because patch 80 cost 156 decibans and failed the fit gate.
+  marrakesh_t0_accept:
+    predicted: 0
+    band: [0, 2]
+    check: mixture verdicts of the 2 r07 t0 ibm_marrakesh honest runs
+    why: The whole device looks recalibrated, so only ZZ counts, and ibm_marrakesh ZZ barely separates pairs (F12).
+  marrakesh_recalibration_inferred:
+    predicted: 2
+    band: [2, 2]
+    check: mixture, recalibration_inferred on the 2 ibm_marrakesh t0 honest runs
+    why: Most patches were strongly negative under the kept detuning.
+  r05_r06_paired_strict_accept:
+    predicted: 5
+    band: [5, 5]
+    check: mixture verdicts of the 3 r05 honest runs and the 2 r06 A6 paired honest runs
+    why: These were ACCEPT under legacy. The mixture costs at most 3 decibans plus half a deciban per patch.
+  cross_reject:
+    predicted: 7
+    band: [6, 7]
+    check: mixture, REJECT count over the 7 cross runs
+    why: The mixture forgives a detuning mismatch but not a ZZ mismatch, and the paired profile measures ZZ on every patch.
+  cross_accept:
+    predicted: 0
+    band: [0, 0]
+    check: mixture, ACCEPT count over the 7 cross runs
+    why: Same reasoning.
+  mixture_seconds:
+    predicted: 60
+    band: [15, 180]
+    check: median assess time over runs with at least 20 patches
+    why: Every group is evaluated twice and then all groups once more.

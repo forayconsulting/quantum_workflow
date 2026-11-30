@@ -1,0 +1,47 @@
+# Saved before the eval ran. Do not edit after the run.
+round: r10
+date: 2026-11-29
+author: Claude. The user asked for more rounds on 2026-11-29 and did not review this file.
+subject: src/qattest working tree: discrepancy recalibrated from one honest attestation job run right after enrollment (median-based), on top of the r09 mixture
+changes_from_r09: one change, the discrepancy in the 3 r07 fingerprints. It is calibrated on each device's first t0 honest run. The second t0 honest run, the 3 cross runs and the hourly series are the test. Free regrade.
+same_as_last_round:
+  t0_honest1: {fez: INCONCLUSIVE at plus 293 with fit p 6e-7, kingston: ACCEPT, marrakesh: REJECT at minus 39}
+  cross_reject_r07: 3 of 3
+  ramsey_discrepancy: {fez: 0.0028, kingston: 0.0082, marrakesh: 0.0145}
+metrics:
+  ramsey_discrepancy_after:
+    fez: {predicted: 0.02, band: [0.008, 0.05]}
+    kingston: {predicted: 0.015, band: [0.008, 0.04]}
+    marrakesh: {predicted: 0.03, band: [0.0145, 0.08]}
+    check: selfcal.py
+    why: A second job gave 0.041 on ibm_fez in r05 with a mean. The median is lower.
+  t0_honest1_accept:
+    predicted: 2
+    band: [2, 3]
+    check: regrade.py, ACCEPT count over the 3 devices' second t0 honest run
+    why: ibm_fez had the evidence and failed only the fit test. ibm_kingston already passed. ibm_marrakesh is uncertain.
+  t0_honest1_reject:
+    predicted: 0
+    band: [0, 0]
+    check: regrade.py
+    why: A larger discrepancy shrinks every likelihood ratio, including the minus 39 on ibm_marrakesh.
+  cross_reject:
+    predicted: 3
+    band: [2, 3]
+    check: regrade.py, the 3 r07 cross runs
+    why: They sat at minus 253 to minus 390. A larger discrepancy shrinks that too.
+  cross_accept:
+    predicted: 0
+    band: [0, 0]
+    check: regrade.py
+    why: Most groups of an impostor are junk, which fails the fit test.
+  series_honest_accept:
+    predicted: 6
+    band: [4, 9]
+    check: regrade.py over the 9 hourly runs, once they exist
+    why: ibm_fez and ibm_kingston should pass each hour. ibm_marrakesh is uncertain.
+  series_honest_reject:
+    predicted: 0
+    band: [0, 1]
+    check: regrade.py over the 9 hourly runs
+    why: The mixture and the junk component bound the cost of bad patches.
