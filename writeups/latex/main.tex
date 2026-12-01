@@ -1,7 +1,6 @@
 \documentclass[10pt,letterpaper]{extarticle}
-% Text column on the right, a wide left margin for section numbers and captions.
-\usepackage[letterpaper,top=2.7cm,bottom=3.0cm,left=6.5cm,right=2.9cm,
-  marginparwidth=3.9cm,marginparsep=0.6cm,footskip=1.3cm]{geometry}
+% One centered text column. Wide figures extend equally into both margins.
+\usepackage[letterpaper,top=2.7cm,bottom=3.0cm,left=3.9cm,right=3.9cm,footskip=1.3cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \DeclareUnicodeCharacter{00A0}{~}
@@ -17,17 +16,16 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \input{figures}
-\newlength{\marginfull}\setlength{\marginfull}{\marginparwidth+\marginparsep}
-\newlength{\fullwidth}\setlength{\fullwidth}{\textwidth+\marginfull}
+\newlength{\bleed}\setlength{\bleed}{1.3cm}
 \hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
-  pdftitle={Was it really that quantum computer?},pdfauthor={Foray Consulting}}
+  pdftitle={Can an AI agent run a quantum computer for you?},pdfauthor={Foray Consulting}}
 \urlstyle{same}
 \linespread{1.12}
 \setlength{\parindent}{0pt}\setlength{\parskip}{0.6em}
 \newcommand{\kicker}[1]{{\sffamily\footnotesize\color{ink2}\textls[90]{\MakeUppercase{#1}}}}
 % Section number hangs in the margin; headings are black serif.
 \titleformat{\section}{\rmfamily\bfseries\Large\color{ink}}
-  {\llap{\sffamily\mdseries\Large\color{accent}\thesection\hspace{\marginparsep}}}{0pt}{}
+  {\sffamily\mdseries\Large\color{accent}\thesection}{0.6em}{}
 \titleformat{name=\section,numberless}{\rmfamily\bfseries\Large\color{ink}}{}{0pt}{}
 \titleformat{\subsection}{\rmfamily\itshape\large\color{ink}}{}{0em}{}
 \titlespacing*{\section}{0pt}{2.0em}{0.4em}
@@ -36,7 +34,7 @@
   singlelinecheck=false,skip=6pt,textfont={color=ink2}}
 \pagestyle{fancy}\fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\hspace*{-\marginfull}\kicker{Was it really that quantum computer?}}
+\fancyfoot[L]{\kicker{Can an AI agent run a quantum computer for you?}}
 \fancyfoot[R]{\sffamily\footnotesize\color{ink2}\thepage}
 \setlist{itemsep=0.25em,topsep=0.2em,leftmargin=1.2em}
 \providecommand{\tightlist}{\setlength{\itemsep}{0.25em}\setlength{\parskip}{0pt}}
@@ -51,32 +49,24 @@
 \setlength{\heavyrulewidth}{0.6pt}\setlength{\lightrulewidth}{0.3pt}
 \setcounter{secnumdepth}{1}
 \emergencystretch=2em
-% Figures. \widefig spans margin and text with the caption below.
-% \sidefig sits in the text column with its caption in the margin.
-\newcommand{\widefig}[2]{\begin{figure}[!htb]\begin{adjustwidth}{-\marginfull}{0pt}
-  \centering #1\par\vspace{2pt}\caption{#2}\end{adjustwidth}\end{figure}}
-\newcommand{\sidefig}[2]{\begin{figure}[!htb]\noindent
-  \llap{\parbox[b]{\marginparwidth}{\caption{#2}}\hspace{\marginparsep}}%
-  \parbox[b]{\textwidth}{\centering #1}\end{figure}}
-\newcommand{\marginlabel}[1]{\leavevmode\llap{\parbox[t]{\marginparwidth}{\raggedleft\kicker{#1}}\hspace{\marginparsep}}}
+% \widefig extends into both margins. \colfig stays within the text column.
+\newcommand{\widefig}[2]{\begin{figure}[!htb]\begin{adjustwidth}{-\bleed}{-\bleed}
+  \centering #1\end{adjustwidth}\vspace{2pt}\caption{#2}\end{figure}}
+\newcommand{\colfig}[2]{\begin{figure}[!htb]\centering #1\caption{#2}\end{figure}}
 \begin{document}
-\begin{adjustwidth}{-\marginfull}{0pt}
 \kicker{Technical report}\hfill\kicker{December 2026}\par
-\vspace{0.1em}{\color{accent}\rule{\fullwidth}{1.6pt}}\par\vspace{1.6em}
-{\raggedright\rmfamily\bfseries\fontsize{31}{35}\selectfont\color{ink}\input{title}\par}
+\vspace{0.1em}{\color{accent}\rule{\textwidth}{1.6pt}}\par\vspace{1.6em}
+{\raggedright\rmfamily\bfseries\fontsize{29}{33}\selectfont\color{ink}\input{title}\par}
 \vspace{0.9em}
-{\sffamily\large\color{ink2}\input{subtitle}\par}
-\vspace{1.5em}
-{\rmfamily\itshape\fontsize{12.5}{18}\selectfont\color{ink}\input{standfirst}\par}
-\vspace{1.3em}
+{\raggedright\sffamily\large\color{ink2}\input{subtitle}\par}
+\vspace{1.4em}
+{\rmfamily\itshape\fontsize{12}{17.5}\selectfont\color{ink}\input{standfirst}\par}
+\vspace{1.2em}
 \kicker{Foray Consulting}\par
-\end{adjustwidth}
-\vspace{1.2em}{\color{rule}\hrule height 0.4pt}
+\vspace{1.3em}{\color{rule}\hrule height 0.4pt}
 \vspace{0.9em}
-\marginlabel{In plain terms}%
-\begin{minipage}[t]{\textwidth}\small
-\input{lead}
-\end{minipage}\par
-\vspace{0.6em}{\color{rule}\hrule height 0.4pt}
+\kicker{In plain terms}\par\vspace{0.2em}
+{\small\input{lead}\par}
+\vspace{0.5em}{\color{rule}\hrule height 0.4pt}
 \input{body}
 \end{document}

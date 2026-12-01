@@ -26,7 +26,7 @@ body = body.replace("Over the past several years,", "[Over the past several year
 
 # name -> (macro in figures.tex, layout)
 figs = {"protocol": ("figprotocol", "widefig"), "spe": ("figspe", "widefig"), "evidence": ("figevidence", "widefig"),
-        "predictions": ("figpred", "sidefig"), "zz": ("figzz", "sidefig")}
+        "predictions": ("figpred", "colfig"), "zz": ("figzz", "colfig")}
 def fig(m):
     cap = re.sub(r"^Figure \d+\. ", "", m.group(1))
     macro, layout = figs[m.group(2)]
