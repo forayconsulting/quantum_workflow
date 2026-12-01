@@ -561,3 +561,35 @@ Expectation: a few seconds are enough to tell ibm_fez from ibm_kingston. ibm_mar
 - **Void** if no line is found at least 5 times above the floor, or fewer than 10 pairs are followed.
 
 Expectation: a cut of 2 to 6 percent in the disagreement rate on followed pairs. The payload has gates and a shorter hold than the probe, so the effect may be smaller than offline. Estimate 11 s. That takes the session to 189 of 190.
+
+### What happened (entry 17): the live test is void
+
+Job `dc7geq2nj2vs73dof3a0` on ibm_fez, billed 10 s. Total 188 s of 190. 64 pairs. Layout in `s17_layout.json`.
+
+**By the fixed rule the test is void.**
+- The strongest line in the first half of the probe is only 1.9 times the floor. The rule needed 5.
+- Only 3 qubits pass as followers, so only 3 pairs are followed. The rule needed 10.
+- For the record, those 3 pairs: disagreement 0.2294 on all later shots and 0.2270 on kept shots, with 2 of 3 improved. That says nothing.
+- The 61 pairs with no follower: 0.2013 against 0.2014, with 30 of 61 improved. The selection does nothing where there is no follower, as it should.
+- **Thesis 1 has not been tested live.** The offline result in entry 16 is still exploration.
+
+**What I looked at afterwards (exploration).**
+- The job took about 158 microseconds per shot pair. I had estimated 118. A 9.8 Hz line would sit near 1,545 cycles per million pairs.
+- Using the whole job, the probe has no line there. Its strongest features are 3.1 to 3.4 times the floor at 523, 1,311, and 3,447.
+- The payload has no line at all, in pair disagreement or in single-qubit readings.
+- Job C used the same probe circuit by itself and showed the line at 36 times the floor with 73 followers.
+
+**Two mistakes.**
+- I did not work out the power beforehand. This job gives each qubit 35,000 probe shots in the first half. A typical follower swings by about 0.013, and with 35,000 shots the standard error on a swing is about 0.0035. So a typical follower reaches about 4 standard errors, below my cut of 6. The design could not have found many followers.
+- That does not explain everything. Fewer shots should lower the summed line strength from 36 to roughly 14. It came out below 3.5. So the rhythm was much weaker in this job, or my shot index stopped being an even clock.
+
+**Guesses for why the line is missing, none tested.**
+1. Shots in a mixed job are not evenly spaced in time. The 40 microseconds per pair that I cannot account for might come in lumps. An uneven clock smears a narrow line.
+2. Running two-qubit gates on 128 qubits every other shot changes the chip's state in a way that removes the rhythm. That would be interesting by itself.
+3. The rhythm was simply weak at that moment. It was present in every earlier ibm_fez recording over 10 hours, so this seems the least likely.
+
+**What would separate them.** Run the probe by itself with the same 70,000 shots (does the line come back?), and run the probe interleaved with a do-nothing circuit of the same length (is it the interleaving or the gates?). About 11 s each.
+
+**What this means for the two theses.**
+- Reweighting: offline it works and is small (about 6 percent fewer errors on followers for half the shots). Live it is untested, and the first attempt shows the cycle may not be readable in a job that mixes circuits. That is a direct threat to the idea, since a real user job is a mix.
+- Provenance: the 2 second fingerprint worked offline on plain stares. The interleaving idea needs the line to survive in a mixed job, and in this one it did not.

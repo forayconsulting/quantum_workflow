@@ -16,3 +16,4 @@
 {"t": "2026-12-01T17:16:54Z", "job_id": "dc7g21inj2vs73doeb1g", "label": "T13-marrakesh", "backend": "ibm_marrakesh", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 12.0, "billed_s": 11}
 {"t": "2026-12-01T17:16:58Z", "job_id": "dc7g22dhdvas73bu2s9g", "label": "T13-kingston", "backend": "ibm_kingston", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 12.0, "billed_s": 11}
 {"t": "2026-12-01T17:30:06Z", "job_id": "dc7g87lhdvas73bu37l0", "label": "T15-kingston-long-gap", "backend": "ibm_kingston", "shots": 12500, "n_circuits": 4, "rep_delay": 0.0002, "init_qubits": false, "estimate_s": 13.0, "billed_s": 12}
+{"t": "2026-12-01T17:44:08Z", "job_id": "dc7geq2nj2vs73dof3a0", "label": "T17-probe-plus-pairs", "backend": "ibm_fez", "shots": 70000, "n_circuits": 2, "rep_delay": 2e-05, "init_qubits": true, "estimate_s": 11.0, "billed_s": 10}
