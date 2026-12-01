@@ -26,7 +26,7 @@ RAW = ROOT / "raw"
 LEDGER = ROOT / "ledger.jsonl"
 
 PER_JOB_CAP_S = 15.0  # approved by the user on 2026-11-30
-SESSION_BUDGET_S = 190.0  # 120 approved on 2026-11-30, extended by the user on 2026-12-01
+SESSION_BUDGET_S = 212.0  # 120 approved 2026-11-30, raised to 190 and then by about 22 more by the user on 2026-12-01
 OVERHEAD_S = 2.6  # top of the per-job overhead seen in stored jobs (1.4 to 2.6 s)
 
 

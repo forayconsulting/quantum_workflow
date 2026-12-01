@@ -593,3 +593,24 @@ Job `dc7geq2nj2vs73dof3a0` on ibm_fez, billed 10 s. Total 188 s of 190. 64 pairs
 **What this means for the two theses.**
 - Reweighting: offline it works and is small (about 6 percent fewer errors on followers for half the shots). Live it is untested, and the first attempt shows the cycle may not be readable in a job that mixes circuits. That is a direct threat to the idea, since a real user job is a mix.
 - Provenance: the 2 second fingerprint worked offline on plain stares. The interleaving idea needs the line to survive in a mixed job, and in this one it did not.
+
+## 2026-12-01, entry 18: why was the line missing in the mixed job?
+
+The user approved about 22 more seconds on 2026-12-01. Session limit set to 212.
+
+**Two jobs on ibm_fez, submitted together, reset on, 20 microsecond delay.**
+- **J1, probe alone.** X on every qubit, wait 40 microseconds, measure. One circuit, 70,000 shots.
+- **J2, probe with a do-nothing partner.** The same probe interleaved shot by shot with a circuit that only waits 20 microseconds and measures. 70,000 shots each. No gates in the partner.
+
+**Readings, fixed before the data exists.** Line strength is the summed per-qubit power over the floor, floor taken from 300 to 5,000 cycles per million.
+- J1: the line is "present" if the strongest feature between 600 and 760 cycles per million shots is at least 5 times the floor. Job C put it at 671.
+- J2: the line is "present" if the strongest feature between 1,300 and 1,800 cycles per million shot pairs is at least 5 times the floor.
+
+| J1 | J2 | Reading |
+|---|---|---|
+| present | present | Interleaving is fine. The two-qubit gates in the mixed job removed the line, or the rhythm was weak at that moment |
+| present | absent | Interleaving two circuits breaks the even clock or the rhythm |
+| absent | absent | The rhythm is weak right now. The mixed job tells us nothing |
+| absent | present | Not expected. Would mean I misunderstand something |
+
+Expectation: I lean toward present and absent, because of the 40 unexplained microseconds per pair in the mixed job. I hold that loosely. Estimates 8 s and 11 s.
