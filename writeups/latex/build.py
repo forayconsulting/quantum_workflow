@@ -7,7 +7,7 @@ body = "## 1. Introduction" + md.split("## 1. Introduction", 1)[1]
 body = re.sub(r"^## \d+\. ", "## ", body, flags=re.M)
 for h in ("Reproducing the results", "References"):
     body = body.replace(f"## {h}", f"## {h} {{-}}")
-body = body.replace("](../", "](https://github.com/forayconsulting/quantum_workflow/blob/main/")
+body = body.replace("](../", "](https://github.com/forayconsulting/quantum_workflow/blob/master/")
 body = re.sub(r"(?<!# The simulated results in )Section (\d+)", r"Section~\1", body)
 
 def tex(src):
