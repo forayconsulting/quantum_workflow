@@ -3,5 +3,8 @@
 *.out
 main.pdf
 fig-*.pdf
-abstract.tex
 body.tex
+lead.tex
+title.tex
+subtitle.tex
+standfirst.tex

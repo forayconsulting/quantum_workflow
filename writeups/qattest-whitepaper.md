@@ -1,14 +1,12 @@
-# Attesting cloud quantum hardware
+# Was it really that quantum computer?
 
-**Statistical evidence for which processor ran a job**
+**Fingerprinting the processor behind a cloud quantum job, by hand or through an AI agent**
 
-Foray Consulting. Version 2.1, December 2026. A typeset version is available as [qattest-whitepaper.pdf](qattest-whitepaper.pdf).
+Foray Consulting. Version 2.2, December 2026. A typeset version is available as [qattest-whitepaper.pdf](qattest-whitepaper.pdf).
 
-## Abstract
+*A cloud quantum job comes back with a label naming the machine that ran it, and nothing in the response lets you check that label. We describe a way to gather evidence about which physical chip answered, an MCP server that lets an AI agent run the check, and the limits of both.*
 
-Quantum processors are now operated as cloud services, and their outputs are beginning to support claims in materials science, cryptography, and secure random number generation. A user sends a program over the internet, a processor in the provider's laboratory runs it, and the results come back as data with a label naming the machine. Nothing in the response lets the user check that label. We describe `qattest`, an open-source method that gathers statistical evidence about which physical processor answered, and an MCP server that lets an AI agent run the check on a user's behalf. The method measures properties of one chip that the provider does not publish, tests for them later with circuits the provider cannot predict, and reports how much more probable the answers are under the enrolled chip than under each named alternative. We evaluated it on three 156-qubit IBM processors. Across 37 jobs answered by the enrolled processor, it returned ACCEPT 36 times and INCONCLUSIVE once. Across 8 jobs answered by a different processor of the same model, it returned REJECT 7 times and INCONCLUSIVE once. It never accepted the wrong processor. These samples are small, and the method detects substitution only when no one is trying to imitate the enrolled chip: in simulation, a party with a small amount of access to that chip can pass the test. We report the method, the evaluation process, the results, the attacks that succeed, and the uses we see for the server.
-
-### In plain terms
+## In plain terms
 
 - **What it tells you.** Whether the machine that answered a short test is the same chip you measured earlier, and how strong the evidence is.
 - **What it does not tell you.** It does not prove where your own computation ran, and it will not stop a provider that deliberately imitates the chip. It works as a detector of accidents and of careless substitution. Passing the test dishonestly requires a deliberate effort.
@@ -36,6 +34,8 @@ In this paper, we describe a method that makes progress on that question, and we
 - **A protocol.** `qattest` enrolls a processor by measuring physical parameters that are absent from its published specifications, then challenges it with freshly generated test circuits and weighs the answers against explicit alternatives. The output is a signed certificate with a verdict.
 - **An evaluation on hardware.** We ran the protocol on three IBM processors. The first version, developed against simulators, rejected genuine processors within minutes. We describe why, what we changed, and the results after the change.
 - **An MCP server for AI agents.** The protocol is packaged as a set of tools that an AI agent can call. We describe the tools, walk through a real session, and set out what the server can be used for.
+
+In total, 37 hardware jobs were answered by the enrolled processor, and the method returned ACCEPT for 36 and INCONCLUSIVE for one. Eight were answered by a different processor of the same model, and it returned REJECT for 7 and INCONCLUSIVE for one. It never accepted the wrong processor. These samples are small, and Section 6 states the uncertainty.
 
 We also describe the attacks that defeat the method. An ACCEPT from `qattest` is evidence, and the conditions under which that evidence is weak are as important as the results themselves.
 
