@@ -1,0 +1,123 @@
+% Figures for the qattest paper. Each macro draws one figure body.
+\definecolor{sblue}{HTML}{257DE0}
+\definecolor{sorange}{HTML}{F47230}
+\definecolor{ink}{HTML}{191919}
+\definecolor{ink2}{HTML}{666666}
+\definecolor{rule}{HTML}{D9D9D9}
+\definecolor{panel}{HTML}{F5F7FA}
+\definecolor{accent}{HTML}{0F4A96}
+
+\pgfplotsset{compat=1.18,
+  paperaxis/.style={
+    axis lines=left, axis line style={draw=rule,-}, tick style={draw=rule},
+    tick label style={font=\sffamily\footnotesize, text=ink2, /pgf/number format/assume math mode=true},
+    label style={font=\sffamily\footnotesize, text=ink2},
+    ymajorgrids, grid style={draw=rule, line width=0.3pt},
+    legend style={font=\sffamily\footnotesize, draw=none, fill=none, text=ink},
+  }}
+
+% ---------- Figure: protocol flow ----------
+\newcommand{\figprotocol}{%
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth,
+  stp/.style={draw=accent, line width=0.6pt, rounded corners=3pt, fill=white,
+    text width=2.45cm, minimum height=1.45cm, align=center, inner sep=4pt, execute at begin node={\hyphenpenalty=10000\relax}},
+  lane/.style={fill=panel, rounded corners=4pt},
+  lab/.style={text=ink2, font=\sffamily\scriptsize}]
+  \node[lane, minimum width=15.6cm, minimum height=2.75cm, anchor=west] (v) at (-0.3,0.12) {};
+  \node[lane, minimum width=15.6cm, minimum height=2.0cm, anchor=west] (p) at (-0.3,-2.85) {};
+  \node[lab, anchor=north west] at (v.north west) {\textbf{VERIFIER} (the user, or an agent acting for the user)};
+  \node[lab, anchor=south west] at (p.south west) {\textbf{PROVIDER} (the cloud service that operates the processor)};
+  \node[stp] (e) at (1.25,-0.2) {\textbf{1. Enroll}\\Measure parameters the provider does not publish};
+  \node[stp] (c) at (5.15,-0.2) {\textbf{2. Challenge}\\Derive probe circuits from a fresh random value};
+  \node[stp] (j) at (9.05,-0.2) {\textbf{3. Verify}\\Weigh the answers against each alternative};
+  \node[stp] (s) at (12.95,-0.2) {\textbf{4. Certify}\\Sign the verdict and its stated limits};
+  \node[stp, draw=ink2, text width=4.6cm, minimum height=0.8cm] (q) at (7.1,-2.6) {Quantum processor runs the circuits and returns counts};
+  \draw[->, draw=ink2] (e.south) |- (q.west);
+  \draw[->, draw=ink2] (c.south) -- (c.south |- q.north);
+  \draw[->, draw=ink2] (j.south |- q.north) -- (j.south);
+  \draw[->, draw=accent, line width=0.6pt] (e) -- (c);
+  \draw[->, draw=accent, line width=0.6pt] (j) -- (s);
+  \node[lab, anchor=east] at ($(c.south)+(-0.08,-0.42)$) {circuits};
+  \node[lab, anchor=west] at ($(j.south)+(0.08,-0.42)$) {counts};
+  \node[lab, anchor=north west] at ($(e.south)+(0.08,-0.3)$) {enrollment circuits};
+\end{tikzpicture}}
+
+% ---------- Figure: evidence on hardware ----------
+\newcommand{\figevidence}{%
+\begin{tikzpicture}
+\begin{axis}[paperaxis, width=0.98\linewidth, height=7.6cm,
+  xmode=log, xmin=1.2, xmax=260, ymin=-420, ymax=460,
+  xtick={2,5,10,20,60,180}, xticklabels={2,5,10,20,60,180},
+  ytick={-400,-300,-200,-100,0,100,200,300,400}, yticklabels={\textminus 400,\textminus 300,\textminus 200,\textminus 100,0,+100,+200,+300,+400},
+  xlabel={Minutes since enrollment (log scale)},
+  ylabel={Evidence for the enrolled processor (decibans)},
+  legend pos=north east, legend cell align=left, clip=false]
+  \fill[sblue, opacity=0.06] (axis cs:1.2,30) rectangle (axis cs:260,460);
+  \fill[sorange, opacity=0.07] (axis cs:1.2,-420) rectangle (axis cs:260,-20);
+  \draw[ink2, dashed, line width=0.5pt] (axis cs:1.2,30) -- (axis cs:260,30);
+  \draw[ink2, dashed, line width=0.5pt] (axis cs:1.2,-20) -- (axis cs:260,-20);
+  \node[font=\sffamily\scriptsize, text=ink2, anchor=south west] at (axis cs:1.25,30) {accept at +30 or above};
+  \node[font=\sffamily\scriptsize, text=ink2, anchor=north west] at (axis cs:1.25,-20) {reject at \textminus 20 or below};
+  \addplot[only marks, mark=*, mark size=2.4pt, draw=white, fill=sblue, line width=0.5pt] coordinates {
+    (1.6,111) (1.8,141) (1.9,153) (21.6,208) (21.7,107) (20.6,131) (20.8,110) (22.5,145) (22.8,122)
+    (65.2,143) (3.2,389) (4.0,353) (60.7,134) (181.9,139)
+    (64.4,55) (3.6,399) (4.0,350) (59.7,5) (180.7,69)
+    (62.9,32) (6.7,52) (7.1,73) (61.6,31) (182.6,41)};
+  \addlegendentry{The enrolled processor answered (24 jobs)}
+  \addplot[only marks, mark=triangle*, mark size=3.2pt, draw=white, fill=sorange, line width=0.5pt] coordinates {
+    (2.2,-15) (4.1,-83) (21.0,-94) (23.0,-72) (4.8,-365) (64.9,-205) (4.4,-178) (7.7,-171)};
+  \addlegendentry{Another processor of the same model answered (8 jobs)}
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- Figure: ZZ spread ----------
+\newcommand{\figzz}{%
+\begin{tikzpicture}
+\begin{axis}[paperaxis, xbar, width=0.82\linewidth, height=3.9cm,
+  ymajorgrids=false, xmajorgrids, axis y line*=left, axis x line*=bottom,
+  xmin=0, xmax=5, bar width=9pt, enlarge y limits=0.3,
+  symbolic y coords={ibm\_marrakesh,ibm\_kingston,ibm\_fez}, ytick=data,
+  y tick label style={font=\ttfamily\footnotesize, text=ink},
+  xlabel={Spread of ZZ rates between qubit pairs (kHz)},
+  nodes near coords, nodes near coords style={font=\sffamily\footnotesize, text=ink, anchor=west},
+  point meta=explicit symbolic]
+  \addplot[fill=sblue, draw=none] coordinates {(0.5,ibm\_marrakesh)[0.5] (0.9,ibm\_kingston)[0.9] (4.3,ibm\_fez)[4.3]};
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- Figure: SPE loop ----------
+\newcommand{\figspe}{%
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth,
+  st/.style={draw=accent, line width=0.6pt, rounded corners=3pt, fill=white,
+    text width=3.0cm, minimum height=1.55cm, align=center, inner sep=4pt, execute at begin node={\hyphenpenalty=10000\relax}},
+  art/.style={text=ink2, font=\sffamily\scriptsize, align=center, text width=3.4cm, execute at begin node={\hyphenpenalty=10000\relax}}]
+  \node[st] (s) at (0,0) {\textbf{Specify}\\State what the round must test};
+  \node[st] (p) at (3.9,0) {\textbf{Predict}\\Commit a number and a range for each metric};
+  \node[st] (e) at (7.8,0) {\textbf{Evaluate}\\Run every trial and grade it in code};
+  \node[st] (l) at (11.7,0) {\textbf{Learn}\\Compare each prediction with its measurement};
+  \draw[->, draw=accent, line width=0.6pt] (s) -- (p);
+  \draw[->, draw=accent, line width=0.6pt] (p) -- (e);
+  \draw[->, draw=accent, line width=0.6pt] (e) -- (l);
+  \draw[->, draw=accent, line width=0.6pt, rounded corners=4pt] (l.north) -- ++(0,0.55) -| (s.north);
+  \node[art, text width=8cm, anchor=south] at (5.85,1.38) {each miss becomes a requirement of the next round};
+  \node[art, anchor=north] at (s.south) {requirement table};
+  \node[art, anchor=north] at (p.south) {prediction file, committed before any job runs};
+  \node[art, anchor=north] at (e.south) {raw counts and metrics};
+  \node[art, anchor=north] at (l.south) {prediction log and numbered findings};
+\end{tikzpicture}}
+
+% ---------- Figure: predictions in band per round ----------
+\newcommand{\figpred}{%
+\begin{tikzpicture}
+\begin{axis}[paperaxis, ybar, width=0.98\linewidth, height=5.2cm,
+  ymin=0, ymax=1.18, ytick={0,0.25,0.5,0.75,1}, yticklabels={0,25\%,50\%,75\%,100\%},
+  xmin=0.3, xmax=17.7, xtick={1,...,17}, bar width=11pt,
+  xlabel={Round}, ylabel={Predictions inside their range},
+  nodes near coords, point meta=explicit symbolic,
+  nodes near coords style={font=\sffamily\tiny, text=ink2, anchor=south}]
+  \addplot[fill=sblue, draw=none] coordinates {
+   (1,0.500)[9/18] (2,1.000)[14/14] (3,0.455)[5/11] (4,0.941)[16/17] (5,0.818)[18/22] (6,0.455)[5/11]
+   (7,0.571)[8/14] (8,0.750)[6/8] (9,0.625)[5/8] (10,0.857)[6/7] (11,1.000)[7/7] (12,0.667)[4/6]
+   (13,1.000)[7/7] (14,0.833)[5/6] (15,1.000)[9/9] (16,1.000)[6/6] (17,1.000)[4/4]};
+\end{axis}
+\end{tikzpicture}}
