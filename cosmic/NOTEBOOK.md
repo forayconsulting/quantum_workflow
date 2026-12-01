@@ -328,3 +328,39 @@ Six jobs, all on 2026-12-01 near 17:05 UTC. Billed 3 + 3 + 11 + 13 + 12 + 15 = 5
 **Status against the rules.** Confirmed by a fixed test: the line on ibm_fez (entry 10). Seen in exploration only: everything in this entry, including the shared base rhythm across chips, the decay-not-readout reading, and the strain guess.
 
 **Radiation question.** Watch time is now about 95 seconds across three chips. I have not rerun the collective-event search on the six new recordings.
+
+## 2026-12-01, entry 12: collective-event search with the rhythm removed (0 QPU)
+
+Method: for each recording, 5 ms bins per qubit. Remove a 0.5 s running median. Fit and subtract sine and cosine terms at the recording's line and its first 4 multiples, per qubit. Then count qubits more than 4 robust sigma above zero per window, and compare with copies where each qubit's timeline is shifted by a random amount. Also look at single shots: the number of failed flips per shot against shifted copies.
+
+Expectation, written before looking: removing the rhythm should lower the shifted-copy counts a little and make any real collective moment stand out more. I still have no expectation about whether one exists.
+
+### What happened (entry 12)
+
+Searched 9 long recordings, 87 s in total, plus the 3 short ones for the single-shot test.
+
+**Windows of 5 ms, rhythm removed.**
+- No recording has a window with more hot qubits than the shifted copies reach, except one. On ibm_kingston S8 at 8.586 s, 8 qubits were hot together (0, 3, 5, 40, 49, 55, 62, 111). Shifted copies expect 0.04 such windows in that recording, so about 0.1 across all nine. The 8 qubits are not close together on the chip (mean distance 11.6 hops, random sets give 12.6).
+- Reading: one marginal window, no spatial cluster. I am not treating it as a candidate.
+
+**Single shots.** For each shot I counted failed flips and compared with what each qubit's own rate in the surrounding 20 ms predicts, given what it read just before. The standardised count has a spread of 1.00 in every recording, so the prediction is well calibrated.
+- Two shots stand out. ibm_fez S4 at 0.0325 s: 47 failed flips where 23.5 were expected. ibm_fez S1 at 7.337 s: 41 where 19.2 were expected. In the first, 39 of the 47 had read 1 just before, and the 47 are spread over every row of the chip.
+- The exact chance of each, from the exact distribution for those qubit rates, is about 2 in 10 million per shot.
+- Across 3.2 million shots, chance alone predicts 0.88 shots this extreme. I saw 2. Seeing 2 or more happens about 22 percent of the time when 0.88 are expected.
+- Reading: consistent with chance. When I first saw 47 against 22 I thought it might be a brief chip-wide loss, the kind IBM's lab paper mentions. The count across all shots says it does not need that explanation. A longer watch would settle whether such shots come more often than chance allows.
+
+**Mistake.** My first tail estimate for that shot used a simulation of 400,000 draws and reported zero, which only shows the chance is below a few in a million. The exact calculation was the right tool.
+
+**Radiation question after 87 s on three chips:** no collective event beyond chance, in 5 ms windows or in single shots.
+
+## 2026-12-01, entry 13: fixed test of the shared base rhythm
+
+Claim from exploration: all three chips carry lines at whole multiples of one base frequency near 9.8 Hz.
+
+**Test, fixed before the data exists.** One plain X stare on each chip, submitted together. Recipe: `lines.line_scan` with true shot periods (fixed job time 1.056 s for ibm_fez, 1.136 s for ibm_marrakesh, 0.967 s for ibm_kingston).
+- Base b is the strongest line on ibm_fez between 9.4 and 10.2 Hz.
+- Confirmed if the strongest line between 3 and 60 Hz on ibm_marrakesh and on ibm_kingston each falls within 0.15 Hz of 1, 2, 3 or 4 times b.
+- For one chip, the allowed windows cover about 1.2 Hz of a 57 Hz range, so chance gives about 2 percent per chip.
+- Refuted if either chip's strongest line falls outside those windows.
+
+Expectation: ibm_kingston at 3 times b again, ibm_marrakesh at b. The ibm_marrakesh line was weak last time, so it is the one most likely to fail. Estimate 12 s each.

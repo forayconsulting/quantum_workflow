@@ -5,10 +5,13 @@ import numpy as np
 import look
 
 
-def line_scan(job_id: str, lo: float = 3.0, hi: float = 60.0):
-    """Return (freqs, summed normalised power, per-qubit power over own median). 1 ms bins, first second dropped."""
+def line_scan(job_id: str, lo: float = 3.0, hi: float = 60.0, overhead_s: float = 0.0):
+    """Return (freqs, summed normalised power, per-qubit power over own median). 1 ms bins, first second dropped.
+
+    overhead_s is the fixed non-shot time in the job chunk. 0 gives the naive time axis used in entry 10.
+    """
     x = look.stream(job_id)
-    period = look.chunk_seconds(job_id) / len(x)
+    period = (look.chunk_seconds(job_id) - overhead_s) / len(x)
     err = (x[:-1] == x[1:]).astype(np.float32)
     w = int(1e-3 / period)
     n = len(err) // w
