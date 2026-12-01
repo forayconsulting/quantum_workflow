@@ -226,3 +226,38 @@ The 8.8 Hz line has now appeared in three ibm_fez recordings, but I found it aft
 **ibm_marrakesh.** Same plain stare, first look. Expectation: some line between 3 and 60 Hz with tens of qubits, at a frequency I cannot predict. If there is none, the rhythm is not universal.
 
 Estimate 12 s each.
+
+### What happened (entry 10): the rhythm test passed, and ibm_marrakesh has the same line
+
+Jobs `dc78mueq4uuc73acqk3g` (ibm_fez, S5) and `dc78mveq4uuc73acqk70` (ibm_marrakesh, S6). Each billed 11 s. Total 76 s of 120. Both clock checks hold (lag-1 of -0.76 and -0.80).
+
+**Fixed test on ibm_fez: confirmed.** The strongest line between 3 and 60 Hz is at 8.75 Hz, inside the 8.6 to 9.0 window, with 71 qubits above 12 times their own median power. The rule needed 30. This is the first confirmed result in this notebook: a steady rhythm near 8.8 Hz, in my naive time units, modulates the failure rate of about 70 of the 156 qubits on ibm_fez.
+
+**ibm_marrakesh.** Its strongest line is at 8.74 Hz with 14 qubits above 12 times. It is weaker than on ibm_fez and at the same frequency. I did not predict the same frequency.
+
+**The two jobs ran at the same moment.** IBM's timestamps put the ibm_fez shots at 08:56:04.2 to 08:56:14.0 UTC and the ibm_marrakesh shots at 08:56:04.3 to 08:56:14.5. A finer scan puts the line at 8.716 Hz on ibm_fez and 8.720 Hz on ibm_marrakesh. Two different chips showed the same rhythm during the same 10 seconds.
+
+Finer scan of every recording, naive time units:
+
+| Recording | Line (Hz) | Half-power range |
+|---|---|---|
+| fez S1 06:46 | 8.740 | 8.64 to 8.84 |
+| fez S2 06:53 | 8.852 | 8.78 to 8.92 |
+| fez S4 08:51 | 8.764 | 8.67 to 8.86 |
+| fez S5 08:56 | 8.716 | 8.63 to 8.81 |
+| marrakesh S6 08:56 | 8.720 | 8.62 to 8.82 |
+| kingston S3 07:10 | 27.432 | 27.36 to 27.50 |
+
+**Mistake: my time axis is stretched.** I have been dividing the chunk duration by the number of shots. The chunk includes fixed time that is not shots. K1 (20,000 shots, 1.492 s) and S1 (400,000 shots, 9.779 s) used the same circuit and settings, so the true shot period is (9.779 - 1.492) / 380,000 = 21.8 microseconds and the fixed part is about 1.06 s. With that correction the ibm_fez line is near 9.8 Hz, and ibm_marrakesh is near 9.7 Hz if its fixed part is the same. The ibm_kingston line moves to about 30 Hz. The exact values are uncertain by a few percent until I measure the fixed part on each chip. The test above was written in naive units and passed in naive units, so the confirmation stands, but every frequency in entries 7 to 10 should be read as about 12 percent low.
+
+**What I can and cannot say.**
+- Confirmed: ibm_fez has a persistent periodic modulation of qubit failure rates, seen in 4 recordings over 2 hours, the last one under a test fixed in advance.
+- Seen once each: the same line on ibm_marrakesh at the same moment, and a line about 3 times higher on ibm_kingston.
+- Not known: the source. A shared frequency on two chips points to something outside the chips, such as shared equipment, the building, or software common to both systems. Nothing here tests that yet.
+- Not known: whether the two chips are in step. Ten seconds is too short to tell, because any two lines at the same frequency look locked over that span.
+
+**Leads.**
+1. Pin down the real frequency. One short and one long job per chip gives the fixed time and the true shot period.
+2. Record ibm_fez and ibm_marrakesh together for longer, in several jobs, and test whether the line drifts the same way on both.
+3. Check whether which qubits follow the rhythm depends on sensor type, position, or the qubit's published T1.
+4. The radiation question is still open. Total watch time is now about 53 seconds across three chips with no collective event.

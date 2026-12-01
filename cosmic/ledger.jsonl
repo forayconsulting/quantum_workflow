@@ -4,3 +4,5 @@
 {"t": "2026-12-01T06:50:51Z", "job_id": "dc76sits2omc738j3n4g", "label": "S2-two-sensor-stare", "backend": "ibm_fez", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 14.0, "billed_s": 13}
 {"t": "2026-12-01T07:09:20Z", "job_id": "dc77585hdvas73btis80", "label": "S3-two-sensor-kingston", "backend": "ibm_kingston", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 14.0, "billed_s": 13}
 {"t": "2026-12-01T07:20:13Z", "job_id": "dc77abdhdvas73btj7ug", "label": "S4-confirm-pairs", "backend": "ibm_fez", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 12.0, "billed_s": 11}
+{"t": "2026-12-01T08:55:22Z", "job_id": "dc78mueq4uuc73acqk3g", "label": "S5-confirm-line-fez", "backend": "ibm_fez", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 12.0, "billed_s": 11}
+{"t": "2026-12-01T08:55:25Z", "job_id": "dc78mveq4uuc73acqk70", "label": "S6-stare-marrakesh", "backend": "ibm_marrakesh", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 12.0, "billed_s": 11}
