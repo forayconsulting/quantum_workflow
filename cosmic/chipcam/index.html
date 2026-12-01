@@ -112,8 +112,11 @@ li { margin: 4px 0; }
   const dev = (r, f, q) => r.a[f * 156 + q] / 255 - r.median[q];
 
   function fit(c) {
-    const w = c.clientWidth, h = +c.getAttribute("height") * (c === chip ? Math.min(1, w / 900 + 0.25) : 1), d = devicePixelRatio || 1;
-    c.style.height = h + "px"; c.width = Math.round(w * d); c.height = Math.round(h * d); return [w, h, d];
+    // Height comes from the width, never from the canvas height attribute, which setting c.height overwrites.
+    const w = c.clientWidth, h = c === chip ? Math.round(Math.min(520, w * 0.62 + 40)) : 150, d = Math.min(2, devicePixelRatio || 1);
+    c.style.height = h + "px";
+    if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+    return [w, h, d];
   }
   let geo = {};
   function layout() {
