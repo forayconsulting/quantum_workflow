@@ -49,6 +49,10 @@ li { margin: 4px 0; }
   <div class="panel">
     <div class="bar">
       <label>Recording <select id="rec"></select></label>
+      <label>View <select id="view">
+        <option value="raw">as recorded</option>
+        <option value="rhythm">rhythm only</option>
+      </select></label>
       <span class="read" id="meta"></span>
     </div>
     <canvas id="chip" height="520" aria-label="Map of the chip. Each qubit is coloured by its failure rate in the current frame."></canvas>
@@ -79,11 +83,12 @@ li { margin: 4px 0; }
   </ul>
   <h2>What it shows so far</h2>
   <ul>
-    <li>Single qubits switch between two levels and hold each one for a fraction of a second to a few seconds. Watch for a qubit that turns solid orange or blue and then snaps back.</li>
-    <li>In 33 seconds across three recordings, there is no moment where a patch of neighbouring qubits lights up together. That is what a radiation hit was reported to look like on an older chip from another lab.</li>
-    <li>Some qubits that sit far apart tend to change together more often than chance allows. The cause is unknown.</li>
+    <li>The chip has a rhythm. On ibm_fez about a third of the qubits fail a little more and a little less often 9.8 times a second. On ibm_kingston the rhythm is near 29.7 times a second. Switch the view to "rhythm only" to see it by itself. Some qubits pulse in step and others in opposite step.</li>
+    <li>The rhythm is hard to see in the "as recorded" view because each qubit's swing is small next to its noise. The "rhythm only" view draws the sine wave fitted to each qubit, enlarged 5 times.</li>
+    <li>Single qubits also switch between two levels and hold each one for a fraction of a second to a few seconds. In the recorded view, watch for a qubit that turns solid orange or blue and then snaps back.</li>
+    <li>In about 115 seconds of recordings on three chips, there is no moment where many qubits change together beyond chance. That is what a radiation hit was reported to look like on an older chip from another lab.</li>
   </ul>
-  <p class="note">Recorded on 2026-12-01 on ibm_fez and ibm_kingston. These are exploratory recordings and none of the observations above has been confirmed by a repeat run yet.</p>
+  <p class="note">Recorded on 2026-12-01 on ibm_fez and ibm_kingston. The ibm_fez rhythm passed a test that was written down before the data existed. Its cause is not known. A refrigerator pump cycle and mains power both fit the frequencies measured so far.</p>
 </div>
 
 <script>
@@ -109,7 +114,12 @@ li { margin: 4px 0; }
     const t = Math.max(-1, Math.min(1, dev / 0.15)), to = t > 0 ? HOT : COLD, k = Math.abs(t);
     return [0, 1, 2].map(i => Math.round(MID[i] + (to[i] - MID[i]) * k));
   }
-  const dev = (r, f, q) => r.a[f * 156 + q] / 255 - r.median[q];
+  // "as recorded": measured rate minus the qubit's median. "rhythm only": the sine fitted to that qubit at the
+  // recording's line, shown 5 times enlarged so a 0.03 swing reaches full colour. Qubits that do not follow stay dark.
+  let view = "raw";
+  const dev = (r, f, q) => view === "raw"
+    ? r.a[f * 156 + q] / 255 - r.median[q]
+    : 5 * r.amp[q] * Math.cos(2 * Math.PI * r.line_hz * f * r.dt_ms / 1000 + r.phase[q]);
 
   function fit(c) {
     // Height comes from the width, never from the canvas height attribute, which setting c.height overwrites.
@@ -159,8 +169,9 @@ li { margin: 4px 0; }
     if (hoverQ >= 0) { const y = (hoverQ + 0.5) / 156 * h; sx.strokeStyle = "rgba(233,241,243,.5)"; sx.lineWidth = 1; sx.beginPath(); sx.moveTo(0, y); sx.lineTo(w, y); sx.stroke(); }
   }
   function readHover() {
-    const rate = R.a[frame * 156 + hoverQ] / 255;
-    $("hover").innerHTML = `qubit <b>${hoverQ}</b> (${R.isFreq[hoverQ] ? "frequency" : "decay"} sensor): failing <b>${(rate * 100).toFixed(0)}%</b> now, usually <b>${(R.median[hoverQ] * 100).toFixed(0)}%</b>`;
+    const rate = R.a[frame * 156 + hoverQ] / 255, sw = R.amp[hoverQ];
+    $("hover").innerHTML = `qubit <b>${hoverQ}</b> (${R.isFreq[hoverQ] ? "frequency" : "decay"} sensor): failing <b>${(rate * 100).toFixed(0)}%</b> now, usually <b>${(R.median[hoverQ] * 100).toFixed(0)}%</b>` +
+      (sw > 0 ? `, follows the ${R.line_hz.toFixed(1)} Hz rhythm with a swing of <b>${(sw * 100).toFixed(1)}</b> points` : `, does not follow the rhythm`);
   }
   function tick(ts) {
     if (playing) {
@@ -172,10 +183,11 @@ li { margin: 4px 0; }
   }
   function setRec(i) {
     R = recs[i]; frame = 0; hoverQ = -1; $("scrub").max = R.frames - 1;
-    $("meta").innerHTML = `${R.when} · job <b>${R.job}</b> · ${R.freq.length ? R.freq.length + " frequency sensors, " + (156 - R.freq.length) + " decay sensors" : "156 decay sensors"}`;
+    $("meta").innerHTML = `${R.when} · job <b>${R.job}</b> · ${R.freq.length ? R.freq.length + " frequency sensors, " + (156 - R.freq.length) + " decay sensors" : "156 decay sensors"} · rhythm at <b>${R.line_hz.toFixed(1)} Hz</b>, ${R.amp.filter(a => a > 0).length} qubits follow`;
     $("hover").textContent = "Point at a qubit to read it."; layout();
   }
   $("rec").onchange = e => setRec(+e.target.value);
+  $("view").onchange = e => { view = e.target.value; if (view === "rhythm" && +$("speed").value > 0.25) $("speed").value = "0.25"; drawChip(); };
   $("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; };
   $("scrub").oninput = e => { frame = +e.target.value; drawChip(); drawStrip(); };
   function pick(ev) {
