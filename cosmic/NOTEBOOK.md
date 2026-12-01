@@ -261,3 +261,24 @@ Finer scan of every recording, naive time units:
 2. Record ibm_fez and ibm_marrakesh together for longer, in several jobs, and test whether the line drifts the same way on both.
 3. Check whether which qubits follow the rhythm depends on sensor type, position, or the qubit's published T1.
 4. The radiation question is still open. Total watch time is now about 53 seconds across three chips with no collective event.
+
+## 2026-12-01, entry 11: who follows the rhythm (0 QPU), and three jobs to learn what it is
+
+The user extended the budget on 2026-12-01. I set the session limit to 190 s, which leaves about 30 s on the account. The per-job cap stays at 15 s.
+
+**Free analysis first.** For each recording I split failed flips by what the qubit read just before.
+
+- The rhythm is in failures after reading 1. Among followers, the line carries 30 to 42 times the nearby power in those failures and only 2 to 6 times in failures after reading 0. So it looks like decay during the gap, or something that acts like it.
+- For the strongest qubits the swing is large. On ibm_fez qubit 112 the failure rate after reading 1 moves between 0.25 and 0.60 within one cycle.
+- Followers are spread over the whole chip. Every block of rows has some.
+- Followers have the same average failure rate and the same published T1 as the rest.
+- In the two-sensor recordings, 16 of 64 frequency sensors follow and 38 of 92 decay sensors follow.
+- The follower set does not hold over hours. S1 against S4 share 15 qubits where chance gives 15. S4 against S5, 4 minutes apart, share 31 where chance gives 21.
+
+**Three jobs on ibm_fez, each built to separate two explanations.** Expectations written before the jobs.
+
+- **A, tilted frequency sensors.** 64 qubits get sx, a 5 microsecond wait, a quarter-turn phase, sx. Half get the phase one way and half the other way. This makes the flip chance 50 percent and linear in frequency. If qubit frequencies swing with the rhythm, most tilted sensors should show the line, and the two halves should be in opposite step. If the rhythm is only in decay, they should show little. I do not know which.
+- **B, long gap.** The plain stare with a 200 microsecond delay between shots, 50,000 shots. If the rhythm is a change in how fast qubits decay, it stays at the same frequency in Hz and the swing grows, because there is more time to decay. If it is tied to the count of shots, the frequency in Hz drops about 10 times.
+- **C, reset every shot.** Qubits are reset, flipped, left for 40 microseconds, and measured. This drops the no-reset trick. If the line is still there, the trick is not causing it.
+
+Also: one 20,000-shot job each on ibm_marrakesh and ibm_kingston to measure the fixed time in a job and get true frequencies, and a plain stare on ibm_kingston to compare like with like. Estimates: A 13, B 14, C 15, short jobs 3 each, kingston stare 12.
