@@ -180,3 +180,49 @@ Job `dc77585hdvas73btis80` on ibm_kingston, billed 13 s. Total so far 43 s of 12
 - The test: compute the same correlation for those 84 pairs in the new job. Count how many keep their sign and how many are again above 0.15 in size. Compare with 84 pairs drawn at random from the other pairs, and with shifted copies.
 - What would count as confirmed: at least 60 of 84 keep their sign (chance gives 42, and 60 or more happens by chance less than 1 time in 10,000), and the median size of the 84 is above the 95th percentile of random sets of 84.
 - What I expect: I do not know. If the links come from fixed hardware they should repeat. If they come from defects that wander, they may not survive the 40 minutes between the two jobs. A recalibration between the jobs could also change them. Estimate 12 s.
+
+### What happened (entry 8): the fixed test failed
+
+Job `dc77abdhdvas73btj7ug` on ibm_fez. It waited 91 minutes in the queue and ran at 08:51 UTC, 2 hours after S1. Billed 11 s. Total 54 s of 120. ibm_fez was recalibrated at 06:59 UTC, between the two jobs.
+
+- Of the 84 fixed pairs, 37 kept their sign. The rule needed 60. Chance gives 42.
+- 1 of 84 was again above 0.15. The median size was 0.026, the same as random sets of 84 (0.025).
+- **The pair list did not repeat. The lead as I wrote it is refuted.**
+- The new job has its own linked pairs: 168 above 0.15 against 15.4 in shifted copies. So the effect is back, on different qubits.
+
+## 2026-12-01, entry 9: what the links are made of (0 QPU)
+
+Expectation before looking: none. I wanted to know why links exist in every recording and yet land on different qubits.
+
+What I did: principal components of the fast failed-flip rates, then a spectrum for each qubit in 1 ms bins.
+
+What I saw. Pictures: `fig/s4_links.png`, `fig/line_spectra.png`.
+
+| Recording | Strongest line, 3 to 60 Hz | Qubits with more than 12 times their own median power at that line |
+|---|---|---|
+| fez S1, 06:46 UTC | 8.77 Hz | 60 |
+| fez S2, 06:53 UTC | 8.86 Hz | 69 |
+| fez S4, 08:51 UTC | 8.80 Hz | 68 |
+| kingston S3, 07:10 UTC | 27.39 Hz | 42 |
+
+- Chance expects 0.04 qubits above that level. Some qubits carry more than 1,000 times their median power at the line (fez 112 in S2, fez 109 in S4, kingston 110).
+- ibm_fez also shows the harmonics near 17.5 and 26.2 Hz.
+- The first principal component of each fez recording oscillates at 8.8 Hz. Its top qubits are the "hub" qubits of the linked pairs. So the links are qubits following one shared rhythm, some in step and some in opposite step.
+- The rhythm is fixed in time and not in shot count. S1 and S2 have different shot periods (24.4 and 29.6 microseconds) and the same frequency in Hz.
+- Which qubits follow it changes. The strongest in S1 were 64, 104, 39, 120. In S4 they were 109, 18, 110, 141.
+
+Reading: about 40 percent of the qubits on ibm_fez have a failure rate that rises and falls 8.8 times a second, and ibm_kingston has the same kind of thing at 27.4 Hz. I did not expect a periodic signal at all. I do not know its source. Candidates I have not tested: mechanical vibration of the refrigerator, something periodic in the control electronics, or a periodic task in IBM's software. It is a standing rhythm and does not look like radiation.
+
+Mistake to learn from: the pair test asked whether the same pairs repeat. The better question was what the pairs share.
+
+## 2026-12-01, entry 10: fixed test for the rhythm, and a first look at ibm_marrakesh
+
+The 8.8 Hz line has now appeared in three ibm_fez recordings, but I found it after looking, so it still counts as a lead.
+
+**Test, fixed before the data exists.** Recipe in `lines.py`. Run the plain X stare on ibm_fez once more.
+- Confirmed if the strongest line between 3 and 60 Hz falls between 8.6 and 9.0 Hz, and at least 30 qubits have more than 12 times their own median power there.
+- Refuted otherwise.
+
+**ibm_marrakesh.** Same plain stare, first look. Expectation: some line between 3 and 60 Hz with tens of qubits, at a frequency I cannot predict. If there is none, the rhythm is not universal.
+
+Estimate 12 s each.
