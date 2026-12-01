@@ -614,3 +614,40 @@ The user approved about 22 more seconds on 2026-12-01. Session limit set to 212.
 | absent | present | Not expected. Would mean I misunderstand something |
 
 Expectation: I lean toward present and absent, because of the 40 unexplained microseconds per pair in the mixed job. I hold that loosely. Estimates 8 s and 11 s.
+
+### What happened (entry 18)
+
+Jobs `dc7gqgeq4uuc73ad86l0` (J1, billed 7 s) and `dc7gqhanj2vs73dofie0` (J2, billed 10 s), both on ibm_fez at 18:09 UTC. Total 205 s of 212. IBM reported 34 s left on the account before these two, so about 17 remain.
+
+**By the fixed readings.**
+- J1, probe alone: strongest feature in the window is at 671 cycles per million shots, 7.5 times the floor. PRESENT.
+- J2, probe with a do-nothing partner: strongest feature in the window (1,300 to 1,800) is 3.7 times the floor. ABSENT.
+- The table reads that as "interleaving breaks the even clock or the rhythm".
+
+**The J2 window was wrong, so that reading is wrong.**
+- I set the J2 window from the mixed job's chunk duration, which gave 158 microseconds per shot pair. Chunk durations are not a usable clock. J1's chunk lasted 8.9 s for 4.8 s of shots.
+- A clock-free prediction: J1 puts the line at 671.0 cycles per million probe shots. If the line is 9.80 Hz, a probe shot takes 68.5 microseconds. The do-nothing shot is 20 microseconds shorter, about 48.5. A pair takes about 117 microseconds, which puts the line at about 1,147 cycles per million pairs.
+- J2 has a feature at 1,147, at 6.9 times the floor, with 25 qubits above 12 times their own nearby power. It was in the list my script printed, outside the window.
+- I worked out the 1,147 prediction after seeing that list. The arithmetic uses only J1 and the circuit lengths, but it was not fixed in advance, so this is exploration.
+- **Corrected reading: the line is present in J1 and in J2. Interleaving with a second circuit does not remove it.**
+
+**Back to the mixed job from entry 17.** The same arithmetic puts its line at about 1,150. The probe there shows 1.8 times the floor at 1,148, with 3 qubits. So:
+
+| Job | Partner circuit | Line in the probe | Qubits following |
+|---|---|---|---|
+| J1, 18:09 UTC | none | 7.5 times the floor | not counted the same way |
+| J2, 18:09 UTC | waits and measures | 6.9 times | 25 |
+| Entry 17, earlier the same hour | entangles 64 pairs with two-qubit gates | 1.8 times | 3 |
+
+- The partner circuits themselves show no line (1.1 to 1.4 times their floor).
+- **Lead: when the other half of the shots run two-qubit gates on 128 qubits, the rhythm in the probe mostly goes away.** I did not expect that. It is one job against one job, at different times within the hour, so the rhythm being weak at that moment is not ruled out.
+- On these chips a two-qubit gate works by pulsing a coupler between the qubits. If the rhythm lived in the couplers' resting state, pulsing them every 117 microseconds might disturb it. That is a guess with no test behind it.
+
+**Mistakes.**
+- Third time the chunk clock has misled me. Every window from now on is set in cycles per shot from a job's own line and from circuit lengths.
+- My script printed the answer and my rule looked somewhere else. A fixed rule with a wrong window gives a wrong reading, and I should say so plainly, as above.
+
+**What this means for the two theses.**
+- **Reweighting.** The cycle can be read from a probe interleaved in the same job when the rest of the job is quiet. With two-qubit gates running, the rhythm itself seems to shrink. If that holds, gate-heavy jobs have less of this error to remove, and reweighting matters mainly for jobs that idle. The product claim is weaker than it looked offline.
+- **Provenance.** The 2 second fingerprint needs a probe-only job or a quiet partner. A probe interleaved with a gate-heavy user circuit would not show the line, so the interleaving idea for tying a user's job to a machine does not work as I described it.
+- **New question that matters more than either.** Does running two-qubit gates switch the rhythm off? A clean test is one job with three circuits interleaved (probe, quiet partner, gate partner is not possible in one job since all three share every cycle), so it needs two jobs back to back, several times, alternating which partner is used.

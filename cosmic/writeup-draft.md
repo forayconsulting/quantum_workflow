@@ -10,7 +10,7 @@ It found something else. On ibm_fez, the rate at which qubits lose their energy 
 
 We do not know the cause. Two explanations fit the measured frequencies: the pump cycle of the refrigerator that cools the chip, and mains power.
 
-The whole study used 178 seconds of free machine time in 18 jobs.
+The whole study used 205 seconds of free machine time in 21 jobs.
 
 ## How the recording works
 
@@ -58,6 +58,14 @@ The following points come from exploration and are not yet under a fixed test.
 - **Two signs.** Followers cluster at two opposite phases. One signal drives them, and each qubit responds up or down.
 - **The followers change.** Two recordings 2 hours apart share no more followers than chance. Two recordings 4 minutes apart share 31 where chance gives 21.
 
+### Two follow-up ideas, and a surprise
+
+These are from the last three jobs and are exploration.
+
+- **Selecting shots by cycle phase.** On recordings we already had, we fitted each qubit's cycle on the first half and kept the half of the later shots that the fit called better. Followers had about 6 percent fewer errors (41 of 43 improved in one recording, 35 of 35 in another). The best qubits had 20 to 33 percent fewer. The cost is half the shots.
+- **Naming the chip.** Pieces of a recording about 2 seconds long were matched to the right chip 32 times out of 32, using only where the line sits in cycles per shot. A provider who knows the line could add it to fake data, so this catches only an unadapted substitute.
+- **The surprise.** A probe circuit interleaved with a quiet second circuit shows the rhythm (6.9 times the floor, 25 qubits). A probe interleaved with 64 entangled pairs showed almost none (1.8 times, 3 qubits). Running two-qubit gates on the chip may switch the rhythm off. It is one comparison, and the two jobs ran at different times within an hour. A live test of shot selection on entangled pairs was void for that reason.
+
 ### ibm_kingston and ibm_marrakesh
 
 - ibm_kingston shows a steady line in all four of its recordings. A clock-free measurement gives 29.71 Hz. That is 3.03 times the ibm_fez value. A rule fixed in advance allowed 2.94 to 3.06, so it passed, but that rule cannot tell 3.00 from 3.03.
@@ -78,7 +86,7 @@ A recording 10 times longer, with a second shot spacing, would measure each line
 - It is one day of data on three chips.
 - It does not show that radiation never disturbs these chips. It shows that nothing large and long enough to pass our test happened in 115 seconds.
 - It does not show new physics. If the pump explanation holds, the mechanism was already expected. What may be new is seeing a periodic change in qubit lifetime from the customer side, on production machines. A web search found no earlier report, and a search is not proof.
-- An AI agent chose the experiments, wrote the code, and wrote this draft. A person approved the budget and the direction. Before each job the agent wrote what it expected. Four claims were put to rules fixed in advance. Two passed and two failed, and both failures are reported above.
+- An AI agent chose the experiments, wrote the code, and wrote this draft. A person approved the budget and the direction. Before each job the agent wrote what it expected. Four claims were put to rules fixed in advance. Two passed and two failed, and both failures are reported above. A fifth test was void, and a sixth used a wrong search window. The notebook records both.
 
 ## Reproduce it
 

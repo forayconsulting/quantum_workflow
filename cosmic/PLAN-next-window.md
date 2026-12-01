@@ -1,6 +1,6 @@
 # Plan for the next budget window (about 2026-12-27)
 
-378 QPU seconds return around 2026-12-27. Read `service.usage()` first. This plan uses about 250 and leaves the rest for whatever turns up.
+378 QPU seconds return around 2026-12-27. Read `service.usage()` first. This plan now lists about 310 seconds of work, so questions 3 to 5 are the ones to drop if the budget is short.
 
 The loop stays the same: one question, an expectation written first, the smallest job, look at raw data, write what happened. Anything below can be dropped or reordered if an earlier step surprises us.
 
@@ -9,6 +9,16 @@ The loop stays the same: one question, an expectation written first, the smalles
 The per-job cap is 15 seconds. A long continuous recording needs one job of about 60 seconds. A job can hold many copies of one circuit, so this is one submission. I will ask before raising the cap.
 
 ## Questions, in order
+
+### 0. Do two-qubit gates switch the rhythm off? (about 60 s, now the first question)
+
+Added 2026-12-01 after notebook entries 17 and 18.
+
+- **What we saw:** a probe interleaved with a quiet partner shows the line at 6.9 times the floor. A probe interleaved with 64 entangled pairs showed 1.8 times, earlier in the same hour.
+- **Job:** alternate the two kinds of job back to back, three times each: probe plus quiet partner, probe plus gate partner. Use 180,000 shots per circuit so a typical follower reaches 6 standard errors.
+- **Test to fix before the jobs, in cycles per shot pair:** take the line position from each job's own arithmetic (probe shot length from a probe-alone job, plus the partner's length). State the strength cut and the count that would confirm or refute, before the data exists.
+- **Why it comes first:** if gates remove the rhythm, reweighting only matters for idle-heavy jobs, and a probe cannot tie a gate-heavy user job to a machine. Both theses depend on the answer.
+- **Follow-ups if it holds:** vary how many pairs run gates (8, 32, 64) and see whether the line fades in proportion. Run gates only on one half of the chip and see whether the other half keeps its rhythm.
 
 ### 1. Pump or mains? (about 150 s)
 
