@@ -91,6 +91,14 @@ screen (F27), no readout probes in the default profile, and measured readout val
     discards a finished, paid job when the stamp changes during it. `Verifier.others_for` gave
     ibm_fez only one of the two other devices. The process-isolation tests and the tests pinned to Linux draws are skipped outside Linux (F26).
 
+11. **ZZ stability rests on three hours of data.** Heron qubits are joined by tunable couplers, so
+    the residual ZZ rate depends on a coupler setting the provider controls. ZZ repeated across the
+    recalibrations seen in r01 and r02 (r = 0.998 on ibm_fez). Nothing longer was measured.
+12. **Most stored jobs are the ones the verifier was tuned on.** Of the 32 regraded jobs, 22 (r05,
+    r06 and the r07 t0 jobs) were used to choose the r08 to r11 changes. Outside that set there are
+    22 honest jobs (21 ACCEPT, 1 INCONCLUSIVE) and 1 cross-device job (REJECT). The pairs
+    ibm_kingston answered by ibm_fez and ibm_marrakesh answered by ibm_kingston were never run.
+
 ## What to tell a user
 
 These sentences are safe to say about a result on real hardware today.
