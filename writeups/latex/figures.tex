@@ -51,7 +51,7 @@
   ytick={-400,-300,-200,-100,0,100,200,300,400}, yticklabels={\textminus 400,\textminus 300,\textminus 200,\textminus 100,0,+100,+200,+300,+400},
   xlabel={Minutes since enrollment (log scale)},
   ylabel={Evidence for the enrolled processor (decibans)},
-  legend pos=north east, legend cell align=left, clip=false]
+  legend style={at={(0.99,0.985)},anchor=north east}, legend cell align=left, clip=false]
   \fill[sblue, opacity=0.06] (axis cs:1.2,30) rectangle (axis cs:260,460);
   \fill[sorange, opacity=0.07] (axis cs:1.2,-420) rectangle (axis cs:260,-20);
   \draw[ink2, dashed, line width=0.5pt] (axis cs:1.2,30) -- (axis cs:260,30);
@@ -60,13 +60,17 @@
   \node[font=\sffamily\scriptsize, text=ink2, anchor=north west] at (axis cs:1.25,-20) {reject at \textminus 20 or below};
   \addplot[only marks, mark=*, mark size=2.4pt, draw=white, fill=sblue, line width=0.5pt] coordinates {
     (1.6,111) (1.8,141) (1.9,153) (21.6,208) (21.7,107) (20.6,131) (20.8,110) (22.5,145) (22.8,122)
-    (65.2,143) (3.2,389) (4.0,353) (60.7,134) (181.9,139)
-    (64.4,55) (3.6,399) (4.0,350) (59.7,5) (180.7,69)
-    (62.9,32) (6.7,52) (7.1,73) (61.6,31) (182.6,41)};
-  \addlegendentry{The enrolled processor answered (24 jobs)}
+    (3.2,389) (4.0,353) (3.6,399) (4.0,350) (6.7,52) (7.1,73)};
+  \addlegendentry{Enrolled processor, development set (15 jobs)}
+  \addplot[only marks, mark=o, mark size=2.3pt, draw=sblue, line width=1pt] coordinates {
+    (65.2,143) (60.7,134) (181.9,139) (64.4,55) (59.7,5) (180.7,69) (62.9,32) (61.6,31) (182.6,41)};
+  \addlegendentry{Enrolled processor, later jobs (9 jobs)}
   \addplot[only marks, mark=triangle*, mark size=3.2pt, draw=white, fill=sorange, line width=0.5pt] coordinates {
-    (2.2,-15) (4.1,-83) (21.0,-94) (23.0,-72) (4.8,-365) (64.9,-205) (4.4,-178) (7.7,-171)};
-  \addlegendentry{Another processor of the same model answered (8 jobs)}
+    (2.2,-15) (4.1,-83) (21.0,-94) (23.0,-72) (4.8,-365) (4.4,-178) (7.7,-171)};
+  \addlegendentry{Another processor, development set (7 jobs)}
+  \addplot[only marks, mark=triangle, mark size=3.0pt, draw=sorange, line width=1pt] coordinates {
+    (64.9,-205)};
+  \addlegendentry{Another processor, later job (1 job)}
 \end{axis}
 \end{tikzpicture}}
 

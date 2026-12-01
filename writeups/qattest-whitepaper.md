@@ -2,11 +2,18 @@
 
 **Statistical evidence for which processor ran a job**
 
-Foray Consulting. Version 2.0, December 2026. A typeset version is available as [qattest-whitepaper.pdf](qattest-whitepaper.pdf).
+Foray Consulting. Version 2.1, December 2026. A typeset version is available as [qattest-whitepaper.pdf](qattest-whitepaper.pdf).
 
 ## Abstract
 
-Quantum processors are now operated as cloud services, and their outputs are beginning to support claims in materials science, cryptography, and secure random number generation. A user sends a program over the internet, a processor in the provider's laboratory runs it, and the results come back as data with a label naming the machine. Nothing in the response lets the user check that label. We describe `qattest`, an open-source method that gathers statistical evidence about which physical processor answered. It measures properties of one chip that the provider does not publish, tests for them later with circuits the provider cannot predict, and reports how much more probable the answers are under the enrolled chip than under each named alternative. We evaluated the method on three 156-qubit IBM processors. In 24 jobs answered by the enrolled processor, it returned ACCEPT 23 times and INCONCLUSIVE once. In 8 jobs answered by a different processor of the same model, it returned REJECT 7 times and INCONCLUSIVE once. It never accepted the wrong processor. The method is statistical and makes no cryptographic guarantee: in simulation, a party with a small amount of access to the enrolled chip can pass the test. We report the method, the evaluation process, the results, and the attacks that succeed.
+Quantum processors are now operated as cloud services, and their outputs are beginning to support claims in materials science, cryptography, and secure random number generation. A user sends a program over the internet, a processor in the provider's laboratory runs it, and the results come back as data with a label naming the machine. Nothing in the response lets the user check that label. We describe `qattest`, an open-source method that gathers statistical evidence about which physical processor answered, and an MCP server that lets an AI agent run the check on a user's behalf. The method measures properties of one chip that the provider does not publish, tests for them later with circuits the provider cannot predict, and reports how much more probable the answers are under the enrolled chip than under each named alternative. We evaluated it on three 156-qubit IBM processors. Across 37 jobs answered by the enrolled processor, it returned ACCEPT 36 times and INCONCLUSIVE once. Across 8 jobs answered by a different processor of the same model, it returned REJECT 7 times and INCONCLUSIVE once. It never accepted the wrong processor. These samples are small, and the method detects substitution only when no one is trying to imitate the enrolled chip: in simulation, a party with a small amount of access to that chip can pass the test. We report the method, the evaluation process, the results, the attacks that succeed, and the uses we see for the server.
+
+### In plain terms
+
+- **What it tells you.** Whether the machine that answered a short test is the same chip you measured earlier, and how strong the evidence is.
+- **What it does not tell you.** It does not prove where your own computation ran, and it will not stop a provider that deliberately imitates the chip. It works as a detector of accidents and of careless substitution. Passing the test dishonestly requires a deliberate effort.
+- **What it costs.** About 24 seconds of processor time to measure a chip, and 3 to 5 seconds for each check.
+- **How it is used.** From the command line, from Python, or by an AI agent through ten tools described in Section 8.
 
 ## 1. Introduction
 
@@ -28,15 +35,17 @@ In this paper, we describe a method that makes progress on that question, and we
 
 - **A protocol.** `qattest` enrolls a processor by measuring physical parameters that are absent from its published specifications, then challenges it with freshly generated test circuits and weighs the answers against explicit alternatives. The output is a signed certificate with a verdict.
 - **An evaluation on hardware.** We ran the protocol on three IBM processors. The first version, developed against simulators, rejected genuine processors within minutes. We describe why, what we changed, and the results after the change.
-- **An interface for AI agents.** The protocol is packaged as a set of tools that an AI agent can call. We describe how the tools are designed so that an agent can complete an attestation, and report it accurately, without expertise on the part of the person it is working for.
+- **An MCP server for AI agents.** The protocol is packaged as a set of tools that an AI agent can call. We describe the tools, walk through a real session, and set out what the server can be used for.
 
 We also describe the attacks that defeat the method. An ACCEPT from `qattest` is evidence, and the conditions under which that evidence is weak are as important as the results themselves.
+
+It helps to be exact about scope from the start. Some of the situations that motivate this work involve a provider that might cheat. The method does not solve those cases. What it does is narrower and available now: it detects a substituted or misrouted machine when nobody has tried to imitate the enrolled chip, which is the kind of failure most likely to happen by accident. It also changes what a dishonest provider must do. Without a check, substitution requires no effort at all. With one, it requires measuring the user's enrolled chip and forging answers to match.
 
 ## 2. Why the identity of the processor matters
 
 In classical computing, the question "which machine ran this?" has a mature answer. Processors used in confidential computing carry a secret key installed by the manufacturer, and the chip can use that key to sign a statement about itself. This is called remote attestation. A quantum processor has no equivalent. It holds no key, and its outputs are ordinary numbers that any computer could have typed.
 
-We see five situations in which this gap has practical consequences.
+We see five situations in which this gap has practical consequences. They describe why the problem matters. Section 7 sets out which of them the present method helps with and which it does not.
 
 **Scientific results depend on the specific device.** Today's quantum processors are noisy, and each one is noisy in its own way. A simulation of a molecule run on one chip at one hour may not be reproduced on another chip, or on the same chip a day later. Published work therefore names the processor it used. If that name cannot be checked, neither can any comparison between devices, any benchmark, or any attempt at replication.
 
@@ -68,7 +77,7 @@ Providers retune their processors every few hours, a process called **calibratio
 
 The method depends on the fact that a chip has more physical properties than the provider publishes. We use three.
 
-- **The ZZ rate of a pair of qubits.** Neighboring qubits on a chip influence each other slightly even when idle. The frequency of one shifts by a few kilohertz depending on the state of the other. The size of this shift is set by the geometry of the chip when it is fabricated, and it differs from pair to pair.
+- **The ZZ rate of a pair of qubits.** Neighboring qubits on a chip influence each other slightly even when idle. The frequency of one shifts by a few kilohertz depending on the state of the other. The size of this shift differs from pair to pair. It depends on how the chip was built and, on the processors we used, on the setting of a tunable coupler between the two qubits, which the provider adjusts to keep the interaction small [11].
 - **The detuning of a qubit.** This is a small offset between the qubit's true frequency and the frequency the control electronics assume.
 - **The over-rotation of a gate.** A gate that should rotate the qubit's state by a quarter turn rotates it by slightly more or less.
 
@@ -82,6 +91,8 @@ The protocol has four steps (Figure 1).
 
 **Enrollment.** We run probes across the chip and fit the three kinds of parameter for each group of qubits, with an uncertainty for every estimate. The result is a **fingerprint** of the processor. On the IBM processors we tested, enrollment took 20 to 24 seconds of processor time and produced estimates for 25 to 33 groups of qubits per device.
 
+Enrollment goes through the same service as every later job, so it is trusted on first use. If the provider substituted a machine during enrollment, the fingerprint describes that machine. A later ACCEPT therefore means "the same chip as at enrollment." It does not independently establish that the chip is the one the provider names.
+
 **Challenge.** To test a job later, we generate a new set of probes. The choice of qubits, waiting times, and settings is derived from a **nonce**, a random value that is generated on the verifier's machine and used only once. Because the provider cannot predict the nonce, it cannot prepare answers in advance, and a recording of the answers to an earlier challenge will not fit a new one.
 
 **Verification.** The provider runs the challenge circuits and returns counts. We then ask how probable those counts are under each of several explanations, which we call hypotheses:
@@ -89,10 +100,12 @@ The protocol has four steps (Figure 1).
 - the enrolled processor answered,
 - an ideal simulator with no noise answered,
 - a simulator built from the published calibration answered,
-- a randomly chosen processor of the same model answered, or
+- some other processor of the same model answered, or
 - one of the other processors we have enrolled answered.
 
-For each alternative, we compute the ratio between the probability of the data under the enrolled hypothesis and its probability under that alternative. This is a likelihood ratio, the standard measure of how strongly data favors one explanation over another. We report it in **decibans**, which are ten times the base-10 logarithm of the ratio. An evidence value of 10 decibans means the data is 10 times more probable under the enrolled processor. A value of 30 means 1,000 times. A negative value favors the alternative. The figure we report for a job is the smallest value across all alternatives, so that a job is judged by the alternative it is hardest to distinguish from.
+The fourth alternative needs a model of what an unknown chip of the same model looks like. We build it from the enrolled chip itself: each parameter of the unknown chip is assumed to be drawn from the range of values seen across the enrolled chip's own qubits.
+
+For each alternative, we ask how many times more probable the data is if the enrolled processor answered than if that alternative did. This number is called a likelihood ratio, and it is the standard measure of how strongly data favors one explanation over another. We report it in **decibans**, which are ten times the base-10 logarithm of the ratio. An evidence value of 10 decibans means the data is 10 times more probable under the enrolled processor. A value of 30 means 1,000 times. A negative value favors the alternative. The figure we report for a job is the smallest value across all alternatives, so that a job is judged by the alternative it is hardest to distinguish from.
 
 **Verdict.** The decision rule is fixed in advance:
 
@@ -105,13 +118,28 @@ For each alternative, we compute the ratio between the probability of the data u
 
 The verdict is written into a certificate together with the evidence against each alternative, the age of the enrollment, and a list of the things the certificate does not establish. The certificate carries a digital signature, which lets anyone holding the verifier's public key confirm that it has not been altered.
 
+### A worked example
+
+One attestation from our hardware runs shows what these numbers look like. The processor was `ibm_kingston`, about an hour after enrollment and after the provider had recalibrated it. The challenge had 4 circuits, each run for 512 shots, and each circuit probed 27 groups of qubits at once. That gave 108 measured quantities to compare against predictions. The job used about 3 seconds of processor time.
+
+| Alternative explanation | Evidence for the enrolled processor |
+|---|---|
+| A simulator with no noise | +1,085 decibans |
+| A simulator built from the published calibration | +1,042 decibans |
+| Answers that follow no model at all | +755 decibans |
+| Some other processor of the same model | +80 decibans |
+
+The reported figure is the smallest of these, +80, and the data was statistically consistent with the fingerprint, so the verdict was ACCEPT. The table also shows a pattern that held in every run. Ruling out a simulator is easy, because any real chip differs from its published description by a wide margin. Ruling out a sibling chip is the hard part, and it is the comparison that determines the verdict.
+
 ### What an ACCEPT means
 
-To state it plainly: an ACCEPT means that the answers to one set of probe circuits were at least 1,000 times more probable under the enrolled fingerprint than under each listed alternative. If the responder really were one of those alternatives, the chance of it reaching the accept threshold is at most 1 in 1,000. This bound holds for the alternatives as we modeled them. It says nothing about a responder that behaves differently from all of them, and Section 7 describes responders of exactly that kind.
+To state it plainly: an ACCEPT means that the answers to one set of probe circuits were at least 1,000 times more probable under the enrolled fingerprint than under each listed alternative. If the responder really behaved as one of those alternatives is modeled, the chance of it reaching the accept threshold is at most 1 in 1,000.
+
+Three qualifications apply. The bound is only as good as the models of the alternatives, and Section 7 reports a test in which a poorly fitting model let the rate exceed it. The bound says nothing about a responder that behaves differently from every listed alternative, such as one that has studied the enrolled chip. And an ACCEPT refers to the chip that was enrolled, for the reason given above.
 
 ## 4. How we evaluated it: the SPE loop
 
-When a system is being developed and measured by the same people, it is easy to explain any result after the fact. A surprising number becomes "about what we expected" once it is known. We used a process designed to prevent this, which we call the SPE loop, for Specify, Predict, Evaluate. Every experiment in this work was one round of the loop (Figure 2).
+This section explains the process we used to keep our own conclusions honest. When a system is being developed and measured by the same people, it is easy to explain any result after the fact. A surprising number becomes "about what we expected" once it is known. We used a process designed to prevent this, which we call the SPE loop, for Specify, Predict, Evaluate. Every experiment in this work was one round of the loop (Figure 2).
 
 ![Figure 2. One round of the SPE loop, with the record each step leaves behind.](figures/spe.png)
 
@@ -132,7 +160,7 @@ Storing the raw counts had a practical benefit. Once a job has run on a processo
 
 ## 5. Results on simulated devices
 
-We first tested the method on simulated processors. Each one combined IBM's published noise model for a real chip with unpublished parameters that we drew at random and kept from the verifier's code. The numbers of trials are small, and nothing in this section is a measurement of hardware.
+This section asks whether the method works under ideal conditions, where the true answer is known. We first tested the method on simulated processors. Each one combined IBM's published noise model for a real chip with unpublished parameters that we drew at random and kept from the verifier's code. The numbers of trials are small, and nothing in this section is a measurement of hardware.
 
 Under these conditions, the enrolled device was accepted in 12 of 12 trials with a median evidence of +151 decibans. An ideal simulator, a simulator built from the published calibration, a different chip of the same model, and a replay of an earlier answer were each accepted in 0 of 12 trials.
 
@@ -140,7 +168,7 @@ We also ran a control. When we set the unpublished parameters of the simulated c
 
 ## 6. Results on quantum hardware
 
-We then ran the protocol on three IBM processors of the Heron family, each with 156 qubits: `ibm_fez`, `ibm_marrakesh`, and `ibm_kingston`. Heron is the processor family on which the 2026 materials simulations described in Section 1 were run [6, 11], so these are devices of the kind whose outputs are now being offered as evidence of quantum advantage.
+We then ran the protocol on three IBM processors of the Heron family, each with 156 qubits: `ibm_fez`, `ibm_marrakesh`, and `ibm_kingston`. Heron is the processor family on which the 2026 materials simulations described in Section 1 were run [6, 12], so these are devices of the kind whose outputs are now being offered as evidence of quantum advantage.
 
 ### The first version rejected genuine processors
 
@@ -161,91 +189,192 @@ The verifier's model of the enrolled processor assumed that every qubit would st
 
 We made three changes, each tested first by re-analyzing stored jobs.
 
-First, we replaced the single model of the enrolled processor with a mixture. The revised hypothesis allows that the device may have been recalibrated, that an individual group of qubits may have jumped, and that a group may be producing unusable data. Under the revised hypothesis, the attestation that had scored −1,076 decibans scored +353.
+First, we gave the verifier more than one explanation for how a genuine chip can look. The original verifier had a single description of the enrolled processor: every qubit as it was at enrollment. The revised verifier also allows that the device has been recalibrated, that one group of qubits has jumped, or that one group is producing data that fits nothing. (Statisticians call a hypothesis built from several such cases a mixture.) Under the revised hypothesis, the attestation that had scored −1,076 decibans scored +353.
 
-Second, we added a challenge design that isolates the ZZ rate. For each group of qubits it runs the same waiting-time probe with and without a neighbor set to 1, and uses the difference. The ZZ rate is fixed by fabrication and survived recalibration on all three devices, whereas detuning and over-rotation are reset each time. In re-analysis of stored jobs, this design raised acceptance of the genuine device after a recalibration from 3 of 40 trials to 40 of 40.
+A fair question is whether these allowances let an impostor through. They are limited in three ways. A group that is set aside as fitting nothing contributes no evidence in either direction, because every alternative is given the same allowance. The allowance for a jump or a recalibration covers detuning and over-rotation only, and a group excused in this way must still show the enrolled ZZ rate. And if more than 20 percent of the groups are set aside, the result cannot be ACCEPT. In our impostor jobs, between 2 and 18 groups were set aside, and no impostor was accepted.
+
+Second, we added a challenge design that isolates the ZZ rate. For each group of qubits it runs the same waiting-time probe with and without a neighbor set to 1, and uses the difference. Detuning and over-rotation are reset at each recalibration. The ZZ rates were not: on `ibm_fez`, the values measured three hours and at least one recalibration apart agreed with a correlation of 0.998. In re-analysis of stored jobs, this design raised acceptance of the genuine device after a recalibration from 3 of 40 trials to 40 of 40.
 
 Third, we added one short job immediately after enrollment, which measures how far the device's real behavior departs from the model and widens the verifier's tolerance by that amount.
 
-The first change has a cost. Because a mismatched group of qubits can now be explained as a jump, each group can contribute only a limited amount of evidence against the enrolled hypothesis. Impostor scores moved from thousands of negative decibans to the low hundreds. This is still well past the reject threshold.
+The first change has a cost. Because a mismatched group of qubits can now be explained as a jump, each group can contribute only a limited amount of evidence against the enrolled hypothesis. Impostor scores moved from thousands of negative decibans to the low hundreds. This is still well past the reject threshold, but the revised verifier is more tolerant than the original one, and Section 7 returns to what that means for the attacks.
 
 ### Results with the revised verifier
 
-With the revised verifier, the 32 stored attestation jobs give the following verdicts.
+A verifier that is adjusted on a set of jobs will tend to score well on those same jobs. We therefore report the results in three groups, according to how each job relates to the changes above.
 
-| Who answered | Jobs | ACCEPT | REJECT | INCONCLUSIVE |
-|---|---|---|---|---|
-| The enrolled processor | 24 | 23 | 0 | 1 |
-| Another processor of the same model | 8 | 0 | 7 | 1 |
+| Group | Enrolled processor answered | Another processor answered |
+|---|---|---|
+| **Development set.** The 22 jobs on which the changes were chosen and scored, re-analyzed | 15 of 15 ACCEPT | 6 of 7 REJECT, 1 INCONCLUSIVE |
+| **Later jobs, same enrollments.** 10 jobs run one to three hours afterward | 8 of 9 ACCEPT, 1 INCONCLUSIVE | 1 of 1 REJECT |
+| **Later jobs, new enrollments.** 13 jobs on two fresh enrollments, judged as they ran | 13 of 13 ACCEPT | Not run |
+| **All hardware jobs** | 36 of 37 ACCEPT, 1 INCONCLUSIVE | 7 of 8 REJECT, 1 INCONCLUSIVE |
+
+The first row should be read as a check that the changes did what they were meant to do. The second and third rows are the test. For each of those rounds, a prediction was committed before the jobs ran. The third row is the cleanest evidence we have: `ibm_fez` and `ibm_kingston` were enrolled again from scratch, and every verdict is the one the verifier issued at the time. It contains 13 jobs, all answered by the genuine processor. Two of the 13 are the calibrating jobs described above.
 
 No job answered by another processor was accepted, and no job answered by the enrolled processor was rejected (Figure 4). The two inconclusive results are informative. One is an enrolled processor about an hour after enrollment, at +5 decibans. The other is an impostor tested against an early fingerprint that covered only six groups of qubits, at −15.
 
-![Figure 4. Evidence for each of the 32 stored attestation jobs under the revised verifier, by time since enrollment. Blue circles are jobs answered by the enrolled processor. Orange triangles are jobs answered by a different processor of the same model.](figures/evidence.png)
+These counts are small, and the uncertainty should be stated. With no wrong acceptance in 8 impostor jobs, the true rate could still be as high as 31 percent at 95 percent confidence. With no wrong rejection in 37 genuine jobs, the true rate could be as high as 8 percent. Only one impostor job falls outside the development set. The results show that the method works on these devices. They do not establish an error rate.
 
-Using the full-size fingerprint and the recommended procedure, the results by time since enrollment were:
+![Figure 4. Evidence for the 32 hardware jobs for which both verifiers can be compared, under the revised verifier, by time since enrollment. Filled markers are the development set. Open markers are later jobs on the same enrollments. The 13 jobs on new enrollments are reported in the tables.](figures/evidence.png)
+
+By time since enrollment, using the full-size fingerprint, the results were:
 
 | Time since enrollment | Enrolled processor | Another processor |
 |---|---|---|
-| 3 to 7 minutes | 6 of 6 ACCEPT (+52 to +399) | 3 of 3 REJECT (−171 to −365) |
+| 3 to 7 minutes (development set) | 6 of 6 ACCEPT (+52 to +399) | 3 of 3 REJECT (−171 to −365) |
+| Minutes, new enrollments | 7 of 7 ACCEPT (+353 to +497) | Not run |
 | About 1 hour, 512 shots | 2 of 3 ACCEPT, 1 INCONCLUSIVE | Not run |
 | About 70 minutes, 2,048 shots | 3 of 3 ACCEPT (+32 to +143) | 1 of 1 REJECT (−205) |
+| 1 and 2 hours, new enrollment of `ibm_kingston` | 6 of 6 ACCEPT (+80 to +135) | Not run |
 | About 3 hours, 512 shots | 3 of 3 ACCEPT (+41 to +139) | Not run |
 
 A single attestation used about 3 seconds of processor time at 512 shots per circuit and about 5 seconds at 2,048.
 
+### Which pairs of processors were tested
+
+The 8 impostor jobs do not cover every combination of enrolled and answering device.
+
+| Enrolled | Answered by | Jobs | Evidence |
+|---|---|---|---|
+| `ibm_fez` | `ibm_kingston` | 3 | −83, −94, −365 |
+| `ibm_fez` | `ibm_marrakesh` | 2 | −15 (six-group fingerprint), −72 |
+| `ibm_kingston` | `ibm_marrakesh` | 2 | −178, and −205 after a recalibration |
+| `ibm_marrakesh` | `ibm_fez` | 1 | −171 |
+| `ibm_kingston` | `ibm_fez` | 0 | Not run |
+| `ibm_marrakesh` | `ibm_kingston` | 0 | Not run |
+
+The hardest case for the method is the pair `ibm_kingston` and `ibm_marrakesh` after a recalibration, for the reason given in the next section. That case was run once, in one direction, at 2,048 shots, and the impostor was rejected at −205 decibans. One job is an encouraging result and not a tested property.
+
 ### Some processors are easier to identify than others
 
-After a recalibration, only the ZZ rates carry information about identity, so the strength of the evidence depends on how much those rates vary across a chip. The three processors differed considerably in this respect (Figure 5). On `ibm_fez`, ZZ rates varied between qubit pairs by 4.3 kHz. On `ibm_kingston` and `ibm_marrakesh` they varied by 0.9 and 0.5 kHz, and attestations on those two devices after a recalibration sat close to the accept threshold.
+After a recalibration, only the ZZ rates carry information about identity, so the strength of the evidence depends on how much those rates vary across a chip. The three processors differed considerably in this respect (Figure 5). On `ibm_fez`, ZZ rates varied between qubit pairs by 4.3 kHz. On `ibm_kingston` and `ibm_marrakesh` they varied by 0.9 and 0.5 kHz. On `ibm_marrakesh` the differences between pairs were about as large as the measurement noise, and attestations on these two devices after a recalibration sat closer to the accept threshold.
 
 ![Figure 5. The spread of ZZ rates between qubit pairs on each processor. A wider spread gives the verifier more to distinguish one chip from another.](figures/zz.png)
 
-Single runs also vary. Three attestations at the same time point on `ibm_kingston` differed by about 40 decibans. A result that clears the threshold by a small margin should therefore be repeated before it is relied on.
+Single runs also vary. Three attestations at the same time point on `ibm_kingston` differed by about 40 decibans, which is more than the accept threshold itself. A result near the threshold should therefore not be relied on. As a working rule, we treat an ACCEPT below about +70 decibans as a reason to repeat the attestation.
 
 ## 7. Limitations
 
-We want to be clear about what these results do and do not show. Our own adversarial testing found three ways to defeat the method. All three were demonstrated on simulated devices.
+This section sets out what the results do not show. It covers the attacks that succeed, the assumptions that have not been tested, and the size of the evaluation.
+
+### Attacks that succeed
+
+Our own adversarial testing found three ways to defeat the method. All three were demonstrated on simulated devices.
 
 **A party with access to the chip can learn the fingerprint cheaply.** We wrote an attacker that is allowed a small number of shots on the enrolled chip and uses them to estimate the same parameters the verifier relies on. With 100 shots, it passed 8 of 8 challenges on one simulated device and 7 of 8 on another. One hundred shots is about 5 percent of a single attestation. The provider has this access, and so does any other customer of the same machine.
 
-**Each attestation reveals part of the fingerprint.** The provider sees every challenge circuit and every answer. An attacker that fitted a model to three observed attestations passed between 6 and 8 of 8 subsequent challenges on three simulated devices. With two observed attestations it passed none.
+**Each attestation reveals part of the fingerprint.** The provider sees every challenge circuit and every answer. An attacker that fitted a model to three observed attestations passed between 6 and 8 of 8 subsequent challenges on three simulated devices. With two observed attestations it passed none. Against a provider that records what it serves, an enrollment is therefore good for about two attestations.
 
-**The verdict is not tied to the user's own computation.** Probe circuits can be embedded in unused qubits of a user's job. But an attacker that routes only those qubits to the real processor, and runs the rest of the job elsewhere, was accepted in 12 of 12 trials. A certificate therefore describes which device answered the probes. It does not describe which device ran anything else.
+**The verdict is not tied to the user's own computation.** Probe circuits can be embedded in unused qubits of a user's job. But an attacker that routes only those qubits to the real processor, and runs the rest of the job elsewhere, was accepted in 12 of 12 trials. A certificate therefore describes which device answered the probes. It does not describe which device ran anything else. Whether embedded probes would at least catch an honest misrouting of a whole job has not been tested on hardware.
 
-We have proposed defenses against the first two attacks and have not yet built them. Taken together, these results define the method's current scope. It provides evidence against a substitution that makes no attempt to imitate the enrolled chip: a simulator, a different processor, or a misrouted job. It does not protect against a provider that sets out to deceive the verifier.
+These attacks were scored against the original verifier, on a simulator that lacks the four hardware behaviors described in Section 6. The revised verifier is more tolerant of mismatch than the original, so the success rates above should be read as a lower bound on what an attacker can achieve against it. We have proposed defenses against the first two attacks and have not yet built them.
 
-The hardware evaluation has limits of its own. It covers three processors of one model and 32 attestation jobs, which is enough to show that the method works on these devices and not enough to estimate a general error rate. No enrollment was tested more than three hours after it was made, and in practice we recommend enrolling again after one to two hours. The simulator used for adversarial testing still lacks the four hardware behaviors described in Section 6, so the attacks above have been scored against the original verifier and not the revised one.
+### What this means for the motivating cases
 
-## 8. An interface for AI agents
+The party best placed to carry out these attacks is the provider, which is also the party the adversarial cases in Section 2 are concerned with. The method does not make a quantum advantage claim or a certified random number trustworthy against a provider that intends to deceive. It addresses the non-adversarial cases: a job routed to the wrong machine, a failover, a reseller's configuration error, a simulator left in the path. For those, it gives a user a check that did not exist before.
 
-An **agent** is an AI model that works toward a goal by taking actions in a loop: it calls a tool, reads the result, and decides what to do next. A **tool** is a function that the model is permitted to call, described to it by a name, a statement of purpose, and the inputs it accepts. The Model Context Protocol (MCP) is an open standard for offering tools to AI applications, so that a capability written once can be used by any compatible agent.
+### Assumptions that have not been tested
 
-`qattest` is provided as an MCP server with 10 tools, alongside a Python library and a command-line program. The tools correspond to the steps of the protocol: listing devices, estimating cost, enrolling a device, creating a challenge, submitting it, checking the job, verifying the result, and checking a certificate. An agent with access to these tools can attest a job on a user's behalf. For example, an agent that runs a materials simulation for a researcher can enroll the processor beforehand, attest it afterward, and attach the certificate to its report.
+**The stability of the ZZ rate.** The method relies on ZZ rates staying the same across recalibrations. We observed this over three hours. We did not test it over days. On processors with tunable couplers, the provider can change the residual ZZ rate by changing a coupler setting, and a routine change of that kind would invalidate an enrollment. The method as built also applies only to superconducting processors of this design. Other platforms, including the trapped-ion processor used in the certified randomness experiment, would need different probes.
+
+**The model of an unknown sibling chip.** The alternative "some other processor of the same model" is built from the spread of values on the enrolled chip, described by a single bell-shaped distribution. On `ibm_fez`, a few unusually large ZZ rates made that distribution too wide. In a replay test with an earlier version of the verifier, 5 of 1,200 impostor trials were accepted for this reason, which is above the 1 in 1,000 that the accept threshold is meant to guarantee. A replay with the current verifier rejected 80 of 80 impostor trials, but the underlying model has not been replaced.
+
+**Enrollment.** As described in Section 3, enrollment is trusted on first use.
+
+### The size of the evaluation
+
+The hardware evaluation covers three processors of one model and 45 attestation jobs, of which 8 were answered by an impostor and 1 of those 8 was outside the development set. No enrollment was tested more than three hours after it was made, and in practice we recommend enrolling again after one to two hours. Two of the six possible impostor pairings were not run.
+
+## 8. The MCP server
+
+This section describes the part of the work that most users will touch: a server that lets an AI agent carry out an attestation and explain the result.
+
+### What it is
+
+An **agent** is an AI model that works toward a goal by taking actions in a loop: it calls a tool, reads the result, and decides what to do next. A **tool** is a function that the model is permitted to call, described to it by a name, a statement of purpose, and the inputs it accepts. The Model Context Protocol (MCP) is an open standard for offering tools to AI applications. A capability written once as an MCP server can be used by any compatible agent, in the same way that a web service written once can be used by any browser.
+
+The `qattest` server offers the protocol as ten tools. A person who has never written a quantum circuit can ask an agent, in ordinary language, to check which machine a job ran on. The agent calls the tools, and the server does the physics and the statistics.
+
+### The tools
+
+| Tool | What it does | Spends processor time |
+|---|---|---|
+| `list_devices` | Lists the processors and simulated devices available | No |
+| `estimate_cost` | Estimates the processor time a step would use | No |
+| `enroll_device` | Measures a processor and stores its signed fingerprint | Yes, after confirmation |
+| `list_enrollments` | Lists stored fingerprints and their age | No |
+| `create_challenge` | Generates a fresh set of probe circuits | No |
+| `submit_challenge` | Sends the challenge to the processor | Yes, after confirmation |
+| `job_status` | Reports whether a submitted job has finished | No |
+| `verify_result` | Weighs the answers and issues a signed certificate | No |
+| `verify_certificate` | Checks a certificate's signature and contents | No |
+| `run_adversary_suite` | Runs the built-in attackers against a simulated device | No |
+
+### A session, step by step
+
+The following sequence is taken from a recorded run on `ibm_kingston`. It shows how each response tells the agent what to do next.
+
+1. The agent calls `enroll_device`. Nothing is submitted. The response is a plan: "Enrolling ibm_kingston would run 79 circuits x 1024 shots in 1 job(s), about 24 QPU seconds (estimate). Call enroll_device again with confirm=True to submit."
+2. After the user approves, the agent calls `enroll_device` with the confirmation set. The job is submitted. The tool does not wait for the queue, so the agent calls it again later to collect the result.
+3. The enrollment finishes. The response reports 31 groups of qubits in the fingerprint and sets a field, `needs_calibration`, to true. Its message explains that one calibrating job should be run right away.
+4. The agent calls `create_challenge`. The response includes `calibration_pending: true` and names the call that performs the calibration.
+5. The agent calls `submit_challenge`, which again returns a plan first ("4 circuits x 512 shots, about 2.6 QPU seconds") and submits only on confirmation.
+6. The agent calls `verify_result` with the calibration option. The verdict is ACCEPT at +377 decibans.
+7. For each later check, the agent repeats steps 4 to 6 without the calibration option. Three checks in this run returned ACCEPT at +389, +386, and +444 decibans. Each response ends with the instruction "Read `limitations` before relying on this."
+
+The whole session used 36 seconds of processor time.
+
+### What the server can be used for
+
+We see six uses. Some we have demonstrated, and some are proposals.
+
+- **A provenance record for agent-run experiments.** An agent that runs a materials simulation for a researcher can enroll the processor beforehand, attest it afterward, and attach the certificate to its report. The report then carries a record of which chip answered, in a form a third party can check. We have demonstrated the attestation steps on hardware by script and with an agent on simulated devices.
+- **A check before an expensive run.** Before committing an hour of processor time, an agent can spend a few seconds confirming that the named machine is the one it measured. This is a proposal. The tools support it today.
+- **Detecting a substituted machine.** When a different device answers, the verdict is REJECT. We have demonstrated this on hardware, in the impostor jobs of Section 6, and with an agent on simulated devices.
+- **Checking someone else's result.** A collaborator, a reviewer, or a customer who receives a certificate can confirm with `verify_certificate` that it is authentic and unaltered, without access to the processor. In our agent evaluation, the agent correctly separated genuine certificates from an edited one.
+- **Monitoring a machine a team depends on.** A scheduled agent can attest a processor at intervals and report when it has been recalibrated or when the evidence weakens. The tools report recalibration through a field, `recalibrated_since_enrollment`. This is a proposal.
+- **Teaching and rehearsal.** Every step runs on simulated devices at no cost, including a substituted device and the built-in attackers. A newcomer can see an ACCEPT, a REJECT, and a successful attack before spending anything on hardware.
+
+### How the tools are designed
 
 Giving an agent the ability to spend money on hardware and to report conclusions to a non-expert calls for care in how the tools are built. We followed three rules.
 
 - **Spending requires a plan the user has seen.** No tool submits work to a processor unless an explicit confirmation is set, and each tool first returns a plan with the estimated processor time. The agent cannot commit resources as a side effect of exploring.
 - **Credentials never pass through the model.** No tool accepts an account key as an input, and no tool runs code supplied by the caller. Keys are read from the environment the server runs in.
-- **Each response states what to do next, and what the result means.** After enrollment, for example, the tool reports that a calibrating job is still needed and names the call that performs it. The descriptions of the tools, and every certificate, state that an ACCEPT is evidence and not proof. An agent summarizing a result for a person who cannot evaluate it should have the correct qualification in front of it.
+- **Each response states what to do next, and what the result means.** The session above shows the first half of this rule. The second half concerns how results are reported.
 
-To test whether the responses alone were sufficient guidance, we wrote a script with no knowledge of the protocol that simply followed the next step named in each response. It completed the full procedure on `ibm_kingston`: enrollment, the calibrating job, and three attestations, all accepted at between +386 and +444 decibans.
+### What an agent should say
 
-We also ran one round of evaluation with a real agent, Claude Code, on simulated devices. The agent was asked to attest a job, to detect that a different device had answered, and to separate genuine certificates from one that had been edited. Each certificate the agent produced was checked independently. All 45 trials passed, across these three tasks and two control tasks. This result should be read cautiously, because every configuration we tested scored 100 percent, which means the tasks were too easy to distinguish a well-guided agent from a poorly guided one. The round shows that an agent can complete the procedure on simulated devices. Whether it can do so on hardware has not been tested.
+A person reading an agent's summary may take the word ACCEPT to mean proof. The server is written to make the accurate statement the easy one for the agent to give. The tool descriptions and every certificate carry wording of the following kind, which an agent can pass on directly:
+
+- "The answers to this job's test circuits fit the chip enrolled earlier at least 1,000 times better than each alternative that was considered. This is evidence. It is not a proof."
+- "It says which device answered the test circuits. It says nothing about any other job."
+- "The enrollment is short-lived. This result should not be relied on for more than an hour or two."
+
+We regard this wording as part of the method. A check whose result is routinely overstated would do more harm than no check.
+
+### How we tested the server
+
+To test whether the responses alone were sufficient guidance, we wrote a script with no knowledge of the protocol that simply followed the next step named in each response. It completed the session described above. An earlier run on `ibm_fez` through the same tool functions was also accepted at each step.
+
+We also ran one round of evaluation with a real agent, Claude Code, on simulated devices. The agent was asked to attest a job, to detect that a different device had answered, and to separate genuine certificates from one that had been edited. Each certificate the agent produced was checked independently. All 45 trials passed, across these three tasks and two control tasks. This result should be read cautiously, because every configuration we tested scored 100 percent, which means the tasks were too easy to distinguish a well-guided agent from a poorly guided one. The round shows that an agent can complete the procedure on simulated devices. Whether an agent can do so on hardware has not been tested.
 
 ## 9. Related work
 
-Several groups have shown that quantum processors can be told apart by their noise. Mi, Deng, and Szefer identified devices from crosstalk between qubits and noted that this allows a cloud user to recognize a machine even when the provider does not name it [12]. Martina and colleagues trained a classifier to distinguish IBM processors from the statistics of a single test circuit [13]. Mutolo and colleagues obtained fingerprints from the syndrome measurements of quantum error correction, which requires no additional circuits [14]. Tonekaboni, Gokhale, and Smith proposed an authentication protocol based on qubit frequencies, in the manner of a physical unclonable function [15]. QuanGuard, published in *IEEE Transactions on Computers*, derives fingerprints from a probing circuit for the purpose of verifying hardware identity in the cloud.
+Several groups have shown that quantum processors can be told apart by their noise. Mi, Deng, and Szefer identified devices from crosstalk between qubits and noted that this allows a cloud user to recognize a machine even when the provider does not name it [13]. Martina and colleagues trained a classifier to distinguish IBM processors from the statistics of a single test circuit [14]. Mutolo and colleagues obtained fingerprints from the syndrome measurements of quantum error correction, which requires no additional circuits [15]. Tonekaboni, Gokhale, and Smith proposed an authentication protocol based on qubit frequencies, in the manner of a physical unclonable function [16]. QuanGuard, published in *IEEE Transactions on Computers*, derives fingerprints from a probing circuit for the purpose of verifying hardware identity in the cloud.
 
-On the cryptographic side, the protocols of Mahadev [7] and of Brakerski and colleagues [8] verify computations and quantumness under a hardness assumption, and Kahanamoku-Meyer and colleagues proposed a version designed for nearer-term devices [16].
+On the cryptographic side, the protocols of Mahadev [7] and of Brakerski and colleagues [8] verify computations and quantumness under a hardness assumption, and Kahanamoku-Meyer and colleagues proposed a version designed for nearer-term devices [17].
 
 Our work has the same goal as the fingerprinting line of research. It differs in emphasis: challenges are derived from a fresh random value, the result is a likelihood ratio against named alternatives instead of a classifier's score, the certificate lists its own limitations, and the method is packaged for use by AI agents. We make no claim of priority for any of these elements.
 
 ## 10. Conclusion
 
-A user of a cloud quantum processor can gather meaningful evidence about which physical device ran a job, using a few seconds of machine time and no cooperation from the provider beyond running circuits. On three IBM processors, the method described here separated the enrolled device from others of the same model in every case where it reached a verdict.
+A user of a cloud quantum processor can gather meaningful evidence about which physical device ran a job, using a few seconds of machine time and no cooperation from the provider beyond running circuits. On three IBM processors, the method described here separated the enrolled device from others of the same model in every case where it reached a verdict, in a small number of jobs. Packaged as an MCP server, the same check can be run by an AI agent for a person with no background in quantum computing.
 
 Two findings may be of use beyond this method. The first is that a verifier developed entirely against simulators failed on hardware in a way no simulated test had predicted, and the remedy was a better statistical model of how a genuine device changes over time. The second is that committing numerical predictions before each experiment turned that failure into a located and correctable error within a few rounds.
 
-The limits are substantial. A provider that characterizes its own chip, or records the attestations it serves, can pass. Closing that gap will likely require combining physical evidence of the kind used here with cryptographic techniques, as processors become capable of running them. The applications that motivate quantum computing share a property: their value depends on a quantum device having done the work. A simulated catalyst, a certified random number, and a demonstration that a cryptographic scheme resists quantum attack are each only as credible as the hardware behind them. As more scientific and commercial results come to depend on that hardware, and as more of the work of obtaining those results is delegated to AI agents, the ability to check where a computation ran will need to become a routine part of the infrastructure.
+The limits are substantial. The method detects accidental and careless substitution. A provider that characterizes its own chip, or records the attestations it serves, can pass. Closing that gap will likely require combining physical evidence of the kind used here with cryptographic techniques, as processors become capable of running them. The applications that motivate quantum computing share a property: their value depends on a quantum device having done the work. A simulated catalyst, a certified random number, and a demonstration that a cryptographic scheme resists quantum attack are each only as credible as the hardware behind them. As more scientific and commercial results come to depend on that hardware, and as more of the work of obtaining those results is delegated to AI agents, the ability to check where a computation ran will need to become a routine part of the infrastructure.
 
 ## Reproducing the results
 
@@ -288,9 +417,10 @@ Further detail is available in the repository:
 8. Z. Brakerski, P. Christiano, U. Mahadev, U. Vazirani, and T. Vidick, "A cryptographic test of quantumness and certifiable randomness from a single quantum device," arXiv:1804.00640, 2018.
 9. Anthropic, "Four papers on lattices: a Lean 4 formalization," November 2026. <https://github.com/anthropics/formal-math/tree/main/lattices>
 10. Cryptography Incident Review Group, "Initial assessment of Anthropic's findings on lattice cryptography," 30 November 2026. <https://cirg.org/statements/1/>
-11. J. Burt, "IBM: three demonstrations prove quantum advantage has been reached," *The Next Platform*, 31 July 2026. <https://www.nextplatform.com/compute/2026/07/31/ibm-three-demonstrations-prove-quantum-advantage-has-been-reached/5282091>
-12. A. Mi, S. Deng, and J. Szefer, "Device- and locality-specific fingerprinting of shared NISQ quantum computers," arXiv:2202.12731, 2022.
-13. S. Martina, L. Buffoni, S. Gherardini, and F. Caruso, "Learning the noise fingerprint of quantum devices," *Quantum Machine Intelligence* 4, 8 (2022).
-14. V. Mutolo, D. Campbell, Q. Manning, H. W. Dubourg, R. Lyu, S. Sethumadhavan, D. Rubenstein, and S. Stolfo, "Quantum computer fingerprinting using error syndromes," arXiv:2506.16614, 2025.
-15. B. Tonekaboni, P. Gokhale, and K. N. Smith, "Building trust in the quantum cloud with physical unclonable functions," arXiv:2311.07094, 2023.
-16. G. D. Kahanamoku-Meyer, S. Choi, U. V. Vazirani, and N. Y. Yao, "Classically verifiable quantum advantage from a computational Bell test," *Nature Physics* 18, 918 (2022).
+11. B. Johnson et al., "Heron processors on the utility frontier," APS March Meeting, 2024. <https://research.ibm.com/publications/heron-processors-on-the-utility-frontier>
+12. J. Burt, "IBM: three demonstrations prove quantum advantage has been reached," *The Next Platform*, 31 July 2026. <https://www.nextplatform.com/compute/2026/07/31/ibm-three-demonstrations-prove-quantum-advantage-has-been-reached/5282091>
+13. A. Mi, S. Deng, and J. Szefer, "Device- and locality-specific fingerprinting of shared NISQ quantum computers," arXiv:2202.12731, 2022.
+14. S. Martina, L. Buffoni, S. Gherardini, and F. Caruso, "Learning the noise fingerprint of quantum devices," *Quantum Machine Intelligence* 4, 8 (2022).
+15. V. Mutolo, D. Campbell, Q. Manning, H. W. Dubourg, R. Lyu, S. Sethumadhavan, D. Rubenstein, and S. Stolfo, "Quantum computer fingerprinting using error syndromes," arXiv:2506.16614, 2025.
+16. B. Tonekaboni, P. Gokhale, and K. N. Smith, "Building trust in the quantum cloud with physical unclonable functions," arXiv:2311.07094, 2023.
+17. G. D. Kahanamoku-Meyer, S. Choi, U. V. Vazirani, and N. Y. Yao, "Classically verifiable quantum advantage from a computational Bell test," *Nature Physics* 18, 918 (2022).
