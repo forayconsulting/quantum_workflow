@@ -282,3 +282,49 @@ The user extended the budget on 2026-12-01. I set the session limit to 190 s, wh
 - **C, reset every shot.** Qubits are reset, flipped, left for 40 microseconds, and measured. This drops the no-reset trick. If the line is still there, the trick is not causing it.
 
 Also: one 20,000-shot job each on ibm_marrakesh and ibm_kingston to measure the fixed time in a job and get true frequencies, and a plain stare on ibm_kingston to compare like with like. Estimates: A 13, B 14, C 15, short jobs 3 each, kingston stare 12.
+
+### What happened (entry 11)
+
+Six jobs, all on 2026-12-01 near 17:05 UTC. Billed 3 + 3 + 11 + 13 + 12 + 15 = 57 s. Total 133 s of 190. Picture: `fig/entry11_spectra.png`.
+
+| Job | Id | Chip | Billed |
+|---|---|---|---|
+| Short timing job | `dc7fsg5hdvas73bu2l6g` | ibm_marrakesh | 3 |
+| Short timing job | `dc7fshinj2vs73doe3r0` | ibm_kingston | 3 |
+| S8 plain stare | `dc7fsiqnj2vs73doe3t0` | ibm_kingston | 11 |
+| A tilted sensors | `dc7fsk5hdvas73bu2lb0` | ibm_fez | 13 |
+| B long gap | `dc7fsl6q4uuc73ad6p2g` | ibm_fez | 12 |
+| C reset each shot | `dc7fsmanj2vs73doe430` | ibm_fez | 15 |
+
+**True timing.** The fixed time per job is 1.06 s on ibm_fez, 1.14 s on ibm_marrakesh, and 0.97 s on ibm_kingston. True shot periods for the plain stare are 21.8, 22.8, and 22.5 microseconds. All frequencies below use true time.
+
+**The line, in true time.**
+
+| Recording | Strongest line | Qubits above 12 times |
+|---|---|---|
+| fez S5 plain | 9.81 Hz | 67 |
+| fez A | 9.76 Hz | 50 |
+| fez B long gap | 9.75 Hz | 61 |
+| fez C reset each shot | 9.71 Hz | 73 |
+| marrakesh S6 plain | 9.84 Hz | 14 |
+| kingston S8 plain | 29.44 Hz | 20 |
+
+- ibm_fez also has lines at 19.5, 29.3, and 38.9 Hz. Those are 2, 3, and 4 times 9.75.
+- The ibm_kingston line at 29.44 Hz sits at 3 times the ibm_fez line. So all three chips fit one base rhythm near 9.8 Hz, with ibm_kingston showing mainly the third multiple. I did not expect that.
+- Every recording also has a weaker line between 1.2 and 1.4 Hz. My trend removal distorts that range, so the value is rough.
+
+**B, long gap.** Expectation was: same Hz and a bigger swing if decay speed is changing, or 10 times lower Hz if it is tied to shot count. Result: 9.75 Hz, unchanged. For qubits that follow in both B and a short-gap job, the swing is 3.2 to 3.4 times larger with the 202 microsecond gap. A change in decay speed predicts roughly 2.7 times for a typical qubit. A readout effect predicts 1.
+
+**C, reset each shot.** Expectation was: if the line survives, my no-reset trick is not the cause. Result: 9.71 Hz with 73 qubits. The line survives.
+
+**A, tilted sensors.** Expectation was: if qubit frequencies swing, most tilted sensors follow and the two tilts are in opposite step. Result: 3 to 8 of 64 tilted sensors follow, against 40 to 42 of 92 plain decay sensors in the same job. The tilted sensors are read out the same way as the others and give a 50 percent answer whatever the qubit's state was before, so they are blind to decay and still see readout. They do not carry the line. So the rhythm is not in readout, and qubit frequencies are not swinging by an amount this sensor can see (my estimate of its floor is a few hundred Hz).
+
+**In step or opposite step.** Among followers, phases cluster at two opposite values (two-sided alignment 0.81 to 0.93, where 0 is random). One shared signal drives them, and each qubit responds with its own sign.
+
+**Reading.** On all three chips, the lifetime of a large share of qubits rises and falls with one shared rhythm near 9.8 Hz. It is in how fast the qubit loses energy. It is not in the readout and not in my method.
+
+**A guess, not tested.** Defects in the chip material are known to shift with mechanical strain, and a qubit's lifetime depends on how close a defect sits to it in frequency. A vibration would then raise the lifetime of some qubits and lower it for others, which matches the two opposite signs and the changing set of followers. The refrigerators that cool these chips use a pump cycle usually quoted near 1.4 Hz, and 7 times 1.4 is 9.8. The weak line near 1.2 to 1.4 Hz fits that, loosely. I have not read a source for the pump frequency in this session, and IBM publishes nothing about these machines that would confirm it.
+
+**Status against the rules.** Confirmed by a fixed test: the line on ibm_fez (entry 10). Seen in exploration only: everything in this entry, including the shared base rhythm across chips, the decay-not-readout reading, and the strain guess.
+
+**Radiation question.** Watch time is now about 95 seconds across three chips. I have not rerun the collective-event search on the six new recordings.
