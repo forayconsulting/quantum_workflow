@@ -1,0 +1,62 @@
+\documentclass[10.5pt,letterpaper]{extarticle}
+\usepackage[letterpaper,top=2.6cm,bottom=2.6cm,left=3.1cm,right=3.1cm,headsep=0.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[semibold,osf,proportional]{sourceserifpro}
+\usepackage[semibold]{sourcesanspro}
+\usepackage[scale=0.88]{sourcecodepro}
+\usepackage{textcomp}
+\DeclareUnicodeCharacter{2212}{\textminus}
+\usepackage{microtype}
+\usepackage{xcolor,graphicx,booktabs,longtable,array,calc,enumitem}
+\usepackage{tikz,pgfplots}\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{titlesec,fancyhdr,caption,fancyvrb}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\input{figures}
+\let\rawfigprotocol\figprotocol\renewcommand{\figprotocol}{\resizebox{\linewidth}{!}{\rawfigprotocol}}
+\let\rawfigspe\figspe\renewcommand{\figspe}{\resizebox{0.94\linewidth}{!}{\rawfigspe}}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Attesting cloud quantum hardware},pdfauthor={Foray Consulting}}
+\urlstyle{same}
+\linespread{1.08}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.62em}
+\titleformat{\section}{\sffamily\bfseries\Large\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{ink}}{}{0em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.2em}
+\captionsetup{font={small,sf},labelfont={bf,color=accent},labelsep=period,justification=raggedright,singlelinecheck=false,skip=8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{ink2}Attesting cloud quantum hardware}
+\fancyhead[R]{\sffamily\footnotesize\color{ink2}Foray Consulting}
+\fancyfoot[C]{\sffamily\footnotesize\color{ink2}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}\renewcommand{\headrule}{\color{rule}\hrule height 0.3pt}
+\setlist{itemsep=0.25em,topsep=0.2em,leftmargin=1.4em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0.25em}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+\newcommand{\passthrough}[1]{#1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{fontsize=\footnotesize,commandchars=\\\{\}}
+\newenvironment{Shaded}{\begin{tcolorbox}[colback=panel,colframe=panel,boxrule=0pt,arc=2pt,left=6pt,right=6pt,top=2pt,bottom=2pt]}{\end{tcolorbox}}
+\renewcommand{\arraystretch}{1.25}
+\let\oldlongtable\longtable\let\endoldlongtable\endlongtable
+\renewenvironment{longtable}{\small\sffamily\oldlongtable}{\endoldlongtable}
+\setlength{\LTpre}{0.8em}\setlength{\LTpost}{0.8em}
+\setcounter{secnumdepth}{1}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\footnotesize\color{accent}\textbf{\MakeUppercase{Technical report}}\hfill\color{ink2}December 2026}\par
+\vspace{0.2em}{\color{accent}\hrule height 1.2pt}\vspace{1.3em}
+{\sffamily\bfseries\fontsize{25}{29}\selectfont\color{ink}Attesting cloud quantum hardware\par}
+\vspace{0.45em}
+{\sffamily\Large\color{ink2}Statistical evidence for which processor ran a job\par}
+\vspace{1.1em}
+{\sffamily\normalsize\textbf{Foray Consulting}\par}
+\vspace{1.2em}
+\begin{tcolorbox}[enhanced,colback=panel,colframe=panel,boxrule=0pt,arc=3pt,left=14pt,right=14pt,top=10pt,bottom=10pt,borderline west={2.5pt}{0pt}{accent}]
+{\sffamily\bfseries\small\color{accent}ABSTRACT}\par\vspace{0.3em}
+\small
+\input{abstract}
+\end{tcolorbox}
+\vspace{0.4em}
+\input{body}
+\end{document}
