@@ -430,3 +430,19 @@ Jobs `dc7g20ls2omc738jjobg` (ibm_fez), `dc7g21inj2vs73doeb1g` (ibm_marrakesh), `
 - I reported the scatter between recordings as if it were real.
 
 **What would settle the open points.** One more job per chip at a second shot spacing gives each chip's extra time per shot and so a clock-free frequency. That is about 12 s each on ibm_kingston and ibm_fez.
+
+## 2026-12-01, entry 15: a clock-free frequency for ibm_kingston
+
+The user approved about 12 more seconds on 2026-12-01.
+
+**Job.** The plain X stare on ibm_kingston with a 200 microsecond delay between shots, 4 copies of 12,500 shots, no reset. Same shape as job B on ibm_fez.
+
+**Test, fixed before the data exists, in cycles per shot.**
+- Find the strongest line between 5,400 and 6,600 cycles per million shots. It must stand at least 5 times above the floor, or the test is void.
+- Call that value L200. The existing value at the 20 microsecond delay is L20 = 663.0.
+- Solve for the extra time per shot: c = (20 x L200 - 200 x L20) / (L20 - L200), in microseconds. If c falls outside 1.5 to 3.5, my timing model is wrong and the test is void.
+- The ibm_kingston frequency is L20 / (20 + c). The ibm_fez frequency from jobs A and B is 9.80 Hz.
+- An exact triple is supported if the ratio is between 2.94 and 3.06. It is refuted if the ratio is outside that range.
+- The range is wide because the ibm_fez value carries a 1.3 percent uncertainty. This test cannot tell 3.00 from 3.03.
+
+Expectation: c near 2.2 to 2.5 and a ratio near 3.0. If c comes out near 2.25, the ratio will be 3.03 and the triple stays in doubt. Estimate 14 s.
