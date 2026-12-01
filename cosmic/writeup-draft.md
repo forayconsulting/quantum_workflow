@@ -10,7 +10,7 @@ It found something else. On ibm_fez, the rate at which qubits lose their energy 
 
 We do not know the cause. Two explanations fit the measured frequencies: the pump cycle of the refrigerator that cools the chip, and mains power.
 
-The whole study used 178 seconds of free machine time in 20 jobs.
+The whole study used 178 seconds of free machine time in 18 jobs.
 
 ## How the recording works
 

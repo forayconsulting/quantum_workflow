@@ -473,7 +473,7 @@ Job `dc7g87lhdvas73bu37l0` on ibm_kingston, billed 12 s. Total 178 s of 190.
 
 ## Summary of the exploration so far (2026-11-30 to 2026-12-01)
 
-Spend: 178 QPU seconds in 20 jobs.
+Spend: 178 QPU seconds in 18 jobs. (An earlier version of this line said 20. The ledger has 18.)
 
 **Confirmed by tests fixed in advance.**
 - ibm_fez carries a steady periodic line near 9.8 Hz in qubit failure rates (entry 10).
