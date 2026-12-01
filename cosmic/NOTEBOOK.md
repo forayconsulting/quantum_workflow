@@ -392,3 +392,41 @@ A research agent searched the web and read the sources below. I have not read th
 - Mains power divided by 6 would give exactly 10.00 Hz. The lines sit at 9.71 to 9.84 Hz, about 2 to 3 percent lower. My time axis was wrong once already, so I would not rule mains out on that margin alone.
 
 **Where the guess stands.** A pump cycle near 1.39 to 1.40 Hz whose 7th multiple is boosted by some resonance fits everything seen so far. Nothing here proves it. A direct test would be a recording long enough to see the base line clearly and to show the 7 to 1 ratio to within 0.01 Hz.
+
+### What happened (entry 13): the cross-chip test failed as written
+
+Jobs `dc7g20ls2omc738jjobg` (ibm_fez), `dc7g21inj2vs73doeb1g` (ibm_marrakesh), `dc7g22dhdvas73bu2s9g` (ibm_kingston). Each billed 11 s. Total 166 s of 190.
+
+**Result by the fixed rule.**
+- Base b on ibm_fez came out at 9.472 Hz.
+- ibm_marrakesh: strongest line at 3.08 Hz. Outside every window. FAIL.
+- ibm_kingston: strongest line at 29.76 Hz, which is 1.35 Hz from 3 times b. FAIL.
+- **The claim of a shared base rhythm across the three chips is not confirmed.**
+
+**Why the numbers moved: my clock is not good enough.** The ibm_fez job's chunk lasted 10.08 s this time against 9.78 s for the same job earlier. The fixed time inside a job changes from job to job by about 0.3 s, so any frequency I compute from chunk durations can be off by 3 percent. That also means part of the 9.71 to 9.84 Hz scatter I reported earlier was clock error.
+
+**A measurement with no clock.** I located the line in cycles per shot, using only the shot index.
+
+| ibm_fez recording | Line, cycles per million shots |
+|---|---|
+| S1, 06:46 UTC | 213.60 |
+| S4, 08:51 UTC | 213.60 |
+| S5, 08:56 UTC | 213.73 |
+| T13, about 17:10 UTC | 213.60 |
+
+- The line sits at the same place to within the resolution (2.8) across more than 10 hours. It is far steadier than my clock made it look.
+- Jobs A and B ran 25 seconds apart with shot spacings that differ by a known 175 microseconds. Solving the two for the unknowns gives 1.73 microseconds of extra time per shot (uncertainty 0.34) and a line at 9.80 Hz (uncertainty 0.13). The extra time matches the 1.66 microsecond measurement, which is a good sign. With that value the plain stares give 9.83 Hz.
+- ibm_kingston: 663.0 cycles per million shots in both S8 and T13. If its extra time per shot is its measurement time plus the same small remainder, that is 29.80 Hz, which is 3.03 times the ibm_fez line. I cannot measure the ibm_kingston extra time without a second job at another spacing, so the ratio is uncertain by a few percent.
+- ibm_marrakesh: the line seen in S6 (223.7 cycles per million shots, about 9.83 Hz, weak) is absent in T13. Its strongest feature this time is low-frequency drift near 3 Hz.
+
+**What I can say now.**
+- Confirmed twice by fixed test and once more here: ibm_fez carries a steady line near 9.8 Hz.
+- ibm_kingston carries a steady line near 29.8 Hz, seen in all three of its recordings.
+- ibm_marrakesh showed a weak line near 9.8 Hz once and not the second time.
+- Whether the ibm_kingston line is exactly 3 times the ibm_fez line is open. So is whether the true ibm_fez value is 9.8 or 10.0 Hz. Mains power divided by 6 is 10.00, and the clock-free estimate is 9.80 with an uncertainty of 0.13, so mains is about 1.5 standard errors away and is not ruled out.
+
+**Mistakes.**
+- I wrote the test in clock units after already learning the clock was unreliable once. The test should have been in cycles per shot.
+- I reported the scatter between recordings as if it were real.
+
+**What would settle the open points.** One more job per chip at a second shot spacing gives each chip's extra time per shot and so a clock-free frequency. That is about 12 s each on ibm_kingston and ibm_fez.
