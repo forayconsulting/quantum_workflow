@@ -122,3 +122,61 @@ Job `dc76sits2omc738j3n4g`, billed 13 s. Total so far 30 s of 120. Picture: `fig
 4. Sensitivity to short events is poor at one sample per 25 microseconds with a 12 percent background. The in-shot mode samples faster but adds 3 to 6 percent error per round.
 
 **Things I have not done.** No second chip. No overlap with public radiation data. No fresh confirming job for anything, so nothing here is a result yet.
+
+## 2026-12-01, entry 6: do the switches on neighbouring qubits line up? (0 QPU)
+
+Data: the two stares already saved. Method: for each qubit, find sharp edges where the failed-flip rate over the next 100 ms differs from the previous 100 ms by more than 6 standard errors, and place each edge to the nearest few milliseconds. Then count pairs of edges on different qubits that fall within 5 ms and within 20 ms of each other, for all pairs and for pairs within 2 hops. Compare with copies where each qubit's edge times are shifted by a random amount.
+
+Expectation, written before looking: the 200 ms block test saw no clustering, so I expect counts near the shifted-copy counts. If radiation moves several defects at once, neighbour pairs would show an excess at the 5 ms scale.
+
+### What happened (entry 6)
+
+Edge times are in `edges_s1_s2.json`.
+
+- The edge finder marks 910 edges on 101 qubits in the first stare and 1,104 edges on 87 qubits in the second. A few qubits switch 40 to 60 times in 10 s (14, 64, 51, 127, 1, 113). The median step is 0.06 to 0.08 in failure rate.
+- Pairs of edges within 5 ms on neighbouring qubits: 7 real against 6.1 expected in the first stare, and 3 against 5.6 in the second. No excess.
+- Within 20 ms and within 2 hops, the first stare has 72 against 55.8 expected (1.5 percent of shifted copies reach 72). The second stare has 63 against 62.4. I ran 12 such comparisons, so one at 1.5 percent is what chance gives. The second stare does not repeat it.
+- Reading: switches on different qubits do not line up beyond chance in this data.
+- One specific thing: qubits 106 and 108 switched at the same instant three times in the second stare (4.883, 5.006, 5.874 s). They sit on either side of qubit 107. A shared defect or something on 107 would do that. Lead, not chased yet.
+
+## 2026-12-01, entry 7: the same two-sensor stare on ibm_kingston
+
+Question: is the lively single-qubit switching particular to ibm_fez? ibm_kingston measures more slowly (2.2 microseconds), so the shot period will be a little longer.
+
+Expectation, written before the job: the no-reset clock check works the same way. I expect switching here too, since nothing about it looked special to one chip, but I do not know how much. No expectation about anything collective. Estimate 14 s.
+
+### What happened (entry 7)
+
+Job `dc77585hdvas73btis80` on ibm_kingston, billed 13 s. Total so far 43 s of 120. Pictures: `fig/s3_kingston.png`, `fig/common_mode_spectra.png`.
+
+- The clock check works on ibm_kingston too (lag-1 of -0.85 on X qubits, -0.74 on frequency sensors). Shot period 29.5 microseconds.
+- ibm_kingston is quieter than ibm_fez. Failed-flip rate is 8 percent on X qubits and 13.5 percent on frequency sensors. Steps above 0.05 between 200 ms blocks: 181, against 361 on ibm_fez.
+- Windows with many hot qubits: the largest is 8 at 5 ms against 9 in shifted copies. At 20 ms there are 5 windows with 5 or more hot qubits against 1.4 expected, and at 100 ms 3 against 0.55. Those windows are driven by the same few qubits (11, 16, 76, 87) that are hot very often by themselves, and their hot qubits are not close together. I do not read this as an event.
+
+**A lead I did not expect: far-apart qubits that move together.** I binned each qubit's failed-flip rate at 5 ms, dropped the first second of each job, removed each qubit's slow trend with a 0.5 s running median, and correlated every pair.
+
+| Job | Pairs with correlation above 0.15 | In shifted copies | Of those, more than 4 hops apart | In shifted copies |
+|---|---|---|---|---|
+| fez S1 | 84 | 1.6 | 74 | 1.4 |
+| fez S2 | 95 | 9.4 | 80 | 8.5 |
+| kingston S3 | 67 | 3.8 | 52 | 3.4 |
+
+- Some links are strong: kingston 145 and 147 at 0.48 (2 hops), kingston 110 and 122 at 0.46 (10 hops), fez 112 and 123 at 0.39 (11 hops).
+- Some are negative: kingston 110 and 111 at -0.40.
+- Some qubits link to several others: fez 112 with 123, 120, 122 and 90.
+- This is a standing pattern in each job. It does not look like a one-time hit. Guesses I have not tested: shared readout or control hardware, or one defect seen by two qubits at similar frequencies. IBM does not publish qubit frequencies or line assignments for this chip.
+- There is also a weak chip-wide common movement (random half of the chip against the other half: +0.04 on fez S2 and +0.06 on kingston, against 0.00 in shifted copies), and lines near 8.8 and 17.5 Hz in both fez stares and 27.4 Hz on kingston. Not tested against shifted copies yet.
+
+**To confirm the pair lead:** repeat the plain X stare on ibm_fez and test, with the list fixed first, whether the S1 pairs above 0.15 keep their sign.
+
+## 2026-12-01, entry 8: the movie, and a confirming run for the linked pairs
+
+**Movie.** `cosmic/chipcam/` is an animated replay of the three stares in 5 ms frames, drawn on the chip layout. Published privately at https://claude.ai/artifact/9J5pjEamD9h7kB1NggRcJT.
+
+**Confirming run.** This is the first test in this notebook that is fixed before the data exists.
+
+- The list: `pair_list_s1.json` holds the 84 pairs from fez stare S1 whose fast failed-flip rates correlate above 0.15 in size, with their signs. The recipe is `pairs.py` (5 ms bins, first second dropped, 0.5 s running median removed).
+- The job: the same plain X stare on ibm_fez, 4 copies of 100,000 shots, no reset, 20 microsecond delay.
+- The test: compute the same correlation for those 84 pairs in the new job. Count how many keep their sign and how many are again above 0.15 in size. Compare with 84 pairs drawn at random from the other pairs, and with shifted copies.
+- What would count as confirmed: at least 60 of 84 keep their sign (chance gives 42, and 60 or more happens by chance less than 1 time in 10,000), and the median size of the 84 is above the 95th percentile of random sets of 84.
+- What I expect: I do not know. If the links come from fixed hardware they should repeat. If they come from defects that wander, they may not survive the 40 minutes between the two jobs. A recalibration between the jobs could also change them. Estimate 12 s.

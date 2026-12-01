@@ -1,0 +1,194 @@
+<title>Chip Cam</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one instrument panel. Chip map on top, transport bar, then a time strip. Single dark look, like a scope display. */
+:root {
+  color-scheme: dark;
+  --bg: #0d1418;
+  --panel: #131d23;
+  --line: #24333c;
+  --fg: #d7e2e6;
+  --dim: #7f949d;
+  --hot: #ff8a3d;
+  --cold: #3fa7d6;
+  --cursor: #e9f1f3;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+html, body { height: auto; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: 1.5rem; font-weight: 600; margin: 0; text-wrap: balance; }
+.lede { color: var(--dim); margin: 0; max-width: 65ch; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+canvas { display: block; width: 100%; max-width: 100%; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button, select { font: 500 14px var(--sans); color: var(--fg); background: #1b2931; border: 1px solid var(--line); border-radius: 4px; padding: 7px 12px; }
+button { cursor: pointer; min-width: 76px; }
+button:hover, select:hover { border-color: var(--dim); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--cold); outline-offset: 2px; }
+input[type=range] { flex: 1 1 220px; min-width: 0; accent-color: var(--cold); }
+.read { font: 400 13px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.read b { color: var(--fg); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--dim); align-items: center; }
+.sw { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; }
+.ramp { width: 120px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--cold), #1b2931 50%, var(--hot)); display: inline-block; vertical-align: -1px; margin: 0 6px; }
+label { font-size: 13px; color: var(--dim); display: flex; gap: 6px; align-items: center; }
+h2 { font-size: 1rem; font-weight: 600; margin: 8px 0 0; }
+ul { margin: 0; padding-left: 20px; max-width: 70ch; }
+li { margin: 4px 0; }
+.note { color: var(--dim); font-size: 13px; max-width: 70ch; margin: 0; }
+</style>
+
+<div class="wrap">
+  <h1>Chip Cam</h1>
+  <p class="lede">A 156-qubit IBM quantum chip, filmed through an ordinary cloud account. Each frame is 5 milliseconds. A qubit glows orange when it is failing more often than usual and blue when it is failing less.</p>
+
+  <div class="panel">
+    <div class="bar">
+      <label>Recording <select id="rec"></select></label>
+      <span class="read" id="meta"></span>
+    </div>
+    <canvas id="chip" height="520" aria-label="Map of the chip. Each qubit is coloured by its failure rate in the current frame."></canvas>
+    <div class="bar">
+      <button id="play">Pause</button>
+      <label>Speed <select id="speed">
+        <option value="1">real time</option>
+        <option value="0.25" selected>4x slower</option>
+        <option value="0.05">20x slower</option>
+      </select></label>
+      <input type="range" id="scrub" min="0" max="100" value="0" aria-label="Position in the recording">
+      <span class="read" id="clock"></span>
+    </div>
+    <canvas id="strip" height="150" aria-label="Every qubit over the whole recording. One row per qubit, time runs left to right."></canvas>
+    <div class="legend">
+      <span>below its usual rate<span class="ramp"></span>above</span>
+      <span><span class="sw" style="border-radius:50%;background:var(--dim)"></span>decay sensor</span>
+      <span><span class="sw" style="background:var(--dim)"></span>frequency sensor</span>
+      <span class="read" id="hover">Point at a qubit to read it.</span>
+    </div>
+  </div>
+
+  <h2>What you are looking at</h2>
+  <ul>
+    <li>Every qubit is flipped and measured about 34,000 to 41,000 times a second, with no reset in between. A healthy qubit reads 1, 0, 1, 0. The colour shows how often it broke that pattern in the last 5 milliseconds, compared with its own typical rate.</li>
+    <li>Round qubits get a plain flip, so a failure mostly means the qubit lost its energy early. Square qubits wait 5 microseconds mid-flip, so a failure also means their frequency moved.</li>
+    <li>The strip under the controls shows the whole recording at once, one row per qubit. Click or drag on it to jump.</li>
+  </ul>
+  <h2>What it shows so far</h2>
+  <ul>
+    <li>Single qubits switch between two levels and hold each one for a fraction of a second to a few seconds. Watch for a qubit that turns solid orange or blue and then snaps back.</li>
+    <li>In 33 seconds across three recordings, there is no moment where a patch of neighbouring qubits lights up together. That is what a radiation hit was reported to look like on an older chip from another lab.</li>
+    <li>Some qubits that sit far apart tend to change together more often than chance allows. The cause is unknown.</li>
+  </ul>
+  <p class="note">Recorded on 2026-12-01 on ibm_fez and ibm_kingston. These are exploratory recordings and none of the observations above has been confirmed by a repeat run yet.</p>
+</div>
+
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const chip = $("chip"), strip = $("strip"), cx = chip.getContext("2d"), sx = strip.getContext("2d");
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const HOT = [255, 138, 61], COLD = [63, 167, 214], MID = [27, 41, 49];
+  let recs;
+  try { recs = await (await fetch("movie.json")).json(); }
+  catch (e) { $("meta").textContent = "The recording file did not load."; return; }
+  recs.forEach(r => {
+    const bin = atob(r.data); const a = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    r.a = a; r.isFreq = new Uint8Array(156); r.freq.forEach(q => r.isFreq[q] = 1); r.stripImg = null;
+  });
+  recs.forEach((r, i) => { const o = document.createElement("option"); o.value = i; o.textContent = r.name; $("rec").appendChild(o); });
+
+  let R = recs[0], frame = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, acc = 0, last = 0, hoverQ = -1;
+  $("play").textContent = playing ? "Pause" : "Play";
+
+  function colour(dev) { // dev: rate minus median, in probability units. Full colour at 0.15.
+    const t = Math.max(-1, Math.min(1, dev / 0.15)), to = t > 0 ? HOT : COLD, k = Math.abs(t);
+    return [0, 1, 2].map(i => Math.round(MID[i] + (to[i] - MID[i]) * k));
+  }
+  const dev = (r, f, q) => r.a[f * 156 + q] / 255 - r.median[q];
+
+  function fit(c) {
+    const w = c.clientWidth, h = +c.getAttribute("height") * (c === chip ? Math.min(1, w / 900 + 0.25) : 1), d = devicePixelRatio || 1;
+    c.style.height = h + "px"; c.width = Math.round(w * d); c.height = Math.round(h * d); return [w, h, d];
+  }
+  let geo = {};
+  function layout() {
+    const [w, h, d] = fit(chip); const pad = 16, gx = (w - 2 * pad) / 15, gy = (h - 2 * pad) / 14;
+    geo = { w, h, d, pos: R.xy.map(([x, y]) => [pad + x * gx, pad + y * gy]), rad: Math.max(3.5, Math.min(gx, gy) * 0.36) };
+    buildStrip(); drawChip(); drawStrip();
+  }
+  function drawChip() {
+    const { w, h, d, pos, rad } = geo; cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
+    cx.strokeStyle = css("--line"); cx.lineWidth = 1.5; cx.beginPath();
+    R.edges.forEach(([a, b]) => { cx.moveTo(pos[a][0], pos[a][1]); cx.lineTo(pos[b][0], pos[b][1]); }); cx.stroke();
+    for (let q = 0; q < 156; q++) {
+      const [r, g, b] = colour(dev(R, frame, q)), [x, y] = pos[q];
+      cx.fillStyle = `rgb(${r},${g},${b})`; cx.beginPath();
+      if (R.isFreq[q]) cx.rect(x - rad * 0.9, y - rad * 0.9, rad * 1.8, rad * 1.8); else cx.arc(x, y, rad, 0, 6.2832);
+      cx.fill();
+      if (q === hoverQ) { cx.strokeStyle = css("--cursor"); cx.lineWidth = 2; cx.stroke(); }
+    }
+    const t = frame * R.dt_ms / 1000;
+    $("clock").innerHTML = `<b>${t.toFixed(3)}</b> s of ${(R.frames * R.dt_ms / 1000).toFixed(1)}`;
+    $("scrub").value = frame;
+    if (hoverQ >= 0) readHover();
+  }
+  function buildStrip() { // whole recording, one row per qubit
+    const cols = Math.min(R.frames, 1200), img = new ImageData(cols, 156), per = R.frames / cols;
+    for (let c = 0; c < cols; c++) {
+      const f0 = Math.floor(c * per), f1 = Math.max(f0 + 1, Math.floor((c + 1) * per));
+      for (let q = 0; q < 156; q++) {
+        let s = 0; for (let f = f0; f < f1; f++) s += R.a[f * 156 + q];
+        const [r, g, b] = colour(s / (f1 - f0) / 255 - R.median[q]), i = (q * cols + c) * 4;
+        img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
+      }
+    }
+    const off = document.createElement("canvas"); off.width = cols; off.height = 156; off.getContext("2d").putImageData(img, 0, 0); R.stripImg = off;
+  }
+  function drawStrip() {
+    const [w, h, d] = fit(strip); sx.setTransform(d, 0, 0, d, 0, 0); sx.imageSmoothingEnabled = false;
+    sx.drawImage(R.stripImg, 0, 0, w, h);
+    const x = frame / (R.frames - 1) * w; sx.strokeStyle = css("--cursor"); sx.lineWidth = 1.5; sx.beginPath(); sx.moveTo(x, 0); sx.lineTo(x, h); sx.stroke();
+    if (hoverQ >= 0) { const y = (hoverQ + 0.5) / 156 * h; sx.strokeStyle = "rgba(233,241,243,.5)"; sx.lineWidth = 1; sx.beginPath(); sx.moveTo(0, y); sx.lineTo(w, y); sx.stroke(); }
+  }
+  function readHover() {
+    const rate = R.a[frame * 156 + hoverQ] / 255;
+    $("hover").innerHTML = `qubit <b>${hoverQ}</b> (${R.isFreq[hoverQ] ? "frequency" : "decay"} sensor): failing <b>${(rate * 100).toFixed(0)}%</b> now, usually <b>${(R.median[hoverQ] * 100).toFixed(0)}%</b>`;
+  }
+  function tick(ts) {
+    if (playing) {
+      acc += Math.min(100, ts - last) * +$("speed").value / R.dt_ms;
+      const step = Math.floor(acc);
+      if (step > 0) { acc -= step; frame = (frame + step) % R.frames; drawChip(); drawStrip(); }
+    }
+    last = ts; requestAnimationFrame(tick);
+  }
+  function setRec(i) {
+    R = recs[i]; frame = 0; hoverQ = -1; $("scrub").max = R.frames - 1;
+    $("meta").innerHTML = `${R.when} · job <b>${R.job}</b> · ${R.freq.length ? R.freq.length + " frequency sensors, " + (156 - R.freq.length) + " decay sensors" : "156 decay sensors"}`;
+    $("hover").textContent = "Point at a qubit to read it."; layout();
+  }
+  $("rec").onchange = e => setRec(+e.target.value);
+  $("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; };
+  $("scrub").oninput = e => { frame = +e.target.value; drawChip(); drawStrip(); };
+  function pick(ev) {
+    const b = chip.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top; let best = -1, bd = 1e9;
+    geo.pos.forEach(([px, py], q) => { const dd = (px - x) ** 2 + (py - y) ** 2; if (dd < bd) { bd = dd; best = q; } });
+    hoverQ = bd < (geo.rad * 2.2) ** 2 ? best : -1;
+    if (hoverQ < 0) $("hover").textContent = "Point at a qubit to read it."; drawChip(); drawStrip();
+  }
+  chip.addEventListener("pointermove", pick); chip.addEventListener("pointerdown", pick);
+  function seek(ev) { const b = strip.getBoundingClientRect(); frame = Math.max(0, Math.min(R.frames - 1, Math.round((ev.clientX - b.left) / b.width * (R.frames - 1)))); drawChip(); drawStrip(); }
+  let drag = false;
+  strip.addEventListener("pointerdown", e => { drag = true; strip.setPointerCapture(e.pointerId); seek(e); });
+  strip.addEventListener("pointermove", e => { if (drag) seek(e); });
+  strip.addEventListener("pointerup", () => drag = false);
+  strip.style.cursor = "pointer"; strip.style.touchAction = "none";
+  addEventListener("resize", layout);
+  setRec(0); requestAnimationFrame(tick);
+})();
+</script>
