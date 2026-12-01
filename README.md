@@ -7,7 +7,7 @@ This project asks two simple questions.
 
 ## Start here
 
-[Which quantum computer ran your job?](writeups/which-quantum-computer-ran-your-job.md) is a write-up of the whole project: the agent experiments, the attestation tool, and what neither can claim yet. The [qattest whitepaper](writeups/qattest-whitepaper.md) explains for a general technical audience why the identity of a quantum processor matters, how the method works, and what it can and cannot show. It is also available as a [typeset PDF](writeups/qattest-whitepaper.pdf).
+[Which quantum computer ran your job?](writeups/which-quantum-computer-ran-your-job.md) is a write-up of the whole project: the agent experiments, the attestation tool, and what neither can claim yet. [Can an AI agent run a quantum computer for you?](writeups/qattest-whitepaper.md) is the longer paper for a general technical audience. It covers the agent experiments, the SPE method, the qattest hardware check and its MCP server, and the limits of each. It is also available as a [typeset PDF](writeups/qattest-whitepaper.pdf).
 
 [Did a 54-qubit quantum computer get the physics right?](spe/knowledge/emerald-magnet-explainer.md) is a plain-language write-up of the latest round. It needs no background in AI tools or quantum computing. The round before it is [Can an AI assistant run materials experiments on a quantum computer?](spe/knowledge/quantum-materials-explainer.md)
 

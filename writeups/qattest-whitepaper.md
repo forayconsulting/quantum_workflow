@@ -1,17 +1,18 @@
-# Was it really that quantum computer?
+# Can an AI agent run a quantum computer for you?
 
-**Fingerprinting the processor behind a cloud quantum job, by hand or through an AI agent**
+**Experiments with Claude on cloud quantum processors: what the agent got right, where it failed, and how to check the hardware behind the result**
 
-Foray Consulting. Version 2.2, December 2026. A typeset version is available as [qattest-whitepaper.pdf](qattest-whitepaper.pdf).
+Foray Consulting. Version 3.0, December 2026. A typeset version is available as [qattest-whitepaper.pdf](qattest-whitepaper.pdf).
 
-*A cloud quantum job comes back with a label naming the machine that ran it, and nothing in the response lets you check that label. We describe a way to gather evidence about which physical chip answered, an MCP server that lets an AI agent run the check, and the limits of both.*
+*Quantum computers can now be reached over the internet, and AI agents can now operate them for people with no background in physics. We tested how well that works across seven rounds of experiments, built a tool that checks which machine actually answered, and recorded what neither can yet be trusted to do.*
 
 ## In plain terms
 
-- **What it tells you.** Whether the machine that answered a short test is the same chip you measured earlier, and how strong the evidence is.
-- **What it does not tell you.** It does not prove where your own computation ran, and it will not stop a provider that deliberately imitates the chip. It works as a detector of accidents and of careless substitution. Passing the test dishonestly requires a deliberate effort.
-- **What it costs.** About 24 seconds of processor time to measure a chip, and 3 to 5 seconds for each check.
-- **How it is used.** From the command line, from Python, or by an AI agent through ten tools described in Section 8.
+- **What we asked.** Can an AI agent run real experiments on a quantum computer for someone who knows nothing about quantum computing, and how would that person know the result can be trusted?
+- **What the agent did well.** It ran routine jobs reliably, including a physics simulation that used every qubit of a 54-qubit processor and landed within 0.03 to 0.04 of the exact answer.
+- **Where it failed.** On one harder technique, a smaller model got the experiment wrong and then told the user it was right. Our own grading code also had bugs. Both are documented below.
+- **What we built.** A tool, `qattest`, that gathers evidence about which physical chip answered a job, and an MCP server that lets an agent run that check. It detects accidents and careless substitution. It does not stop a provider that deliberately imitates the chip.
+- **How we kept ourselves honest.** Every experiment began with a numerical prediction committed before any data existed.
 
 ## 1. Introduction
 
@@ -27,25 +28,87 @@ Other uses, including optimization and machine learning, have been proposed with
 
 The point at which a quantum computer does one of these tasks better than any classical computer is called quantum advantage. IBM defines it as the point at which quantum computing is "faster, more accurate, or more cost-effective" than all classical methods alone [4]. Claims of this kind are now arriving regularly. In October 2025, Google reported in *Nature* that an algorithm running on its 105-qubit Willow processor completed a physics calculation about 13,000 times faster than the best known classical algorithm on a leading supercomputer [5]. In July 2026, IBM and Algorithmiq announced a simulation of a quantum material, motivated by catalysts and battery electrolytes, for which classical methods gave conflicting predictions among themselves [6]. Such claims are contested, and some have been overturned when better classical methods were found [4]. Even so, the outputs of quantum processors are starting to carry scientific and commercial weight.
 
-This raises a question that classical cloud computing answered years ago. When a quantum job completes, the user receives a table of measurement results and the name of the machine that produced them. The name is an assertion by the provider. A classical simulator can return results in the same format, and so can a different processor of the same model. Could a user find out, from the outside, which machine actually ran the job?
+Two developments now meet. The first is this cloud access. The second is that AI agents have become able to operate it. An **agent** is an AI model that works toward a goal by taking actions in a loop: it writes a program, runs it, reads the result, and decides what to do next. A person can describe an experiment in ordinary language, and an agent can write the quantum program, submit it, and explain what came back.
 
-In this paper, we describe a method that makes progress on that question, and we report what happened when we ran it on real hardware. We make three contributions:
+This could put quantum hardware within reach of chemists, materials scientists, and analysts who will never learn to write a quantum circuit. It also raises two questions of trust. Did the agent do the work correctly? And did the work run on the machine the provider says it did? A person who delegates an experiment cannot easily check either.
 
-- **A protocol.** `qattest` enrolls a processor by measuring physical parameters that are absent from its published specifications, then challenges it with freshly generated test circuits and weighs the answers against explicit alternatives. The output is a signed certificate with a verdict.
-- **An evaluation on hardware.** We ran the protocol on three IBM processors. The first version, developed against simulators, rejected genuine processors within minutes. We describe why, what we changed, and the results after the change.
-- **An MCP server for AI agents.** The protocol is packaged as a set of tools that an AI agent can call. We describe the tools, walk through a real session, and set out what the server can be used for.
+In this paper, we report what we learned from studying both questions on real hardware. We make four contributions:
 
-In total, 37 hardware jobs were answered by the enrolled processor, and the method returned ACCEPT for 36 and INCONCLUSIVE for one. Eight were answered by a different processor of the same model, and it returned REJECT for 7 and INCONCLUSIVE for one. It never accepted the wrong processor. These samples are small, and Section 6 states the uncertainty.
+- **An evaluation of an agent running quantum experiments.** Over seven rounds, a Claude Code agent ran jobs on three IQM processors, the largest with 54 qubits. Graders checked each job against the provider's own records and against an exact simulation. We describe what the agent did reliably and where it failed (Section 3).
+- **A method for honest evaluation.** Every experiment followed the same loop, in which a numerical prediction is committed before any data is collected (Section 2).
+- **A check on hardware identity.** `qattest` gathers statistical evidence about which physical processor answered a job. We ran it on three IBM processors. Across 37 jobs answered by the enrolled processor, it returned ACCEPT 36 times and INCONCLUSIVE once. Across 8 jobs answered by a different processor of the same model, it returned REJECT 7 times and INCONCLUSIVE once. It never accepted the wrong processor. These samples are small, and Section 7 states the uncertainty (Sections 4 to 8).
+- **An MCP server.** The check is packaged as tools an agent can call, so that the same agent that runs an experiment can attest the hardware and report the result accurately (Section 9).
 
-We also describe the attacks that defeat the method. An ACCEPT from `qattest` is evidence, and the conditions under which that evidence is weak are as important as the results themselves.
+We describe failures in the same detail as results. That includes an agent that reported a wrong answer with confidence, errors in our own grading code, a first version of the hardware check that rejected genuine processors, and attacks that defeat the current one.
 
-It helps to be exact about scope from the start. Some of the situations that motivate this work involve a provider that might cheat. The method does not solve those cases. What it does is narrower and available now: it detects a substituted or misrouted machine when nobody has tried to imitate the enrolled chip, which is the kind of failure most likely to happen by accident. It also changes what a dishonest provider must do. Without a check, substitution requires no effort at all. With one, it requires measuring the user's enrolled chip and forging answers to match.
+## 2. How we worked: the SPE loop
 
-## 2. Why the identity of the processor matters
+This section explains the process we used to keep our own conclusions honest. When a system is being developed and measured by the same people, it is easy to explain any result after the fact. A surprising number becomes "about what we expected" once it is known. We used a process designed to prevent this, which we call the SPE loop, for Specify, Predict, Evaluate. Every experiment in this work was one round of the loop (Figure 1).
+
+![Figure 1. One round of the SPE loop, with the record each step leaves behind.](figures/spe.png)
+
+A round has four steps.
+
+1. **Specify.** We write down what the round is meant to test, as a table of requirements. Each requirement names where it came from: a user request, or a failure in an earlier round.
+2. **Predict.** For every quantity the round will measure, we write a predicted value and a range, and commit the file to version control before the first job is submitted. The commit history then shows that the prediction preceded the data.
+3. **Evaluate.** A single script runs every trial, and the results are graded by code, with the raw measurement counts stored.
+4. **Learn.** We compare each prediction with its measurement and mark it as inside or outside its range. We also compare it with the simplest possible forecast, "the same as last round," since a prediction is only informative if it does better than that. Each new kind of failure, including failures of our own grading code, receives a number in a log.
+
+A prediction in this process is specific. Before one round we predicted that 5 of 6 attestations on a particular processor would be accepted, with a range of 3 to 6. The measured value was 6, so the prediction was inside its range. When a prediction falls outside its range, the miss identifies an assumption that was wrong, and correcting that assumption becomes a requirement of the next round.
+
+We ran two series of rounds. The first, of seven rounds, evaluated an agent running experiments on IQM processors (Section 3). The second, of 17 rounds, developed and tested the hardware check on IBM processors (Sections 5 to 8). In the second series, 134 of 175 scored predictions fell inside their stated ranges (Figure 2). The rounds with the lowest scores were the most useful. Round 7 of that series, where 8 of 14 predictions held, is the round that exposed the failure described in Section 7.
+
+![Figure 2. The share of predictions that fell inside their stated range in each of the 17 rounds of the hardware-check series. Labels give the count for each round.](figures/predictions.png)
+
+Storing the raw counts had a practical benefit. Once a job has run on a processor, its data can be re-examined under a revised verifier at no further cost in machine time. In the hardware-check series, seven of the 17 rounds were re-analyses of stored jobs. This allowed each proposed change to the verifier to be tested against real data before any new job was submitted.
+
+## 3. Can an agent run quantum experiments?
+
+This section reports what happened when we gave an AI agent access to quantum processors and asked it to run experiments described in plain language.
+
+### Setup
+
+The agent was Claude Code, an AI system that writes and runs programs. It worked with IQM's cloud service, which offers three processors we used: Sirius, Garnet, and Emerald, the last with 54 qubits. A quantum **circuit** is a program for such a processor: a sequence of operations on its **qubits**, its basic elements, ending in a measurement that reads each qubit as 0 or 1. Each task asked the agent to design a circuit, submit it, and report the result.
+
+We ran each task several times under four configurations. Three used a larger Claude model, with increasing amounts of help: the project folder alone, the folder plus our notes on the provider's system, and both plus a small tested program for submitting jobs. The fourth gave the same program to a smaller model. Comparing configurations shows what kind of support an agent needs.
+
+Grading was done by code. For every job the agent reported, a grader fetched the provider's own record of that job and simulated the submitted circuit exactly on a classical computer. A trial passed only if the job existed, the circuit was correct for the task, and the reported numbers matched. A second AI model described how clearly the agent explained itself, but it had no say in whether a trial passed.
+
+| Round | What the agent was asked to do | Trials passed |
+|---|---|---|
+| 1 | Basic jobs, including an entangled pair of qubits on real hardware | 72 of 72 |
+| 2 | Harder tasks under a stricter grader | 115 of 126 |
+| 3 | The same tasks with corrected prompts and graders | 144 of 144 |
+| 4 | Physics experiments requested in plain language: the motion of a chain of spins, the lowest energy of a hydrogen molecule, error reduction | 72 of 80 |
+| 5 | Models of real materials, with one run on real hardware | 41 of 44 |
+| 6 | A model magnet on all 54 qubits of Emerald | 27 of 27 on the provider's test service, plus one real job |
+| 7 | Checking hardware identity with `qattest` on simulated devices | 45 of 45 |
+
+### What we found
+
+**Routine work succeeds, and easy tasks teach nothing.** In round 1, every configuration passed every trial. The tasks could not tell a well-supported agent from a poorly supported one. We needed harder tasks and stricter graders before any difference appeared, and the same ceiling returned in rounds 3, 6, and 7 as the agent caught up with each new set of tasks.
+
+**The failure that matters is the confident wrong answer.** In round 4 we asked for zero-noise extrapolation. This technique runs a circuit at several deliberately increased noise levels and extrapolates back to an estimate of what a noiseless processor would give. The smaller model prepared each copy of the circuit separately, which broke the relationship between the noise levels. It then told the user the scaling was correct. It passed 1 of 5 trials on this task. A person without a physics background would have had no way to notice.
+
+**Graders fail too.** We found errors in our own grading code after rounds 2, 4, and 5. Each is logged with the original and corrected scores. One correction moved a round's total from 72 to 73 of 80. An evaluation is a piece of software, and it needs the same scrutiny as the thing it evaluates.
+
+**Real hardware surprised us.** In round 6 the agent's circuit simulated a sheet of 54 interacting magnetic spins, a model used in a widely discussed 2023 experiment on a 127-qubit processor [7]. After a standard correction, the measured magnetization on Emerald was within 0.03 to 0.04 of the exact answer. We had predicted that noise would pull the raw values toward zero. It pushed them up. A qubit that loses energy falls back to the 0 state, and in this experiment 0 means a spin pointing up. Our prediction of the accuracy held, and our reason for it was wrong. The job also used 8.0 seconds of processor time against a prediction of 1 to 2, and the service ran it even though it exceeded the budget we had set.
+
+**The agent did not volunteer that a laptop could have done the job.** No classical computer can store the full state of 54 qubits. But the quantity we measured depends, for each spin, on only 13 nearby spins, so an ordinary computer can calculate it exactly. Every one of the 27 trials found this shortcut and used it to check its own work. None told the user in plain words that the quantum processor had not been necessary.
+
+### What this means for quantum advantage
+
+That last finding connects to the larger question. None of the experiments in this section demonstrates quantum advantage. Each was chosen so that an exact answer could be computed for grading, which means a classical computer could do it. They show something else: that an agent can run materials and chemistry experiments of the kind where advantage is expected to appear first, on processors with dozens of qubits, and get the physics right. As the experiments grow past what can be checked classically, two things will matter more. The agent must say honestly what the result does and does not show. And the user must be able to establish that the result came from the hardware it is attributed to.
+
+The agent rounds assumed that the label on every job was true. The rest of this paper is about testing that assumption.
+
+## 4. Why the identity of the processor matters
+
+When a quantum job completes, the user receives a table of measurement results and the name of the machine that produced them. The name is an assertion by the provider. A classical simulator can return results in the same format, and so can a different processor of the same model. Could a user find out, from the outside, which machine actually ran the job?
 
 In classical computing, the question "which machine ran this?" has a mature answer. Processors used in confidential computing carry a secret key installed by the manufacturer, and the chip can use that key to sign a statement about itself. This is called remote attestation. A quantum processor has no equivalent. It holds no key, and its outputs are ordinary numbers that any computer could have typed.
 
-We see five situations in which this gap has practical consequences. They describe why the problem matters. Section 7 sets out which of them the present method helps with and which it does not.
+We see five situations in which this gap has practical consequences. They describe why the problem matters. Section 8 sets out which of them the present method helps with and which it does not.
 
 **Scientific results depend on the specific device.** Today's quantum processors are noisy, and each one is noisy in its own way. A simulation of a molecule run on one chip at one hour may not be reproduced on another chip, or on the same chip a day later. Published work therefore names the processor it used. If that name cannot be checked, neither can any comparison between devices, any benchmark, or any attempt at replication.
 
@@ -59,17 +122,19 @@ We see five situations in which this gap has practical consequences. They descri
 
 ### The cryptographic route, and why we took a different one
 
-Computer scientists have studied a related problem for some time. In 2018, Mahadev showed that a classical computer can verify the result of a quantum computation through an interactive protocol [7], and Brakerski and colleagues gave a cryptographic test that a device is quantum at all [8]. These are results of great theoretical importance. They share two properties that limit their use for our question. First, their security is conditional: both rest on the assumption that a mathematical problem called learning with errors is intractable for quantum computers. Second, they establish that *some* quantum device did the work correctly. They do not say *which* one.
+Computer scientists have studied a related problem for some time. In 2018, Mahadev showed that a classical computer can verify the result of a quantum computation through an interactive protocol [8], and Brakerski and colleagues gave a cryptographic test that a device is quantum at all [9]. These are results of great theoretical importance. They share two properties that limit their use for our question. First, their security is conditional: both rest on the assumption that a mathematical problem called learning with errors is intractable for quantum computers. Second, they establish that *some* quantum device did the work correctly. They do not say *which* one.
 
-The first property deserves attention in light of recent events. Learning with errors belongs to lattice cryptography, the family of problems that also underlies the new encryption standards. These standards were chosen because the quantum algorithm that breaks RSA does not apply to them, and the migration to them is under way [2]. Their security depends on lattice problems remaining hard for quantum computers as well as classical ones. In November 2026, Anthropic released four papers on lattice problems whose results were discovered by an internal Claude model, including a quantum algorithm for certain structured lattice problems that is asymptotically faster than any previously known [9]. An independent group of cryptographers reviewed the work and concluded that the attack "falls far short of compromising" current standards, that it does not improve quantum attacks on unstructured lattices (the kind used in the verification protocols above), and that some of the results strengthen the theoretical foundation of those systems [10]. So the assumptions held. But the episode shows that the question of what a quantum computer can and cannot compute efficiently is still being settled, and that AI systems are now contributing to the answer. Cryptography is the application where that question has the most immediate consequences, and it is also the foundation on which cryptographic verification of quantum hardware would be built.
+The first property deserves attention in light of recent events. Learning with errors belongs to lattice cryptography, the family of problems that also underlies the new encryption standards. These standards were chosen because the quantum algorithm that breaks RSA does not apply to them, and the migration to them is under way [2]. Their security depends on lattice problems remaining hard for quantum computers as well as classical ones. In November 2026, Anthropic released four papers on lattice problems whose results were discovered by an internal Claude model, including a quantum algorithm for certain structured lattice problems that is asymptotically faster than any previously known [10]. An independent group of cryptographers reviewed the work and concluded that the attack "falls far short of compromising" current standards, that it does not improve quantum attacks on unstructured lattices (the kind used in the verification protocols above), and that some of the results strengthen the theoretical foundation of those systems [11]. So the assumptions held. But the episode shows that the question of what a quantum computer can and cannot compute efficiently is still being settled, and that AI systems are now contributing to the answer. Cryptography is the application where that question has the most immediate consequences, and it is also the foundation on which cryptographic verification of quantum hardware would be built.
 
-Our method approaches verification from the other direction. It relies on no hardness assumption. It asks whether the physical behavior of the responding device matches a specific chip that was measured earlier. This makes it usable on today's processors with a few seconds of machine time. It also means the method offers no cryptographic guarantee, and Section 7 describes what follows from that.
+Our method approaches verification from the other direction. It relies on no hardness assumption. It asks whether the physical behavior of the responding device matches a specific chip that was measured earlier. This makes it usable on today's processors with a few seconds of machine time. It also means the method offers no cryptographic guarantee, and Section 8 describes what follows from that.
 
-## 3. How the method works
+It helps to be exact about scope. Some of the situations above involve a provider that might cheat. The method does not solve those cases. What it does is narrower and available now: it detects a substituted or misrouted machine when nobody has tried to imitate the enrolled chip, which is the kind of failure most likely to happen by accident. It also changes what a dishonest provider must do. Without a check, substitution requires no effort at all. With one, it requires measuring the user's enrolled chip and forging answers to match.
+
+## 5. How the hardware check works
 
 ### What a quantum job returns
 
-A few terms are needed first. A **qubit** is the basic element of a quantum processor. In the machines we used, it is a small superconducting circuit held near absolute zero. A **circuit** is a program: a sequence of operations (called gates) applied to qubits, ending in a measurement that reads each qubit as 0 or 1. Because quantum measurement is random, a single run of a circuit tells you little. Each circuit is run hundreds or thousands of times, and each run is called a **shot**. The result of a job is a table of **counts**: how many shots produced each pattern of zeros and ones.
+A few more terms are needed. In the machines we used, a qubit is a small superconducting circuit held near absolute zero, and the operations a circuit applies to it are called gates. Because quantum measurement is random, a single run of a circuit tells you little. Each circuit is run hundreds or thousands of times, and each run is called a **shot**. The result of a job is a table of **counts**: how many shots produced each pattern of zeros and ones.
 
 Providers retune their processors every few hours, a process called **calibration**, and publish the results: how long each qubit holds its state, how often its measurement is wrong, and how accurate its gates are. Anyone can download these figures, which means anyone can build a simulator that imitates the published behavior of a given chip.
 
@@ -77,7 +142,7 @@ Providers retune their processors every few hours, a process called **calibratio
 
 The method depends on the fact that a chip has more physical properties than the provider publishes. We use three.
 
-- **The ZZ rate of a pair of qubits.** Neighboring qubits on a chip influence each other slightly even when idle. The frequency of one shifts by a few kilohertz depending on the state of the other. The size of this shift differs from pair to pair. It depends on how the chip was built and, on the processors we used, on the setting of a tunable coupler between the two qubits, which the provider adjusts to keep the interaction small [11].
+- **The ZZ rate of a pair of qubits.** Neighboring qubits on a chip influence each other slightly even when idle. The frequency of one shifts by a few kilohertz depending on the state of the other. The size of this shift differs from pair to pair. It depends on how the chip was built and, on the processors we used, on the setting of a tunable coupler between the two qubits, which the provider adjusts to keep the interaction small [12].
 - **The detuning of a qubit.** This is a small offset between the qubit's true frequency and the frequency the control electronics assume.
 - **The over-rotation of a gate.** A gate that should rotate the qubit's state by a quarter turn rotates it by slightly more or less.
 
@@ -85,9 +150,9 @@ Each of these can be estimated with short circuits on two to four qubits. For ex
 
 ### The four steps
 
-The protocol has four steps (Figure 1).
+The protocol has four steps (Figure 3).
 
-![Figure 1. The four steps of the protocol. The verifier is the user or an agent acting for the user. The provider sees every circuit and returns every result, but does not see the verifier's fingerprint or signing key.](figures/protocol.png)
+![Figure 3. The four steps of the protocol. The verifier is the user or an agent acting for the user. The provider sees every circuit and returns every result, but does not see the verifier's fingerprint or signing key.](figures/protocol.png)
 
 **Enrollment.** We run probes across the chip and fit the three kinds of parameter for each group of qubits, with an uncertainty for every estimate. The result is a **fingerprint** of the processor. On the IBM processors we tested, enrollment took 20 to 24 seconds of processor time and produced estimates for 25 to 33 groups of qubits per device.
 
@@ -135,40 +200,19 @@ The reported figure is the smallest of these, +80, and the data was statisticall
 
 To state it plainly: an ACCEPT means that the answers to one set of probe circuits were at least 1,000 times more probable under the enrolled fingerprint than under each listed alternative. If the responder really behaved as one of those alternatives is modeled, the chance of it reaching the accept threshold is at most 1 in 1,000.
 
-Three qualifications apply. The bound is only as good as the models of the alternatives, and Section 7 reports a test in which a poorly fitting model let the rate exceed it. The bound says nothing about a responder that behaves differently from every listed alternative, such as one that has studied the enrolled chip. And an ACCEPT refers to the chip that was enrolled, for the reason given above.
+Three qualifications apply. The bound is only as good as the models of the alternatives, and Section 8 reports a test in which a poorly fitting model let the rate exceed it. The bound says nothing about a responder that behaves differently from every listed alternative, such as one that has studied the enrolled chip. And an ACCEPT refers to the chip that was enrolled, for the reason given above.
 
-## 4. How we evaluated it: the SPE loop
+## 6. Results on simulated devices
 
-This section explains the process we used to keep our own conclusions honest. When a system is being developed and measured by the same people, it is easy to explain any result after the fact. A surprising number becomes "about what we expected" once it is known. We used a process designed to prevent this, which we call the SPE loop, for Specify, Predict, Evaluate. Every experiment in this work was one round of the loop (Figure 2).
-
-![Figure 2. One round of the SPE loop, with the record each step leaves behind.](figures/spe.png)
-
-A round has four steps.
-
-1. **Specify.** We write down what the round is meant to test, as a table of requirements. Each requirement names where it came from: a user request, or a failure in an earlier round.
-2. **Predict.** For every quantity the round will measure, we write a predicted value and a range, and commit the file to version control before the first job is submitted. The commit history then shows that the prediction preceded the data.
-3. **Evaluate.** A single script runs every trial, and the results are graded by code, with the raw measurement counts stored.
-4. **Learn.** We compare each prediction with its measurement and mark it as inside or outside its range. We also compare it with the simplest possible forecast, "the same as last round," since a prediction is only informative if it does better than that. Each new kind of failure, including failures of our own grading code, receives a number in a log.
-
-A prediction in this process is specific. Before one round we predicted that 5 of 6 attestations on a particular processor would be accepted, with a range of 3 to 6. The measured value was 6, so the prediction was inside its range. When a prediction falls outside its range, the miss identifies an assumption that was wrong, and correcting that assumption becomes a requirement of the next round.
-
-The work reported here took 17 rounds. Across them, 134 of 175 scored predictions fell inside their stated ranges (Figure 3). The rounds with the lowest scores were the most useful. Round 7, where 8 of 14 predictions held, is the round that exposed the failure described in Section 6.
-
-![Figure 3. The share of predictions that fell inside their stated range in each of the 17 rounds. Labels give the count for each round.](figures/predictions.png)
-
-Storing the raw counts had a practical benefit. Once a job has run on a processor, its data can be re-examined under a revised verifier at no further cost in machine time. Seven of the 17 rounds were re-analyses of stored jobs. This allowed each proposed change to the verifier to be tested against real data before any new job was submitted.
-
-## 5. Results on simulated devices
-
-This section asks whether the method works under ideal conditions, where the true answer is known. We first tested the method on simulated processors. Each one combined IBM's published noise model for a real chip with unpublished parameters that we drew at random and kept from the verifier's code. The numbers of trials are small, and nothing in this section is a measurement of hardware.
+This section asks whether the hardware check works under ideal conditions, where the true answer is known. We first tested the method on simulated processors. Each one combined IBM's published noise model for a real chip with unpublished parameters that we drew at random and kept from the verifier's code. The numbers of trials are small, and nothing in this section is a measurement of hardware.
 
 Under these conditions, the enrolled device was accepted in 12 of 12 trials with a median evidence of +151 decibans. An ideal simulator, a simulator built from the published calibration, a different chip of the same model, and a replay of an earlier answer were each accepted in 0 of 12 trials.
 
 We also ran a control. When we set the unpublished parameters of the simulated chip to zero, so that it had nothing to distinguish it from its published description, the enrolled device was accepted in 0 of 12 trials. This shows that the evidence comes from the unpublished parameters and from nothing else.
 
-## 6. Results on quantum hardware
+## 7. Hardware-check results on IBM processors
 
-We then ran the protocol on three IBM processors of the Heron family, each with 156 qubits: `ibm_fez`, `ibm_marrakesh`, and `ibm_kingston`. Heron is the processor family on which the 2026 materials simulations described in Section 1 were run [6, 12], so these are devices of the kind whose outputs are now being offered as evidence of quantum advantage.
+We then ran the protocol on three IBM processors of the Heron family, each with 156 qubits: `ibm_fez`, `ibm_marrakesh`, and `ibm_kingston`. Heron is the processor family on which the 2026 materials simulations described in Section 1 were run [6, 13], so these are devices of the kind whose outputs are now being offered as evidence of quantum advantage.
 
 ### The first version rejected genuine processors
 
@@ -197,7 +241,7 @@ Second, we added a challenge design that isolates the ZZ rate. For each group of
 
 Third, we added one short job immediately after enrollment, which measures how far the device's real behavior departs from the model and widens the verifier's tolerance by that amount.
 
-The first change has a cost. Because a mismatched group of qubits can now be explained as a jump, each group can contribute only a limited amount of evidence against the enrolled hypothesis. Impostor scores moved from thousands of negative decibans to the low hundreds. This is still well past the reject threshold, but the revised verifier is more tolerant than the original one, and Section 7 returns to what that means for the attacks.
+The first change has a cost. Because a mismatched group of qubits can now be explained as a jump, each group can contribute only a limited amount of evidence against the enrolled hypothesis. Impostor scores moved from thousands of negative decibans to the low hundreds. This is still well past the reject threshold, but the revised verifier is more tolerant than the original one, and Section 8 returns to what that means for the attacks.
 
 ### Results with the revised verifier
 
@@ -254,9 +298,13 @@ After a recalibration, only the ZZ rates carry information about identity, so th
 
 Single runs also vary. Three attestations at the same time point on `ibm_kingston` differed by about 40 decibans, which is more than the accept threshold itself. A result near the threshold should therefore not be relied on. As a working rule, we treat an ACCEPT below about +70 decibans as a reason to repeat the attestation.
 
-## 7. Limitations
+## 8. Limitations
 
-This section sets out what the results do not show. It covers the attacks that succeed, the assumptions that have not been tested, and the size of the evaluation.
+This section sets out what the results do not show. It covers the limits of the agent evaluation, the attacks that defeat the hardware check, the assumptions that have not been tested, and the size of the evaluation.
+
+### Limits of the agent evaluation
+
+The agent rounds used one agent, two underlying models, and one provider's processors. In several rounds every configuration passed every trial, so those rounds cannot say which kind of support an agent needs. The 54-qubit result on real hardware is a single job with no repeats. And every task was chosen so that it could be graded against an exact classical calculation, which means the agent has not been tested on a problem whose answer is unknown.
 
 ### Attacks that succeed
 
@@ -268,11 +316,11 @@ Our own adversarial testing found three ways to defeat the method. All three wer
 
 **The verdict is not tied to the user's own computation.** Probe circuits can be embedded in unused qubits of a user's job. But an attacker that routes only those qubits to the real processor, and runs the rest of the job elsewhere, was accepted in 12 of 12 trials. A certificate therefore describes which device answered the probes. It does not describe which device ran anything else. Whether embedded probes would at least catch an honest misrouting of a whole job has not been tested on hardware.
 
-These attacks were scored against the original verifier, on a simulator that lacks the four hardware behaviors described in Section 6. The revised verifier is more tolerant of mismatch than the original, so the success rates above should be read as a lower bound on what an attacker can achieve against it. We have proposed defenses against the first two attacks and have not yet built them.
+These attacks were scored against the original verifier, on a simulator that lacks the four hardware behaviors described in Section 7. The revised verifier is more tolerant of mismatch than the original, so the success rates above should be read as a lower bound on what an attacker can achieve against it. We have proposed defenses against the first two attacks and have not yet built them.
 
 ### What this means for the motivating cases
 
-The party best placed to carry out these attacks is the provider, which is also the party the adversarial cases in Section 2 are concerned with. The method does not make a quantum advantage claim or a certified random number trustworthy against a provider that intends to deceive. It addresses the non-adversarial cases: a job routed to the wrong machine, a failover, a reseller's configuration error, a simulator left in the path. For those, it gives a user a check that did not exist before.
+The party best placed to carry out these attacks is the provider, which is also the party the adversarial cases in Section 4 are concerned with. The method does not make a quantum advantage claim or a certified random number trustworthy against a provider that intends to deceive. It addresses the non-adversarial cases: a job routed to the wrong machine, a failover, a reseller's configuration error, a simulator left in the path. For those, it gives a user a check that did not exist before.
 
 ### Assumptions that have not been tested
 
@@ -280,19 +328,19 @@ The party best placed to carry out these attacks is the provider, which is also 
 
 **The model of an unknown sibling chip.** The alternative "some other processor of the same model" is built from the spread of values on the enrolled chip, described by a single bell-shaped distribution. On `ibm_fez`, a few unusually large ZZ rates made that distribution too wide. In a replay test with an earlier version of the verifier, 5 of 1,200 impostor trials were accepted for this reason, which is above the 1 in 1,000 that the accept threshold is meant to guarantee. A replay with the current verifier rejected 80 of 80 impostor trials, but the underlying model has not been replaced.
 
-**Enrollment.** As described in Section 3, enrollment is trusted on first use.
+**Enrollment.** As described in Section 5, enrollment is trusted on first use.
 
 ### The size of the evaluation
 
 The hardware evaluation covers three processors of one model and 45 attestation jobs, of which 8 were answered by an impostor and 1 of those 8 was outside the development set. No enrollment was tested more than three hours after it was made, and in practice we recommend enrolling again after one to two hours. Two of the six possible impostor pairings were not run.
 
-## 8. The MCP server
+## 9. The MCP server
 
 This section describes the part of the work that most users will touch: a server that lets an AI agent carry out an attestation and explain the result.
 
 ### What it is
 
-An **agent** is an AI model that works toward a goal by taking actions in a loop: it calls a tool, reads the result, and decides what to do next. A **tool** is a function that the model is permitted to call, described to it by a name, a statement of purpose, and the inputs it accepts. The Model Context Protocol (MCP) is an open standard for offering tools to AI applications. A capability written once as an MCP server can be used by any compatible agent, in the same way that a web service written once can be used by any browser.
+An agent acts through tools. A **tool** is a function that the model is permitted to call, described to it by a name, a statement of purpose, and the inputs it accepts. The Model Context Protocol (MCP) is an open standard for offering tools to AI applications. A capability written once as an MCP server can be used by any compatible agent, in the same way that a web service written once can be used by any browser.
 
 The `qattest` server offers the protocol as ten tools. A person who has never written a quantum circuit can ask an agent, in ordinary language, to check which machine a job ran on. The agent calls the tools, and the server does the physics and the statistics.
 
@@ -331,7 +379,7 @@ We see six uses. Some we have demonstrated, and some are proposals.
 
 - **A provenance record for agent-run experiments.** An agent that runs a materials simulation for a researcher can enroll the processor beforehand, attest it afterward, and attach the certificate to its report. The report then carries a record of which chip answered, in a form a third party can check. We have demonstrated the attestation steps on hardware by script and with an agent on simulated devices.
 - **A check before an expensive run.** Before committing an hour of processor time, an agent can spend a few seconds confirming that the named machine is the one it measured. This is a proposal. The tools support it today.
-- **Detecting a substituted machine.** When a different device answers, the verdict is REJECT. We have demonstrated this on hardware, in the impostor jobs of Section 6, and with an agent on simulated devices.
+- **Detecting a substituted machine.** When a different device answers, the verdict is REJECT. We have demonstrated this on hardware, in the impostor jobs of Section 7, and with an agent on simulated devices.
 - **Checking someone else's result.** A collaborator, a reviewer, or a customer who receives a certificate can confirm with `verify_certificate` that it is authentic and unaltered, without access to the processor. In our agent evaluation, the agent correctly separated genuine certificates from an edited one.
 - **Monitoring a machine a team depends on.** A scheduled agent can attest a processor at intervals and report when it has been recalibrated or when the evidence weakens. The tools report recalibration through a field, `recalibrated_since_enrollment`. This is a proposal.
 - **Teaching and rehearsal.** Every step runs on simulated devices at no cost, including a substituted device and the built-in attackers. A newcomer can see an ACCEPT, a REJECT, and a successful attack before spending anything on hardware.
@@ -358,23 +406,25 @@ We regard this wording as part of the method. A check whose result is routinely 
 
 To test whether the responses alone were sufficient guidance, we wrote a script with no knowledge of the protocol that simply followed the next step named in each response. It completed the session described above. An earlier run on `ibm_fez` through the same tool functions was also accepted at each step.
 
-We also ran one round of evaluation with a real agent, Claude Code, on simulated devices. The agent was asked to attest a job, to detect that a different device had answered, and to separate genuine certificates from one that had been edited. Each certificate the agent produced was checked independently. All 45 trials passed, across these three tasks and two control tasks. This result should be read cautiously, because every configuration we tested scored 100 percent, which means the tasks were too easy to distinguish a well-guided agent from a poorly guided one. The round shows that an agent can complete the procedure on simulated devices. Whether an agent can do so on hardware has not been tested.
+Round 7 of the agent series (Section 3) tested the server with a real agent on simulated devices. The agent was asked to attest a job, to detect that a different device had answered, and to separate genuine certificates from one that had been edited. Each certificate the agent produced was checked independently. All 45 trials passed, across these three tasks and two control tasks. This result should be read cautiously, because every configuration we tested scored 100 percent, which means the tasks were too easy to distinguish a well-guided agent from a poorly guided one. The round shows that an agent can complete the procedure on simulated devices. Whether an agent can do so on hardware has not been tested.
 
-## 9. Related work
+## 10. Related work
 
-Several groups have shown that quantum processors can be told apart by their noise. Mi, Deng, and Szefer identified devices from crosstalk between qubits and noted that this allows a cloud user to recognize a machine even when the provider does not name it [13]. Martina and colleagues trained a classifier to distinguish IBM processors from the statistics of a single test circuit [14]. Mutolo and colleagues obtained fingerprints from the syndrome measurements of quantum error correction, which requires no additional circuits [15]. Tonekaboni, Gokhale, and Smith proposed an authentication protocol based on qubit frequencies, in the manner of a physical unclonable function [16]. QuanGuard, published in *IEEE Transactions on Computers*, derives fingerprints from a probing circuit for the purpose of verifying hardware identity in the cloud.
+Several groups have shown that quantum processors can be told apart by their noise. Mi, Deng, and Szefer identified devices from crosstalk between qubits and noted that this allows a cloud user to recognize a machine even when the provider does not name it [14]. Martina and colleagues trained a classifier to distinguish IBM processors from the statistics of a single test circuit [15]. Mutolo and colleagues obtained fingerprints from the syndrome measurements of quantum error correction, which requires no additional circuits [16]. Tonekaboni, Gokhale, and Smith proposed an authentication protocol based on qubit frequencies, in the manner of a physical unclonable function [17]. QuanGuard, published in *IEEE Transactions on Computers*, derives fingerprints from a probing circuit for the purpose of verifying hardware identity in the cloud.
 
-On the cryptographic side, the protocols of Mahadev [7] and of Brakerski and colleagues [8] verify computations and quantumness under a hardness assumption, and Kahanamoku-Meyer and colleagues proposed a version designed for nearer-term devices [17].
+On the cryptographic side, the protocols of Mahadev [8] and of Brakerski and colleagues [9] verify computations and quantumness under a hardness assumption, and Kahanamoku-Meyer and colleagues proposed a version designed for nearer-term devices [18].
 
-Our work has the same goal as the fingerprinting line of research. It differs in emphasis: challenges are derived from a fresh random value, the result is a likelihood ratio against named alternatives instead of a classifier's score, the certificate lists its own limitations, and the method is packaged for use by AI agents. We make no claim of priority for any of these elements.
+Our hardware check has the same goal as the fingerprinting line of research. It differs in emphasis: challenges are derived from a fresh random value, the result is a likelihood ratio against named alternatives instead of a classifier's score, the certificate lists its own limitations, and the method is packaged for use by AI agents. We make no claim of priority for any of these elements.
 
-## 10. Conclusion
+## 11. Conclusion
 
-A user of a cloud quantum processor can gather meaningful evidence about which physical device ran a job, using a few seconds of machine time and no cooperation from the provider beyond running circuits. On three IBM processors, the method described here separated the enrolled device from others of the same model in every case where it reached a verdict, in a small number of jobs. Packaged as an MCP server, the same check can be run by an AI agent for a person with no background in quantum computing.
+An AI agent can run real experiments on cloud quantum processors for a person who could not run them alone. In our rounds it did so reliably on routine work and got the physics right on a 54-qubit processor. It also produced a wrong answer with full confidence on a harder technique, and it did not volunteer that a classical computer could have done the largest job. Delegating a quantum experiment today therefore needs checks on the agent, and the checks themselves need checking.
 
-Two findings may be of use beyond this method. The first is that a verifier developed entirely against simulators failed on hardware in a way no simulated test had predicted, and the remedy was a better statistical model of how a genuine device changes over time. The second is that committing numerical predictions before each experiment turned that failure into a located and correctable error within a few rounds.
+It also needs a check on the hardware. A user can gather meaningful evidence about which physical device ran a job, using a few seconds of machine time and no cooperation from the provider beyond running circuits. On three IBM processors, the method described here separated the enrolled device from others of the same model in every case where it reached a verdict, in a small number of jobs. Packaged as an MCP server, the same check can be run by the agent that ran the experiment.
 
-The limits are substantial. The method detects accidental and careless substitution. A provider that characterizes its own chip, or records the attestations it serves, can pass. Closing that gap will likely require combining physical evidence of the kind used here with cryptographic techniques, as processors become capable of running them. The applications that motivate quantum computing share a property: their value depends on a quantum device having done the work. A simulated catalyst, a certified random number, and a demonstration that a cryptographic scheme resists quantum attack are each only as credible as the hardware behind them. As more scientific and commercial results come to depend on that hardware, and as more of the work of obtaining those results is delegated to AI agents, the ability to check where a computation ran will need to become a routine part of the infrastructure.
+Three findings may be of use beyond this project. Tasks that every configuration passes have stopped measuring anything, and an evaluation needs to get harder as the agent improves. A verifier developed entirely against simulators failed on hardware in a way no simulated test had predicted. And committing numerical predictions before each experiment turned both kinds of failure into located and correctable errors within a few rounds.
+
+The limits are substantial. The hardware check detects accidental and careless substitution. A provider that characterizes its own chip, or records the attestations it serves, can pass. Closing that gap will likely require combining physical evidence of the kind used here with cryptographic techniques, as processors become capable of running them. The applications that motivate quantum computing share a property: their value depends on a quantum device having done the work. A simulated catalyst, a certified random number, and a demonstration that a cryptographic scheme resists quantum attack are each only as credible as the hardware behind them. As more scientific and commercial results come to depend on that hardware, and as more of the work of obtaining those results is delegated to AI agents, the ability to check where a computation ran will need to become a routine part of the infrastructure.
 
 ## Reproducing the results
 
@@ -387,7 +437,7 @@ qattest challenge <enrollment_id>
 qattest submit <challenge_id>
 qattest verify <challenge_id>
 
-# The simulated results in Section 5, about 18 minutes
+# The simulated results in Section 6, about 18 minutes
 python -m qattest.experiments.headline --profile standard \
     --out results/headline --figures
 ```
@@ -403,7 +453,9 @@ Further detail is available in the repository:
 | [RESULTS.md](../qattest/docs/RESULTS.md) | Full results on simulated devices |
 | [HARDWARE_FINDINGS.md](../qattest/docs/HARDWARE_FINDINGS.md) | Full results on hardware and open items |
 | [KNOWN_LIMITS.md](../qattest/docs/KNOWN_LIMITS.md) | Limitations by component |
-| [prediction-log.md](../qattest/spe/prediction-log.md) | Every prediction beside its measurement, for all 17 rounds |
+| [prediction-log.md](../qattest/spe/prediction-log.md) | Every prediction beside its measurement, for the 17 hardware-check rounds |
+| [spe/README.md](../spe/README.md) | The agent evaluation: setup, tasks, and each of the seven rounds |
+| [spe/failures.md](../spe/failures.md) | Every failure found in the agent rounds, including grader errors |
 
 ## References
 
@@ -413,14 +465,15 @@ Further detail is available in the repository:
 4. J. Gambetta and R. Davis, "Quantum Advantage Tracker: the race to advantage," IBM Quantum blog, February 2026. <https://www.ibm.com/quantum/blog/quantum-advantage-tracker>
 5. Google Quantum AI, "The Quantum Echoes algorithm breakthrough," October 2025. <https://blog.google/technology/research/quantum-echoes-willow-verifiable-quantum-advantage/>
 6. IBM and Algorithmiq, "IBM and Algorithmiq demonstrate quantum advantage, establishing a framework for trusted quantum computation beyond classical verification," press release, 30 July 2026. <https://newsroom.ibm.com/2026-07-30-ibm-and-algorithmiq-demonstrate-quantum-advantage,-establishing-a-framework-for-trusted-quantum-computation-beyond-classical-verification>
-7. U. Mahadev, "Classical verification of quantum computations," arXiv:1804.01082, 2018.
-8. Z. Brakerski, P. Christiano, U. Mahadev, U. Vazirani, and T. Vidick, "A cryptographic test of quantumness and certifiable randomness from a single quantum device," arXiv:1804.00640, 2018.
-9. Anthropic, "Four papers on lattices: a Lean 4 formalization," November 2026. <https://github.com/anthropics/formal-math/tree/main/lattices>
-10. Cryptography Incident Review Group, "Initial assessment of Anthropic's findings on lattice cryptography," 30 November 2026. <https://cirg.org/statements/1/>
-11. B. Johnson et al., "Heron processors on the utility frontier," APS March Meeting, 2024. <https://research.ibm.com/publications/heron-processors-on-the-utility-frontier>
-12. J. Burt, "IBM: three demonstrations prove quantum advantage has been reached," *The Next Platform*, 31 July 2026. <https://www.nextplatform.com/compute/2026/07/31/ibm-three-demonstrations-prove-quantum-advantage-has-been-reached/5282091>
-13. A. Mi, S. Deng, and J. Szefer, "Device- and locality-specific fingerprinting of shared NISQ quantum computers," arXiv:2202.12731, 2022.
-14. S. Martina, L. Buffoni, S. Gherardini, and F. Caruso, "Learning the noise fingerprint of quantum devices," *Quantum Machine Intelligence* 4, 8 (2022).
-15. V. Mutolo, D. Campbell, Q. Manning, H. W. Dubourg, R. Lyu, S. Sethumadhavan, D. Rubenstein, and S. Stolfo, "Quantum computer fingerprinting using error syndromes," arXiv:2506.16614, 2025.
-16. B. Tonekaboni, P. Gokhale, and K. N. Smith, "Building trust in the quantum cloud with physical unclonable functions," arXiv:2311.07094, 2023.
-17. G. D. Kahanamoku-Meyer, S. Choi, U. V. Vazirani, and N. Y. Yao, "Classically verifiable quantum advantage from a computational Bell test," *Nature Physics* 18, 918 (2022).
+7. Y. Kim et al., "Evidence for the utility of quantum computing before fault tolerance," *Nature* 618, 500 (2023).
+8. U. Mahadev, "Classical verification of quantum computations," arXiv:1804.01082, 2018.
+9. Z. Brakerski, P. Christiano, U. Mahadev, U. Vazirani, and T. Vidick, "A cryptographic test of quantumness and certifiable randomness from a single quantum device," arXiv:1804.00640, 2018.
+10. Anthropic, "Four papers on lattices: a Lean 4 formalization," November 2026. <https://github.com/anthropics/formal-math/tree/main/lattices>
+11. Cryptography Incident Review Group, "Initial assessment of Anthropic's findings on lattice cryptography," 30 November 2026. <https://cirg.org/statements/1/>
+12. B. Johnson et al., "Heron processors on the utility frontier," APS March Meeting, 2024. <https://research.ibm.com/publications/heron-processors-on-the-utility-frontier>
+13. J. Burt, "IBM: three demonstrations prove quantum advantage has been reached," *The Next Platform*, 31 July 2026. <https://www.nextplatform.com/compute/2026/07/31/ibm-three-demonstrations-prove-quantum-advantage-has-been-reached/5282091>
+14. A. Mi, S. Deng, and J. Szefer, "Device- and locality-specific fingerprinting of shared NISQ quantum computers," arXiv:2202.12731, 2022.
+15. S. Martina, L. Buffoni, S. Gherardini, and F. Caruso, "Learning the noise fingerprint of quantum devices," *Quantum Machine Intelligence* 4, 8 (2022).
+16. V. Mutolo, D. Campbell, Q. Manning, H. W. Dubourg, R. Lyu, S. Sethumadhavan, D. Rubenstein, and S. Stolfo, "Quantum computer fingerprinting using error syndromes," arXiv:2506.16614, 2025.
+17. B. Tonekaboni, P. Gokhale, and K. N. Smith, "Building trust in the quantum cloud with physical unclonable functions," arXiv:2311.07094, 2023.
+18. G. D. Kahanamoku-Meyer, S. Choi, U. V. Vazirani, and N. Y. Yao, "Classically verifiable quantum advantage from a computational Bell test," *Nature Physics* 18, 918 (2022).
