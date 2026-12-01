@@ -446,3 +446,53 @@ The user approved about 12 more seconds on 2026-12-01.
 - The range is wide because the ibm_fez value carries a 1.3 percent uncertainty. This test cannot tell 3.00 from 3.03.
 
 Expectation: c near 2.2 to 2.5 and a ratio near 3.0. If c comes out near 2.25, the ratio will be 3.03 and the triple stays in doubt. Estimate 14 s.
+
+### What happened (entry 15)
+
+Job `dc7g87lhdvas73bu37l0` on ibm_kingston, billed 12 s. Total 178 s of 190.
+
+- The line at the 200 microsecond delay is at 6,011 cycles per million shots, 28.6 times above the floor. The test is valid.
+- Extra time per shot: c = 2.32 microseconds. That is inside the allowed range and close to the 2.18 microsecond measurement on this chip.
+- ibm_kingston line: 29.71 Hz. Moving L200 by half the resolution either way gives 29.65 to 29.77.
+- Ratio to the ibm_fez line: 3.03.
+- **By the fixed rule the exact triple is supported**, because 3.03 is inside 2.94 to 3.06. As I wrote beforehand, this test cannot tell 3.00 from 3.03. Most of the uncertainty is in the ibm_fez value (9.80, give or take 0.13).
+- The no-reset clock check is weaker at this long delay (lag-1 of -0.43), as expected, because qubits decay more between shots.
+
+**Clock-free values now.**
+
+| Chip | Line | Divided by 7 or 21 |
+|---|---|---|
+| ibm_fez | 9.80 Hz (give or take 0.13) | 1.400 Hz |
+| ibm_kingston | 29.71 Hz (give or take 0.06 from resolution) | 1.415 Hz |
+
+- Both are close to the 1.4 Hz that two papers quote for the refrigerator pump cycle, at the 7th and 21st multiple.
+- Both are also near simple fractions of 60 Hz mains: 10.00 and 30.00. ibm_fez is 1.5 standard errors below 10.00. ibm_kingston is about 1 percent below 30.00, which is several times its resolution error, though I have not included every source of error in that figure.
+- I cannot choose between the pump and mains from this data. A recording about 10 times longer at one shot spacing, plus a second spacing, would give each line to about 0.1 percent.
+
+**Collective-event search on the three T13 recordings (0 QPU).** No window exceeds its shifted copies. Largest single-shot values are 4.8, 5.6, and 5.3 standard units, in line with the earlier recordings. Total searched is now about 115 s on three chips, with no collective event beyond chance.
+
+## Summary of the exploration so far (2026-11-30 to 2026-12-01)
+
+Spend: 178 QPU seconds in 20 jobs.
+
+**Confirmed by tests fixed in advance.**
+- ibm_fez carries a steady periodic line near 9.8 Hz in qubit failure rates (entry 10).
+- The ibm_kingston line is within 2 percent of 3 times the ibm_fez line (entry 15, a weak test).
+
+**Refuted by tests fixed in advance.**
+- The specific linked pairs of qubits do not persist over 2 hours (entry 8).
+- ibm_marrakesh does not reliably show a line at a multiple of the ibm_fez line (entry 13).
+
+**Seen in exploration, not yet under a fixed test.**
+- The line is in how fast qubits lose energy. It is not in readout, it survives resetting every shot, and its swing grows with the gap between shots.
+- Followers respond with one of two opposite signs. The set of followers changes over hours.
+- The ibm_fez line stays at the same place in cycles per shot for more than 10 hours.
+- Single qubits switch between two levels with sharp edges, on all three chips.
+
+**Not seen.**
+- Any moment where many qubits changed together beyond chance, in about 115 s of recordings. That is the radiation question, and the answer so far is no.
+
+**Methods that worked and cost nothing extra.**
+- Turning off reset makes every job prove its own time order.
+- Copies of one circuit in a job interleave shot by shot, so one job is a continuous recording.
+- Two jobs with different shot spacing give a frequency without trusting any clock.
