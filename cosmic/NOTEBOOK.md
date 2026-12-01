@@ -496,3 +496,68 @@ Spend: 178 QPU seconds in 18 jobs. (An earlier version of this line said 20. The
 - Turning off reset makes every job prove its own time order.
 - Copies of one circuit in a job interleave shot by shot, so one job is a continuous recording.
 - Two jobs with different shot spacing give a frequency without trusting any clock.
+
+## 2026-12-01, entry 16: two theses from the user, tested first on data we already have (0 QPU)
+
+The user asked to push toward two theses.
+1. **Reweighting.** Once the cycle is measured in a job, shots can be weighted or selected by where they fall in the cycle, and results improve.
+2. **Fingerprint or provenance.** The rhythm identifies the machine that ran a job.
+
+**Thesis 1, offline version.** The stare circuit stands in for a user circuit. Its error is a failed flip. For each recording: use the first half to find the line and fit each qubit's sine wave. Then, on the second half only, predict each shot's phase by running the fitted wave forward, keep the half of the shots where the fit says that qubit fails less, and compare the failure rate with all shots. Nothing from the second half is used to choose.
+
+Expectation, written before looking: a small gain on the typical follower (a few percent of its error rate) and a large one on a few strong followers. No gain on non-followers. I do not know whether the phase holds well enough across 4 seconds for the forward prediction to work.
+
+**Thesis 2, offline version.** Cut the recordings into short pieces. For each piece, measure power at the ibm_fez line (213.6 cycles per million shots) and at the ibm_kingston line (663.0), and label the piece by which is stronger, if either stands out. Count how often the label is right against piece length.
+
+Expectation: a few seconds are enough to tell ibm_fez from ibm_kingston. ibm_marrakesh will mostly come out as "no line".
+
+### What happened (entry 16)
+
+**Thesis 1, offline. The fitted cycle predicts which later shots are better.**
+
+| Recording | Followers found in first half | Error on all later shots | Error on the kept half | Median cut per follower | Followers that improved |
+|---|---|---|---|---|---|
+| fez S5, gap 22 us | 43 | 0.150 | 0.137 | 6.3% | 41 of 43 |
+| fez T13, gap 22 us | 32 | 0.138 | 0.129 | 6.1% | 28 of 32 |
+| fez C, reset each shot | 47 | 0.313 | 0.300 | 3.4% | 44 of 47 |
+| fez B, gap 202 us | 25 | 0.620 | 0.595 | 3.7% | 24 of 25 |
+| kingston T13 | 35 | 0.134 | 0.123 | 6.6% | 35 of 35 |
+
+- The wave fitted on the first 4 seconds still predicts the phase over the next 4 seconds.
+- The best single qubits improve by 20 to 33 percent.
+- Non-followers improve by about 1 percent, which is the size of effect a weak unseen follower would give.
+- A group of followers with the same sign can share one kept set: 17 to 28 qubits, 5 to 7.5 percent fewer errors among them.
+- The cost is half the shots. Across the whole chip the mean error drops about 3 percent.
+- Reading: the effect is real and small. It is exploration, since I chose the method after seeing the data, although the selection itself used only the first half.
+
+**Thesis 2, offline. Two seconds of data name the chip.**
+
+| Piece length | fez pieces labelled fez | kingston pieces labelled kingston | marrakesh pieces labelled "no line" |
+|---|---|---|---|
+| about 1 s | 6 of 32 | 15 of 16 | 16 of 16 |
+| about 2 s | 16 of 16 | 8 of 8 | 8 of 8 |
+| about 3 s | 8 of 8 | 4 of 4 | 4 of 4 |
+
+- The label uses the line position in cycles per shot: 213.6 for ibm_fez and 663.0 for ibm_kingston. No piece was given the wrong chip at 2 seconds or more.
+- This covers three chips on one day. ibm_marrakesh is told apart only by having no line.
+- **Mistake:** my control used time-shifted copies and all 12 still showed a line. Shifting a qubit's timeline keeps that qubit's own rhythm, so it is the wrong control here. The right controls are shuffled shots and a simulator, and neither has any line by construction.
+- **Limit:** the line is one number. A provider who knows it can add it to simulated data. Which qubits follow changes over hours and is not published, so a checker has nothing to compare the followers against unless it measures them at the same time.
+- Reading: as a fingerprint the line is cheap and catches a simulator or a sibling chip that was not adapted. It does not stop a provider who adapts. That is the same limit qattest already has.
+
+**An idea this opens for provenance.** Copies of circuits in one job interleave shot by shot. A probe circuit and a user's circuit in the same job therefore sample the same cycle at alternating instants. If the user's results carry the rhythm at the phase the probe shows, the two ran on the same machine at the same time. The entry below tests the first half of that: whether a probe's phase predicts a different circuit's errors.
+
+## 2026-12-01, entry 17: live test of reweighting on a different circuit
+
+**Job on ibm_fez, one submission, two circuits interleaved shot by shot, 70,000 shots each, reset on.**
+- **Probe:** X on every qubit, wait 40 microseconds, measure. Error is reading 0.
+- **Payload:** entangled pairs on a set of non-overlapping neighbouring pairs, held for 20 microseconds, then measured. Error is the two qubits disagreeing.
+
+**Test, fixed before the data exists.**
+1. Use only the first 35,000 probe shots. Find the strongest line between 800 and 1,600 cycles per million shot pairs. Fit each qubit's wave. A qubit is a follower if its fitted amplitude is more than 6 times its standard error.
+2. A pair is "followed" if at least one of its qubits is a follower. The pair's predicted wave is the sum of its two qubits' fitted waves.
+3. On the last 35,000 payload shots only, keep the shots where the pair's predicted wave is negative. Compare the disagreement rate on kept shots with the rate on all of those 35,000.
+- **Confirmed** if there are at least 10 followed pairs, the mean disagreement rate over them is lower on kept shots, and at least 70 percent of them improve. Chance gives 50 percent.
+- **Refuted** if fewer than 70 percent improve or the mean is not lower.
+- **Void** if no line is found at least 5 times above the floor, or fewer than 10 pairs are followed.
+
+Expectation: a cut of 2 to 6 percent in the disagreement rate on followed pairs. The payload has gates and a shorter hold than the probe, so the effect may be smaller than offline. Estimate 11 s. That takes the session to 189 of 190.
