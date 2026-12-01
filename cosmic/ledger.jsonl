@@ -12,3 +12,6 @@
 {"t": "2026-12-01T17:05:20Z", "job_id": "dc7fsk5hdvas73bu2lb0", "label": "A-tilted-sensors", "backend": "ibm_fez", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 14.0, "billed_s": 13}
 {"t": "2026-12-01T17:05:24Z", "job_id": "dc7fsl6q4uuc73ad6p2g", "label": "B-long-gap", "backend": "ibm_fez", "shots": 12500, "n_circuits": 4, "rep_delay": 0.0002, "init_qubits": false, "estimate_s": 13.0, "billed_s": 12}
 {"t": "2026-12-01T17:05:30Z", "job_id": "dc7fsmanj2vs73doe430", "label": "C-reset-each-shot", "backend": "ibm_fez", "shots": 45000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": true, "estimate_s": 14.0, "billed_s": 15}
+{"t": "2026-12-01T17:16:50Z", "job_id": "dc7g20ls2omc738jjobg", "label": "T13-fez", "backend": "ibm_fez", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 12.0}
+{"t": "2026-12-01T17:16:54Z", "job_id": "dc7g21inj2vs73doeb1g", "label": "T13-marrakesh", "backend": "ibm_marrakesh", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 12.0}
+{"t": "2026-12-01T17:16:58Z", "job_id": "dc7g22dhdvas73bu2s9g", "label": "T13-kingston", "backend": "ibm_kingston", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 12.0}

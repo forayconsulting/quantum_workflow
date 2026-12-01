@@ -364,3 +364,31 @@ Claim from exploration: all three chips carry lines at whole multiples of one ba
 - Refuted if either chip's strongest line falls outside those windows.
 
 Expectation: ibm_kingston at 3 times b again, ibm_marrakesh at b. The ibm_marrakesh line was weak last time, so it is the one most likely to fail. Estimate 12 s each.
+
+## 2026-12-01, entry 14: what is already known (0 QPU)
+
+A research agent searched the web and read the sources below. I have not read them myself. Each item says how much of the source the agent read.
+
+- **Refrigerator pump frequency.** Two papers give about 1.4 Hz for the pulse tube coolers in the refrigerators they used: Kono et al., Nature Communications 15, 3950 (2024), arXiv 2305.02591 (full text read), and Binney et al., arXiv 2603.16494 (full text read through a fetch summary).
+- **Vibration is known to disturb qubits.** Kono et al. saw bit-flip errors cluster at one phase of the pump cycle. They report the decay rate as only "moderately perturbed" and do not report a periodic change in lifetime. Binney et al. separate radiation events from pump-cycle events and report the latter "occur at the PT frequency".
+- **Strain moves defects.** Grabovskij et al., Science 338, 232 (2012), bent a chip and watched defect frequencies follow (known from citations only).
+- **What the agent did not find.** No source names a mechanical line near 9 to 10 Hz or 29 Hz. No paper reports qubit lifetime rising and falling at a multiple of the pump frequency. No report of any of this measured from a cloud customer account. These are search results and are not proof that nothing exists.
+- **Which refrigerators hold these three chips** is not public as far as the agent could find.
+- **The agent's skeptical view:** the mechanism would be expected, given the papers above. What may be new is seeing it from a customer account, on production chips, as a slow periodic change in lifetime with two opposite signs, at the same multiple on more than one machine. It is not new physics unless the link to defects is shown directly.
+
+**One free check from that report: is the main line a whole multiple of a lower one?** I scanned for a base frequency between 1.30 and 1.50 Hz whose multiples best match the lines.
+
+| Recording | Best base | Multiples that stand above 3 times the floor |
+|---|---|---|
+| fez C | 1.389 Hz | 1, 7, 14, 21 |
+| fez S5 | 1.395 Hz | 1, 2, 7, 14, 21 |
+| fez B | 1.394 Hz | 1, 7, 14, 21 |
+| marrakesh S6 | 1.399 Hz | 1, 7 |
+| kingston S8 | no clear base | only one line, near 29.4 Hz |
+
+- On ibm_fez the lines are the 7th, 14th, and 21st multiples of about 1.39 Hz, with a weak line at the base itself (3 to 5 times the floor).
+- Caution: the scan is pulled toward 1/7 of the strong line whatever the truth is. The only independent support is the weak line at the base, and it is weak.
+- 29.44 Hz on ibm_kingston is 21 times 1.402 Hz.
+- Mains power divided by 6 would give exactly 10.00 Hz. The lines sit at 9.71 to 9.84 Hz, about 2 to 3 percent lower. My time axis was wrong once already, so I would not rule mains out on that margin alone.
+
+**Where the guess stands.** A pump cycle near 1.39 to 1.40 Hz whose 7th multiple is boosted by some resonance fits everything seen so far. Nothing here proves it. A direct test would be a recording long enough to see the base line clearly and to show the 7 to 1 ratio to within 0.01 Hz.
