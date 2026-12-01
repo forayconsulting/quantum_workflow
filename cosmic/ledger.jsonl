@@ -1,0 +1,4 @@
+{"t": "2026-12-01T06:42:43Z", "job_id": "dc76oothdvas73bti7sg", "label": "K1-shot-order", "backend": "ibm_fez", "shots": 20000, "n_circuits": 1, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 4.0, "billed_s": 3}
+{"t": "2026-12-01T06:42:48Z", "job_id": "dc76opuq4uuc73acmoe0", "label": "K2-inshot-50", "backend": "ibm_fez", "shots": 1000, "n_circuits": 1, "rep_delay": 0.00025, "init_qubits": true, "estimate_s": 3.0, "billed_s": 3}
+{"t": "2026-12-01T06:44:25Z", "job_id": "dc76pids2omc738j3jog", "label": "S1-stare-4x100k", "backend": "ibm_fez", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 12.0, "billed_s": 11}
+{"t": "2026-12-01T06:50:51Z", "job_id": "dc76sits2omc738j3n4g", "label": "S2-two-sensor-stare", "backend": "ibm_fez", "shots": 100000, "n_circuits": 4, "rep_delay": 2e-05, "init_qubits": false, "estimate_s": 14.0, "billed_s": 13}
